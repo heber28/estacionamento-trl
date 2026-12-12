@@ -12,14 +12,19 @@ class Ticket < ApplicationRecord
   validate :price_table_present
 
   with_options if: :checked_out? do
-    validates :payment_method, :exit_user, presence: true
+    validates :exit_user, presence: true
+    validates :amount_due, numericality: { greater_than_or_equal_to: 0 }
     validates :amount, numericality: { greater_than_or_equal_to: 0 }
+    validate :amount_not_above_due
+    validates :payment_method, presence: true, if: -> { amount.to_d.positive? }
+    validates :discount_reason, presence: true, length: { maximum: 255 }, if: :discounted?
     validate :exit_after_entry
   end
 
   scope :parked, -> { where(exited_at: nil) }
   scope :checked_out, -> { where.not(exited_at: nil) }
   scope :exited_on, ->(date) { checked_out.where(exited_at: date.in_time_zone.all_day) }
+  scope :discounted, -> { where("amount < amount_due") }
 
   def self.payment_method_options
     payment_methods.keys.map { |key| [ human_payment_method(key), key ] }
@@ -80,16 +85,29 @@ class Ticket < ApplicationRecord
     price_table.price_for(duration_minutes(at))
   end
 
-  # Registra a saída. O valor é calculado para o horário `at`
-  # (o mesmo mostrado ao operador na confirmação).
-  def check_out(at:, payment_method:, user:)
+  # Registra a saída. O valor devido é calculado para o horário `at`
+  # (o mesmo mostrado ao operador na confirmação). `amount_paid` permite
+  # receber menos que o devido, exigindo `discount_reason`.
+  def check_out(at:, payment_method:, user:, amount_paid: nil, discount_reason: nil)
     return false if checked_out?
 
     self.exited_at = at
-    self.amount = amount_at(at)
-    self.payment_method = payment_method
+    self.amount_due = amount_at(at)
+    self.amount = amount_paid.nil? ? amount_due : amount_paid
+    self.payment_method = payment_method.presence
+    self.discount_reason = discounted? ? discount_reason.to_s.strip.presence : nil
     self.exit_user = user
     save
+  end
+
+  def discount
+    return 0 unless amount && amount_due
+
+    amount_due - amount
+  end
+
+  def discounted?
+    discount.positive?
   end
 
   private
@@ -100,6 +118,10 @@ class Ticket < ApplicationRecord
 
     def price_table_present
       errors.add(:base, :no_active_price_table) if price_table.nil?
+    end
+
+    def amount_not_above_due
+      errors.add(:amount, :above_due) if amount && amount_due && amount > amount_due
     end
 
     def exit_after_entry

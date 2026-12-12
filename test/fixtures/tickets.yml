@@ -14,5 +14,17 @@ finished:
   exit_user: admin
   entered_at: <%= 3.hours.ago.to_fs(:db) %>
   exited_at: <%= 1.hour.ago.to_fs(:db) %>
+  amount_due: 15.00
   amount: 15.00
   payment_method: pix
+
+discounted:
+  price_table: current
+  entry_user: operator
+  exit_user: operator
+  entered_at: <%= 4.hours.ago.to_fs(:db) %>
+  exited_at: <%= 30.minutes.ago.to_fs(:db) %>
+  amount_due: 25.00
+  amount: 20.00
+  discount_reason: Cliente sem troco
+  payment_method: cash

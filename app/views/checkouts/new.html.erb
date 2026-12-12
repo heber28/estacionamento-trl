@@ -1,41 +1,50 @@
 <% content_for :title, "Saída do ticket #{@ticket.number}" %>
 
-<div class="page-header">
-  <h1>Saída de veículo</h1>
-</div>
+<div class="checkout">
+  <div class="page-header">
+    <h1>Saída — ticket <span class="ticket-number"><%= @ticket.number %></span></h1>
+  </div>
 
-<%= render "shared/errors", record: @ticket %>
+  <%= render "shared/errors", record: @ticket %>
 
-<div class="columns">
-  <section class="card">
-    <h2>Ticket <span class="ticket-number"><%= @ticket.number %></span></h2>
-    <dl class="details">
-      <dt>Tabela</dt>
-      <dd><%= link_to @ticket.price_table.name, @ticket.price_table %></dd>
-
-      <dt>Entrada</dt>
-      <dd><%= l @ticket.entered_at %></dd>
-
-      <dt>Saída</dt>
-      <dd><%= l @exited_at %></dd>
-
-      <dt>Permanência</dt>
-      <dd><%= format_minutes @ticket.duration_minutes(@exited_at) %></dd>
-    </dl>
+  <section class="card checkout-facts">
+    <div><span>Entrada</span><strong><%= l @ticket.entered_at, format: :short %></strong></div>
+    <div><span>Saída</span><strong><%= l @exited_at, format: :short %></strong></div>
+    <div><span>Permanência</span><strong><%= format_minutes @ticket.duration_minutes(@exited_at) %></strong></div>
+    <div><span>Tabela</span><strong><%= link_to @ticket.price_table.name, @ticket.price_table %></strong></div>
   </section>
 
+  <% amount_due = @ticket.amount_at(@exited_at) %>
   <section class="card checkout-card">
     <h2>Pagamento</h2>
-    <p class="amount"><%= number_to_currency @ticket.amount_at(@exited_at) %></p>
+    <p class="amount-label">Valor devido</p>
+    <p class="amount"><%= number_to_currency amount_due %></p>
 
-    <%= form_with url: ticket_checkout_path(@ticket), method: :post do |form| %>
+    <%= form_with url: ticket_checkout_path(@ticket), method: :post,
+          data: { controller: "discount", discount_due_value: amount_due.to_f } do |form| %>
       <%= form.hidden_field :exited_at, value: @exited_at.to_i %>
+
+      <div class="field">
+        <%= form.label :amount_paid, "Valor recebido (R$)" %>
+        <%= form.text_field :amount_paid, required: true, inputmode: "decimal", autocomplete: "off",
+              value: params[:amount_paid] || number_with_precision(amount_due, precision: 2),
+              class: "money-input", data: { discount_target: "paid", action: "input->discount#update" } %>
+        <small class="discount-summary" data-discount-target="summary" hidden></small>
+      </div>
+
+      <div class="field" data-discount-target="reasonField">
+        <%= form.label :discount_reason, "Motivo do desconto" %>
+        <%= form.text_field :discount_reason, value: params[:discount_reason], maxlength: 255,
+              placeholder: "Ex.: cliente sem troco, convênio, cortesia", data: { discount_target: "reason" } %>
+        <small>Obrigatório quando o valor recebido é menor que o devido.</small>
+      </div>
+
       <fieldset class="payment-methods">
         <legend>Forma de pagamento</legend>
         <% Ticket.payment_method_options.each do |label, value| %>
           <label class="payment-option">
-            <%= form.radio_button :payment_method, value, required: true,
-                  checked: @ticket.payment_method == value %>
+            <%= form.radio_button :payment_method, value, required: amount_due.positive?,
+                  checked: params[:payment_method] == value %>
             <span><%= label %></span>
           </label>
         <% end %>

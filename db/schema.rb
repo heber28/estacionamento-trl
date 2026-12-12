@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_210920) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_225954) do
   create_table "price_tables", force: :cascade do |t|
     t.string "name", null: false
     t.integer "tolerance_minutes", default: 0, null: false
@@ -44,6 +44,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_210920) do
     t.datetime "updated_at", null: false
     t.integer "entry_user_id"
     t.integer "exit_user_id"
+    t.decimal "amount_due", precision: 10, scale: 2
+    t.string "discount_reason"
     t.index ["entered_at"], name: "index_tickets_on_entered_at"
     t.index ["entry_user_id"], name: "index_tickets_on_entry_user_id"
     t.index ["exit_user_id"], name: "index_tickets_on_exit_user_id"

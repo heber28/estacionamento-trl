@@ -11,10 +11,16 @@
 </div>
 
 <div class="summary">
+  <% total_received = @totals_by_payment.values.sum %>
   <div class="summary-item total">
-    <span>Total</span>
-    <strong><%= number_to_currency @totals_by_payment.values.sum %></strong>
+    <span>Recebido</span>
+    <strong><%= number_to_currency total_received %></strong>
     <small><%= pluralize @tickets.size, "saída", plural: "saídas" %></small>
+  </div>
+  <div class="summary-item <%= "warning" if @discounted_count.positive? %>">
+    <span>Descontos</span>
+    <strong><%= number_to_currency @total_due - total_received %></strong>
+    <small><%= pluralize @discounted_count, "ticket", plural: "tickets" %></small>
   </div>
   <% Ticket.payment_methods.each_key do |method| %>
     <div class="summary-item">
@@ -34,19 +40,26 @@
         <th>Permanência</th>
         <th>Pagamento</th>
         <th>Operador</th>
-        <th class="num">Valor</th>
+        <th class="num">Devido</th>
+        <th class="num">Recebido</th>
       </tr>
     </thead>
     <tbody>
       <% @tickets.each do |ticket| %>
-        <tr>
+        <tr class="<%= "discounted" if ticket.discounted? %>">
           <td><%= link_to ticket.number, ticket %></td>
           <td><%= l ticket.entered_at, format: :short %></td>
           <td><%= l ticket.exited_at, format: :short %></td>
           <td><%= format_minutes ticket.duration_minutes %></td>
-          <td><%= ticket.human_payment_method %></td>
+          <td><%= ticket.human_payment_method || "—" %></td>
           <td><%= ticket.exit_user&.name %></td>
-          <td class="num"><%= number_to_currency ticket.amount %></td>
+          <td class="num"><%= number_to_currency ticket.amount_due %></td>
+          <td class="num">
+            <%= number_to_currency ticket.amount %>
+            <% if ticket.discounted? %>
+              <br><small class="discount-note" title="<%= ticket.discount_reason %>">−<%= number_to_currency ticket.discount %>: <%= ticket.discount_reason %></small>
+            <% end %>
+          </td>
         </tr>
       <% end %>
     </tbody>

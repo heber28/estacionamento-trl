@@ -109,4 +109,63 @@ class TicketTest < ActiveSupport::TestCase
     assert_not ticket.check_out(at: Time.current, payment_method: "cash", user: nil)
     assert ticket.errors.of_kind?(:exit_user, :blank)
   end
+
+  test "full payment by default" do
+    ticket = tickets(:parked) # 90 min → R$ 15
+    assert ticket.check_out(at: Time.current, payment_method: "cash", user: users(:operator))
+    ticket.reload
+    assert_equal BigDecimal("15"), ticket.amount_due
+    assert_equal BigDecimal("15"), ticket.amount
+    assert_not ticket.discounted?
+    assert_nil ticket.discount_reason
+  end
+
+  test "paying less requires a reason" do
+    ticket = tickets(:parked)
+    assert_not ticket.check_out(at: Time.current, payment_method: "cash", user: users(:operator),
+                                amount_paid: BigDecimal("12"))
+    assert ticket.errors.of_kind?(:discount_reason, :blank)
+  end
+
+  test "paying less with a reason records the discount" do
+    ticket = tickets(:parked)
+    assert ticket.check_out(at: Time.current, payment_method: "cash", user: users(:operator),
+                            amount_paid: BigDecimal("12"), discount_reason: "  Cliente sem troco ")
+    ticket.reload
+    assert_equal BigDecimal("15"), ticket.amount_due
+    assert_equal BigDecimal("12"), ticket.amount
+    assert_equal BigDecimal("3"), ticket.discount
+    assert_equal "Cliente sem troco", ticket.discount_reason
+    assert_includes Ticket.discounted, ticket
+  end
+
+  test "cannot pay more than due" do
+    ticket = tickets(:parked)
+    assert_not ticket.check_out(at: Time.current, payment_method: "cash", user: users(:operator),
+                                amount_paid: BigDecimal("16"))
+    assert ticket.errors.of_kind?(:amount, :above_due)
+  end
+
+  test "cannot pay a negative amount" do
+    ticket = tickets(:parked)
+    assert_not ticket.check_out(at: Time.current, payment_method: "cash", user: users(:operator),
+                                amount_paid: BigDecimal("-1"), discount_reason: "x")
+    assert ticket.errors.of_kind?(:amount, :greater_than_or_equal_to)
+  end
+
+  test "full waiver needs a reason but no payment method" do
+    ticket = tickets(:parked)
+    assert ticket.check_out(at: Time.current, payment_method: "", user: users(:operator),
+                            amount_paid: BigDecimal("0"), discount_reason: "Cortesia")
+    ticket.reload
+    assert_equal 0, ticket.amount
+    assert_nil ticket.payment_method
+  end
+
+  test "reason is dropped when paying in full" do
+    ticket = tickets(:parked)
+    assert ticket.check_out(at: Time.current, payment_method: "pix", user: users(:operator),
+                            amount_paid: BigDecimal("15"), discount_reason: "sem motivo")
+    assert_nil ticket.reload.discount_reason
+  end
 end

@@ -66,6 +66,8 @@ class TicketsController < ApplicationController
     @tickets = Ticket.exited_on(@date).includes(:price_table, :entry_user, :exit_user).order(exited_at: :desc)
     @tickets = @tickets.where(exit_user: @operator) if @operator
     @totals_by_payment = @tickets.group(:payment_method).sum(:amount)
+    @total_due = @tickets.sum(:amount_due)
+    @discounted_count = @tickets.discounted.count
   end
 
   private

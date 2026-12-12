@@ -75,6 +75,8 @@ pt-BR:
         ticket:
           no_active_price_table: "Não há tabela de preços ativa. Cadastre ou ative uma tabela antes de emitir tickets."
           attributes:
+            amount:
+              above_due: "não pode ser maior que o valor devido"
             exited_at:
               before_entry: "não pode ser anterior à entrada"
     models:
@@ -108,12 +110,14 @@ pt-BR:
           operator: "Operador"
           admin: "Administrador"
       ticket:
+        amount_due: "Valor devido"
+        discount_reason: "Motivo do desconto"
         entry_user: "Operador da entrada"
         exit_user: "Operador da saída"
         price_table: "Tabela de preços"
         entered_at: "Entrada"
         exited_at: "Saída"
-        amount: "Valor"
+        amount: "Valor recebido"
         payment_method: "Forma de pagamento"
         payment_methods:
           cash: "Dinheiro"

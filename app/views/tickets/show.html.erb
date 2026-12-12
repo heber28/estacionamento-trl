@@ -42,11 +42,19 @@
       <dt>Permanência</dt>
       <dd><%= format_minutes @ticket.duration_minutes %></dd>
 
+      <% if @ticket.discounted? %>
+        <dt>Valor devido</dt>
+        <dd><%= number_to_currency @ticket.amount_due %></dd>
+
+        <dt>Desconto</dt>
+        <dd><%= number_to_currency @ticket.discount %> — <%= @ticket.discount_reason %></dd>
+      <% end %>
+
       <dt>Valor pago</dt>
       <dd><strong><%= number_to_currency @ticket.amount %></strong></dd>
 
       <dt>Pagamento</dt>
-      <dd><%= @ticket.human_payment_method %></dd>
+      <dd><%= @ticket.human_payment_method || "—" %></dd>
     <% else %>
       <dt>Tarifa</dt>
       <dd>

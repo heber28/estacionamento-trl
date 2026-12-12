@@ -151,13 +151,17 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
   test "history shows today's exits and totals" do
     get history_tickets_url
     assert_response :success
-    assert_select "tbody tr", 1
-    assert_select ".summary-item.total strong", text: "R$ 15,00"
+    assert_select "tbody tr", 2
+    assert_select ".summary-item.total strong", text: "R$ 35,00"
+    assert_select ".summary-item.warning strong", text: "R$ 5,00"
+    assert_select "tr.discounted", 1
+    assert_select ".discount-note", text: /Cliente sem troco/
   end
 
   test "history filtered by operator" do
     get history_tickets_url, params: { user_id: users(:operator).id }
-    assert_select "tbody tr", 0
+    assert_select "tbody tr", 1
+    assert_select "tr.discounted", 1
 
     get history_tickets_url, params: { user_id: users(:admin).id }
     assert_select "tbody tr", 1

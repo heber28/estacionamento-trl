@@ -49,4 +49,53 @@ class CheckoutsControllerTest < ActionDispatch::IntegrationTest
     get new_ticket_checkout_url(finished)
     assert_redirected_to ticket_url(finished)
   end
+
+  test "shows the amount due prefilled as received" do
+    get new_ticket_checkout_url(@ticket)
+    assert_select "input[name=amount_paid][value=?]", "15,00"
+    assert_select "input[name=discount_reason]"
+  end
+
+  test "checks out with a discount" do
+    post ticket_checkout_url(@ticket), params: { exited_at: Time.current.to_i, payment_method: "cash",
+                                                 amount_paid: "12,50", discount_reason: "Cliente sem troco" }
+    assert_redirected_to ticket_url(@ticket)
+    @ticket.reload
+    assert_equal BigDecimal("15"), @ticket.amount_due
+    assert_equal BigDecimal("12.5"), @ticket.amount
+    assert_equal "Cliente sem troco", @ticket.discount_reason
+
+    follow_redirect!
+    assert_select "dd", text: /Cliente sem troco/
+  end
+
+  test "discount without reason is rejected" do
+    post ticket_checkout_url(@ticket), params: { exited_at: Time.current.to_i, payment_method: "cash", amount_paid: "10" }
+    assert_response :unprocessable_content
+    assert_select ".alert-error li", text: "Motivo do desconto não pode ficar em branco"
+    assert_select "input[name=amount_paid][value=?]", "10"
+    assert @ticket.reload.parked?
+  end
+
+  test "amount above due is rejected" do
+    post ticket_checkout_url(@ticket), params: { exited_at: Time.current.to_i, payment_method: "cash", amount_paid: "1.000,00" }
+    assert_response :unprocessable_content
+    assert_select ".alert-error li", text: "Valor recebido não pode ser maior que o valor devido"
+  end
+
+  test "invalid amount is rejected" do
+    post ticket_checkout_url(@ticket), params: { exited_at: Time.current.to_i, payment_method: "cash", amount_paid: "doze" }
+    assert_response :unprocessable_content
+    assert_select ".alert-error li", text: "Valor recebido não é um número"
+    assert @ticket.reload.parked?
+  end
+
+  test "accepts amounts in Brazilian and plain formats" do
+    { "R$ 15,00" => "15", "14,5" => "14.5", "13.25" => "13.25" }.each do |typed, expected|
+      ticket = Ticket.create!(entry_user: users(:operator), entered_at: 90.minutes.ago)
+      post ticket_checkout_url(ticket), params: { exited_at: Time.current.to_i, payment_method: "cash",
+                                                  amount_paid: typed, discount_reason: "teste" }
+      assert_equal BigDecimal(expected), ticket.reload.amount, typed
+    end
+  end
 end
