@@ -3,7 +3,7 @@ require "test_helper"
 class TicketTest < ActiveSupport::TestCase
   test "entry uses the active price table" do
     travel_to Time.zone.local(2026, 12, 12, 10, 0) do
-      ticket = Ticket.create!
+      ticket = Ticket.create!(entry_user: users(:operator))
       assert_equal price_tables(:current), ticket.price_table
       assert_equal Time.current, ticket.entered_at
       assert ticket.parked?
@@ -12,7 +12,7 @@ class TicketTest < ActiveSupport::TestCase
 
   test "entry fails without an active price table" do
     price_tables(:current).update!(active: false)
-    ticket = Ticket.new
+    ticket = Ticket.new(entry_user: users(:operator))
     assert_not ticket.valid?
     assert ticket.errors.of_kind?(:base, :no_active_price_table)
   end
@@ -51,16 +51,16 @@ class TicketTest < ActiveSupport::TestCase
   end
 
   test "numbers are not reused after cancelling the last ticket" do
-    last = Ticket.create!
+    last = Ticket.create!(entry_user: users(:operator))
     last.destroy!
-    assert_operator Ticket.create!.id, :>, last.id
+    assert_operator Ticket.create!(entry_user: users(:operator)).id, :>, last.id
   end
 
   test "check out charges according to the price table" do
     ticket = tickets(:parked) # tolerância 15, R$10 1ª hora, R$5/h
     exit_time = ticket.entered_at + 2.hours + 1.minute
 
-    assert ticket.check_out(at: exit_time, payment_method: "cash")
+    assert ticket.check_out(at: exit_time, payment_method: "cash", user: users(:operator))
     ticket.reload
     assert ticket.checked_out?
     assert_equal exit_time.to_i, ticket.exited_at.to_i
@@ -70,25 +70,43 @@ class TicketTest < ActiveSupport::TestCase
 
   test "check out within tolerance is free" do
     ticket = tickets(:parked_recent)
-    assert ticket.check_out(at: ticket.entered_at + 10.minutes, payment_method: "pix")
+    assert ticket.check_out(at: ticket.entered_at + 10.minutes, payment_method: "pix", user: users(:operator))
     assert_equal 0, ticket.reload.amount
   end
 
   test "check out requires a payment method" do
     ticket = tickets(:parked)
-    assert_not ticket.check_out(at: Time.current, payment_method: nil)
+    assert_not ticket.check_out(at: Time.current, payment_method: nil, user: users(:operator))
     assert ticket.errors.of_kind?(:payment_method, :blank)
   end
 
   test "check out rejects invalid payment method" do
     ticket = tickets(:parked)
-    assert_not ticket.check_out(at: Time.current, payment_method: "bitcoin")
+    assert_not ticket.check_out(at: Time.current, payment_method: "bitcoin", user: users(:operator))
     assert ticket.errors.of_kind?(:payment_method, :inclusion)
   end
 
   test "check out cannot happen twice" do
     ticket = tickets(:finished)
-    assert_not ticket.check_out(at: Time.current, payment_method: "cash")
+    assert_not ticket.check_out(at: Time.current, payment_method: "cash", user: users(:operator))
     assert_equal BigDecimal("15"), ticket.reload.amount
+  end
+
+  test "entry requires the operator" do
+    ticket = Ticket.new
+    assert_not ticket.valid?
+    assert ticket.errors.of_kind?(:entry_user, :blank)
+  end
+
+  test "check out records the operator" do
+    ticket = tickets(:parked)
+    assert ticket.check_out(at: Time.current, payment_method: "cash", user: users(:admin))
+    assert_equal users(:admin), ticket.reload.exit_user
+  end
+
+  test "check out requires the operator" do
+    ticket = tickets(:parked)
+    assert_not ticket.check_out(at: Time.current, payment_method: "cash", user: nil)
+    assert ticket.errors.of_kind?(:exit_user, :blank)
   end
 end

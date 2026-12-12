@@ -7,11 +7,13 @@
       <%= @price_table.active? ? "Ativa" : "Inativa" %>
     </span>
   </h1>
-  <div class="header-actions">
-    <%= link_to "Editar", edit_price_table_path(@price_table), class: "btn btn-primary" %>
-    <%= button_to "Excluir", @price_table, method: :delete, class: "btn btn-danger",
-          form: { data: { turbo_confirm: "Excluir a tabela \"#{@price_table.name}\"?" } } %>
-  </div>
+  <% if current_user.admin? %>
+    <div class="header-actions">
+      <%= link_to "Editar", edit_price_table_path(@price_table), class: "btn btn-primary" %>
+      <%= button_to "Excluir", @price_table, method: :delete, class: "btn btn-danger",
+            form: { data: { turbo_confirm: "Excluir a tabela \"#{@price_table.name}\"?" } } %>
+    </div>
+  <% end %>
 </div>
 
 <div class="columns">

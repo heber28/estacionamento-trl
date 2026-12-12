@@ -69,6 +69,9 @@ pt-BR:
       messages:
         record_invalid: "A validação falhou: %{errors}"
       models:
+        user:
+          wrong_current_password: "A senha atual está incorreta."
+          self_lockout: "Você não pode desativar o próprio usuário nem remover seu perfil de administrador."
         ticket:
           no_active_price_table: "Não há tabela de preços ativa. Cadastre ou ative uma tabela antes de emitir tickets."
           attributes:
@@ -81,6 +84,9 @@ pt-BR:
       ticket:
         one: "Ticket"
         other: "Tickets"
+      user:
+        one: "Usuário"
+        other: "Usuários"
     attributes:
       price_table:
         name: "Nome"
@@ -91,7 +97,19 @@ pt-BR:
         additional_period_price: "Valor do período adicional"
         daily_price: "Diária (teto a cada 24h)"
         active: "Ativa"
+      user:
+        name: "Nome"
+        username: "Usuário"
+        password: "Senha"
+        password_confirmation: "Confirmação da senha"
+        role: "Perfil"
+        active: "Ativo"
+        roles:
+          operator: "Operador"
+          admin: "Administrador"
       ticket:
+        entry_user: "Operador da entrada"
+        exit_user: "Operador da saída"
         price_table: "Tabela de preços"
         entered_at: "Entrada"
         exited_at: "Saída"
@@ -107,6 +125,17 @@ pt-BR:
     updated: "Tabela de preços atualizada com sucesso."
     destroyed: "Tabela de preços excluída."
     in_use: "Esta tabela já foi usada em tickets e não pode ser excluída. Desative-a em vez disso."
+  authorization:
+    admin_only: "Apenas administradores podem fazer isso."
+  sessions:
+    invalid: "Usuário ou senha inválidos."
+    rate_limited: "Muitas tentativas. Aguarde alguns minutos e tente novamente."
+    signed_out: "Você saiu do sistema."
+  passwords:
+    updated: "Senha alterada com sucesso."
+  users:
+    created: "Usuário %{name} cadastrado."
+    updated: "Usuário %{name} atualizado."
   tickets:
     created: "Ticket %{number} emitido."
     destroyed: "Ticket %{number} cancelado."

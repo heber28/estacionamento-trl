@@ -1,6 +1,8 @@
 require "test_helper"
 
 class TicketsControllerTest < ActionDispatch::IntegrationTest
+  setup { sign_in_as users(:operator) }
+
   test "root shows the parking lot" do
     get root_url
     assert_response :success
@@ -17,6 +19,7 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
     ticket = Ticket.last
     assert_redirected_to ticket_url(ticket)
     assert_equal price_tables(:current), ticket.price_table
+    assert_equal users(:operator), ticket.entry_user
 
     follow_redirect!
     assert_select ".ticket-big-number", text: ticket.number
@@ -67,7 +70,15 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
     assert_select "dd", text: "Pix"
   end
 
-  test "cancels a parked ticket" do
+  test "operators cannot cancel tickets" do
+    assert_no_difference("Ticket.count") do
+      delete ticket_url(tickets(:parked))
+    end
+    assert_redirected_to root_url
+  end
+
+  test "admin cancels a parked ticket" do
+    sign_in_as users(:admin)
     assert_difference("Ticket.count", -1) do
       delete ticket_url(tickets(:parked))
     end
@@ -75,6 +86,7 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "does not delete a finished ticket" do
+    sign_in_as users(:admin)
     assert_no_difference("Ticket.count") do
       delete ticket_url(tickets(:finished))
     end
@@ -86,6 +98,14 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "tbody tr", 1
     assert_select ".summary-item.total strong", text: "R$ 15,00"
+  end
+
+  test "history filtered by operator" do
+    get history_tickets_url, params: { user_id: users(:operator).id }
+    assert_select "tbody tr", 0
+
+    get history_tickets_url, params: { user_id: users(:admin).id }
+    assert_select "tbody tr", 1
   end
 
   test "history for another day" do

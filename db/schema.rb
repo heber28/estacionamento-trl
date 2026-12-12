@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_204611) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_210920) do
   create_table "price_tables", force: :cascade do |t|
     t.string "name", null: false
     t.integer "tolerance_minutes", default: 0, null: false
@@ -25,6 +25,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_204611) do
     t.index ["active"], name: "index_price_tables_on_single_active", unique: true, where: "active = 1"
   end
 
+  create_table "sessions", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "ip_address"
+    t.string "user_agent"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_sessions_on_user_id"
+  end
+
   create_table "tickets", force: :cascade do |t|
     t.integer "price_table_id", null: false
     t.datetime "entered_at", null: false
@@ -33,10 +42,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_204611) do
     t.integer "payment_method"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "entry_user_id"
+    t.integer "exit_user_id"
     t.index ["entered_at"], name: "index_tickets_on_entered_at"
+    t.index ["entry_user_id"], name: "index_tickets_on_entry_user_id"
+    t.index ["exit_user_id"], name: "index_tickets_on_exit_user_id"
     t.index ["exited_at"], name: "index_tickets_on_exited_at"
     t.index ["price_table_id"], name: "index_tickets_on_price_table_id"
   end
 
+  create_table "users", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "username", null: false
+    t.string "password_digest", null: false
+    t.integer "role", default: 0, null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["username"], name: "index_users_on_username", unique: true
+  end
+
+  add_foreign_key "sessions", "users"
   add_foreign_key "tickets", "price_tables"
+  add_foreign_key "tickets", "users", column: "entry_user_id"
+  add_foreign_key "tickets", "users", column: "exit_user_id"
 end

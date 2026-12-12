@@ -11,8 +11,10 @@
     <%= link_to "Imprimir", "#", class: "btn", data: { action: "print#print" } %>
     <% if @ticket.parked? %>
       <%= link_to "Registrar saída", new_ticket_checkout_path(@ticket), class: "btn btn-primary" %>
-      <%= button_to "Cancelar ticket", @ticket, method: :delete, class: "btn btn-danger",
-            form: { data: { turbo_confirm: "Cancelar o ticket #{@ticket.number}? Use apenas para tickets emitidos por engano." } } %>
+      <% if current_user.admin? %>
+        <%= button_to "Cancelar ticket", @ticket, method: :delete, class: "btn btn-danger",
+              form: { data: { turbo_confirm: "Cancelar o ticket #{@ticket.number}? Use apenas para tickets emitidos por engano." } } %>
+      <% end %>
     <% end %>
   </div>
 </div>
@@ -54,6 +56,13 @@
     <p class="ticket-footer">Apresente este ticket na saída.</p>
   <% end %>
 </section>
+
+<p class="screen-only muted">
+  Emitido por <%= @ticket.entry_user&.name || "—" %>
+  <% if @ticket.checked_out? %>
+    · Saída registrada por <%= @ticket.exit_user&.name || "—" %>
+  <% end %>
+</p>
 
 <% if @ticket.parked? %>
   <p class="screen-only muted">Até agora: <%= format_minutes @ticket.duration_minutes %> — <%= number_to_currency @ticket.amount_at %></p>

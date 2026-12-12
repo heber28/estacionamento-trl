@@ -1,0 +1,16 @@
+<% content_for :title, "Entrar" %>
+
+<%= form_with url: session_path, class: "auth-form" do |form| %>
+  <div class="field">
+    <%= form.label :username, "Usuário" %>
+    <%= form.text_field :username, required: true, autofocus: true, autocomplete: "username",
+          autocapitalize: "none", value: params[:username] %>
+  </div>
+  <div class="field">
+    <%= form.label :password, "Senha" %>
+    <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72 %>
+  </div>
+  <%= form.submit "Entrar", class: "btn btn-primary btn-block" %>
+<% end %>
+
+<p class="auth-hint">Esqueceu a senha? Peça a um administrador para redefini-la.</p>

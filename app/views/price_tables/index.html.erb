@@ -2,7 +2,7 @@
 
 <div class="page-header">
   <h1><%= PriceTable.model_name.human(count: 2) %></h1>
-  <%= link_to "Nova tabela", new_price_table_path, class: "btn btn-primary" %>
+  <%= link_to "Nova tabela", new_price_table_path, class: "btn btn-primary" if current_user.admin? %>
 </div>
 
 <% if @price_tables.any? %>
@@ -31,7 +31,7 @@
               <%= price_table.active? ? "Ativa" : "Inativa" %>
             </span>
           </td>
-          <td class="actions"><%= link_to "Editar", edit_price_table_path(price_table) %></td>
+          <td class="actions"><%= link_to "Editar", edit_price_table_path(price_table) if current_user.admin? %></td>
         </tr>
       <% end %>
     </tbody>
@@ -39,6 +39,6 @@
 <% else %>
   <div class="empty">
     <p>Nenhuma tabela de preços cadastrada ainda.</p>
-    <%= link_to "Cadastrar a primeira", new_price_table_path, class: "btn btn-primary" %>
+    <%= link_to "Cadastrar a primeira", new_price_table_path, class: "btn btn-primary" if current_user.admin? %>
   </div>
 <% end %>

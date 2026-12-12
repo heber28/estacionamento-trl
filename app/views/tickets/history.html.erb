@@ -1,9 +1,11 @@
 <% content_for :title, "Histórico" %>
 
 <div class="page-header">
-  <h1>Saídas de <%= l @date %></h1>
+  <h1>Saídas de <%= l @date %><%= " — #{@operator.name}" if @operator %></h1>
   <%= form_with url: history_tickets_path, method: :get, class: "search-form" do |form| %>
     <%= form.date_field :date, value: @date, max: Date.current %>
+    <%= form.select :user_id, options_from_collection_for_select(@operators, :id, :name, @operator&.id),
+          { include_blank: "Todos os operadores" } %>
     <%= form.submit "Ver", class: "btn", name: nil %>
   <% end %>
 </div>
@@ -31,6 +33,7 @@
         <th>Saída</th>
         <th>Permanência</th>
         <th>Pagamento</th>
+        <th>Operador</th>
         <th class="num">Valor</th>
       </tr>
     </thead>
@@ -42,6 +45,7 @@
           <td><%= l ticket.exited_at, format: :short %></td>
           <td><%= format_minutes ticket.duration_minutes %></td>
           <td><%= ticket.human_payment_method %></td>
+          <td><%= ticket.exit_user&.name %></td>
           <td class="num"><%= number_to_currency ticket.amount %></td>
         </tr>
       <% end %>

@@ -1,5 +1,6 @@
 class TicketsController < ApplicationController
   before_action :set_ticket, only: %i[ show destroy ]
+  before_action :require_admin, only: :destroy
 
   # Pátio: emissão de tickets, saída por número e veículos estacionados
   def index
@@ -11,7 +12,7 @@ class TicketsController < ApplicationController
 
   # Entrada: emite um novo ticket
   def create
-    @ticket = Ticket.new
+    @ticket = Ticket.new(entry_user: current_user)
 
     if @ticket.save
       redirect_to @ticket, notice: t("tickets.created", number: @ticket.number)
@@ -50,13 +51,16 @@ class TicketsController < ApplicationController
   # Saídas de um dia
   def history
     @date = parse_date(params[:date]) || Date.current
-    @tickets = Ticket.exited_on(@date).includes(:price_table).order(exited_at: :desc)
+    @operators = User.ordered
+    @operator = @operators.find { |user| user.id.to_s == params[:user_id].to_s }
+    @tickets = Ticket.exited_on(@date).includes(:price_table, :entry_user, :exit_user).order(exited_at: :desc)
+    @tickets = @tickets.where(exit_user: @operator) if @operator
     @totals_by_payment = @tickets.group(:payment_method).sum(:amount)
   end
 
   private
     def set_ticket
-      @ticket = Ticket.find(params.expect(:id))
+      @ticket = Ticket.includes(:entry_user, :exit_user).find(params.expect(:id))
     end
 
     def load_parked

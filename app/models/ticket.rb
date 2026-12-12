@@ -1,15 +1,18 @@
 class Ticket < ApplicationRecord
   belongs_to :price_table, optional: true # presença validada em price_table_present
+  belongs_to :entry_user, class_name: "User", optional: true
+  belongs_to :exit_user, class_name: "User", optional: true
 
   enum :payment_method, { cash: 0, debit: 1, credit: 2, pix: 3 }, validate: { allow_nil: true }
 
   before_validation :set_entry_defaults, on: :create
 
   validates :entered_at, presence: true
+  validates :entry_user, presence: true, on: :create
   validate :price_table_present
 
   with_options if: :checked_out? do
-    validates :payment_method, presence: true
+    validates :payment_method, :exit_user, presence: true
     validates :amount, numericality: { greater_than_or_equal_to: 0 }
     validate :exit_after_entry
   end
@@ -79,12 +82,13 @@ class Ticket < ApplicationRecord
 
   # Registra a saída. O valor é calculado para o horário `at`
   # (o mesmo mostrado ao operador na confirmação).
-  def check_out(at:, payment_method:)
+  def check_out(at:, payment_method:, user:)
     return false if checked_out?
 
     self.exited_at = at
     self.amount = amount_at(at)
     self.payment_method = payment_method
+    self.exit_user = user
     save
   end
 

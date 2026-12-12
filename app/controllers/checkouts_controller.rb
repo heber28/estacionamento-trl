@@ -19,7 +19,7 @@ class CheckoutsController < ApplicationController
       return render :new, status: :unprocessable_content
     end
 
-    if @ticket.check_out(at: @exited_at, payment_method: params[:payment_method])
+    if @ticket.check_out(at: @exited_at, payment_method: params[:payment_method], user: current_user)
       redirect_to @ticket, notice: t("checkouts.created", number: @ticket.number)
     else
       render :new, status: :unprocessable_content

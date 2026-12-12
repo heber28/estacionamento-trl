@@ -2,6 +2,7 @@ require "test_helper"
 
 class CheckoutsControllerTest < ActionDispatch::IntegrationTest
   setup do
+    sign_in_as users(:operator)
     @ticket = tickets(:parked) # entrou há 90 min → R$ 15,00
   end
 
@@ -22,6 +23,7 @@ class CheckoutsControllerTest < ActionDispatch::IntegrationTest
     assert_equal shown_at.to_i, @ticket.exited_at.to_i
     assert_equal BigDecimal("15"), @ticket.amount
     assert @ticket.debit?
+    assert_equal users(:operator), @ticket.exit_user
   end
 
   test "asks to confirm again when the shown amount is stale" do

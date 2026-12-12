@@ -2,6 +2,7 @@ require "test_helper"
 
 class PriceTablesControllerTest < ActionDispatch::IntegrationTest
   setup do
+    sign_in_as users(:admin)
     @price_table = price_tables(:current)
   end
 
@@ -82,5 +83,23 @@ class PriceTablesControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_redirected_to price_table_url(@price_table)
+  end
+
+  test "operators can view but not change price tables" do
+    sign_in_as users(:operator)
+
+    get price_tables_url
+    assert_response :success
+    assert_select "a", text: "Nova tabela", count: 0
+
+    get price_table_url(@price_table)
+    assert_response :success
+
+    get new_price_table_url
+    assert_redirected_to root_url
+
+    patch price_table_url(@price_table), params: { price_table: { first_period_price: "0" } }
+    assert_redirected_to root_url
+    assert_equal BigDecimal("10"), @price_table.reload.first_period_price
   end
 end
