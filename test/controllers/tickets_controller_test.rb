@@ -43,6 +43,37 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a", text: "Registrar saída", count: 0
   end
 
+  test "prints automatically only right after issuing" do
+    post tickets_url
+    follow_redirect!
+    assert_select "[data-controller=auto-print][data-auto-print-return-url-value=?]", new_ticket_path
+    assert_select "meta[name=turbo-cache-control][content=no-cache]"
+
+    # Recarregar a página não imprime de novo
+    get ticket_url(Ticket.last, entrada: 1)
+    assert_select "[data-controller=auto-print]", 0
+  end
+
+  test "ticket opened from the pátio does not print automatically" do
+    get ticket_url(tickets(:parked))
+    assert_select "[data-controller=auto-print]", 0
+  end
+
+  test "entry screen shows the operator's last ticket for reprint" do
+    post tickets_url
+    ticket = Ticket.last
+
+    get new_ticket_url
+    assert_select ".entry-last .ticket-number", text: ticket.number
+    assert_select ".entry-last a[href=?]", ticket_path(ticket, entrada: 1), text: "Reimprimir"
+  end
+
+  test "entry screen without tickets from the operator" do
+    sign_in_as users(:admin)
+    get new_ticket_url
+    assert_select ".entry-last", 0
+  end
+
   test "does not issue a ticket without an active price table" do
     price_tables(:current).update!(active: false)
     assert_no_difference("Ticket.count") do

@@ -9,6 +9,8 @@ class TicketsController < ApplicationController
 
   def show
     @entry_mode = params[:entrada].present? && @ticket.parked?
+    # Só imprime automaticamente logo após a emissão (o flash vale uma vez)
+    @auto_print = @entry_mode && flash[:auto_print].present?
   end
 
   # Tela de entrada
@@ -22,6 +24,7 @@ class TicketsController < ApplicationController
     @ticket = Ticket.new(entry_user: current_user)
 
     if @ticket.save
+      flash[:auto_print] = true
       redirect_to ticket_path(@ticket, entrada: 1), notice: t("tickets.created", number: @ticket.number)
     else
       load_entry_info
@@ -73,6 +76,7 @@ class TicketsController < ApplicationController
     def load_entry_info
       @price_table = PriceTable.current
       @parked_count = Ticket.parked.count
+      @last_ticket = current_user.entry_tickets.order(id: :desc).first
     end
 
     def load_parked

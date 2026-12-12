@@ -140,6 +140,7 @@ main.container { padding-top: 24px; padding-bottom: 48px; }
 .entry-tariff { margin: 20px 0 8px; color: var(--muted); }
 .entry-stats { margin: 24px 0 0; color: var(--muted); }
 .entry-stats strong { color: var(--text); font-size: 18px; }
+.entry-last { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
 
 .ticket-print { max-width: 380px; margin-bottom: 16px; }
 .ticket-print .ticket-title { margin: 0; font-weight: 700; text-align: center; text-transform: uppercase; letter-spacing: .1em; }
