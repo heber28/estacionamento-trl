@@ -1,0 +1,62 @@
+<% content_for :title, "Ticket #{@ticket.number}" %>
+
+<div class="page-header">
+  <h1>
+    Ticket <%= @ticket.number %>
+    <span class="badge <%= @ticket.parked? ? "badge-info" : "badge-muted" %>">
+      <%= @ticket.parked? ? "No pátio" : "Finalizado" %>
+    </span>
+  </h1>
+  <div class="header-actions" data-controller="print">
+    <%= link_to "Imprimir", "#", class: "btn", data: { action: "print#print" } %>
+    <% if @ticket.parked? %>
+      <%= link_to "Registrar saída", new_ticket_checkout_path(@ticket), class: "btn btn-primary" %>
+      <%= button_to "Cancelar ticket", @ticket, method: :delete, class: "btn btn-danger",
+            form: { data: { turbo_confirm: "Cancelar o ticket #{@ticket.number}? Use apenas para tickets emitidos por engano." } } %>
+    <% end %>
+  </div>
+</div>
+
+<section class="card ticket-print">
+  <p class="ticket-title">Estacionamento</p>
+  <p class="ticket-label">Ticket nº</p>
+  <p class="ticket-big-number"><%= @ticket.number %></p>
+
+  <dl class="details">
+    <dt>Entrada</dt>
+    <dd><%= l @ticket.entered_at %></dd>
+
+    <% if @ticket.checked_out? %>
+      <dt>Saída</dt>
+      <dd><%= l @ticket.exited_at %></dd>
+
+      <dt>Permanência</dt>
+      <dd><%= format_minutes @ticket.duration_minutes %></dd>
+
+      <dt>Valor pago</dt>
+      <dd><strong><%= number_to_currency @ticket.amount %></strong></dd>
+
+      <dt>Pagamento</dt>
+      <dd><%= @ticket.human_payment_method %></dd>
+    <% else %>
+      <dt>Tarifa</dt>
+      <dd>
+        <%= number_to_currency @ticket.price_table.first_period_price %> até <%= format_minutes @ticket.price_table.first_period_minutes %>,
+        + <%= number_to_currency @ticket.price_table.additional_period_price %> a cada <%= format_minutes @ticket.price_table.additional_period_minutes %>
+        <% if @ticket.price_table.tolerance_minutes.positive? %>
+          <br><small>Tolerância de <%= format_minutes @ticket.price_table.tolerance_minutes %></small>
+        <% end %>
+      </dd>
+    <% end %>
+  </dl>
+
+  <% if @ticket.parked? %>
+    <p class="ticket-footer">Apresente este ticket na saída.</p>
+  <% end %>
+</section>
+
+<% if @ticket.parked? %>
+  <p class="screen-only muted">Até agora: <%= format_minutes @ticket.duration_minutes %> — <%= number_to_currency @ticket.amount_at %></p>
+<% end %>
+
+<p class="screen-only"><%= link_to "← Voltar para o pátio", tickets_path %></p>

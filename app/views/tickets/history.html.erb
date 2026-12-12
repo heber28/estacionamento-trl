@@ -1,0 +1,52 @@
+<% content_for :title, "Histórico" %>
+
+<div class="page-header">
+  <h1>Saídas de <%= l @date %></h1>
+  <%= form_with url: history_tickets_path, method: :get, class: "search-form" do |form| %>
+    <%= form.date_field :date, value: @date, max: Date.current %>
+    <%= form.submit "Ver", class: "btn", name: nil %>
+  <% end %>
+</div>
+
+<div class="summary">
+  <div class="summary-item total">
+    <span>Total</span>
+    <strong><%= number_to_currency @totals_by_payment.values.sum %></strong>
+    <small><%= pluralize @tickets.size, "saída", plural: "saídas" %></small>
+  </div>
+  <% Ticket.payment_methods.each_key do |method| %>
+    <div class="summary-item">
+      <span><%= Ticket.human_payment_method(method) %></span>
+      <strong><%= number_to_currency @totals_by_payment.fetch(method, 0) %></strong>
+    </div>
+  <% end %>
+</div>
+
+<% if @tickets.any? %>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Ticket</th>
+        <th>Entrada</th>
+        <th>Saída</th>
+        <th>Permanência</th>
+        <th>Pagamento</th>
+        <th class="num">Valor</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @tickets.each do |ticket| %>
+        <tr>
+          <td><%= link_to ticket.number, ticket %></td>
+          <td><%= l ticket.entered_at, format: :short %></td>
+          <td><%= l ticket.exited_at, format: :short %></td>
+          <td><%= format_minutes ticket.duration_minutes %></td>
+          <td><%= ticket.human_payment_method %></td>
+          <td class="num"><%= number_to_currency ticket.amount %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <div class="empty"><p>Nenhuma saída registrada nesse dia.</p></div>
+<% end %>

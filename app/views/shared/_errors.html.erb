@@ -1,0 +1,10 @@
+<% if record.errors.any? %>
+  <div class="alert alert-error">
+    <strong>Não foi possível salvar:</strong>
+    <ul>
+      <% record.errors.each do |error| %>
+        <li><%= error.full_message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

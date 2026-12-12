@@ -1,0 +1,64 @@
+<% content_for :title, "Pátio" %>
+
+<div class="page-header">
+  <h1>Pátio</h1>
+  <div class="stats">
+    <span class="stat"><strong><%= @parked.size %></strong> no pátio</span>
+  </div>
+</div>
+
+<%= render "shared/errors", record: @ticket if @ticket %>
+
+<div class="columns">
+  <section class="card">
+    <h2>Entrada</h2>
+    <%= button_to "Emitir ticket", tickets_path, class: "btn btn-entry" %>
+  </section>
+
+  <section class="card">
+    <h2>Saída</h2>
+    <%= form_with url: lookup_tickets_path, method: :get, class: "inline-form" do |form| %>
+      <div class="field">
+        <%= form.label :number, "Número do ticket" %>
+        <%= form.text_field :number, required: true, autofocus: true, autocomplete: "off",
+              inputmode: "numeric", pattern: "[0-9 \-]*", maxlength: 12, placeholder: "000000-0",
+              title: "Número do ticket com o dígito verificador", class: "number-input" %>
+      </div>
+      <div class="field">
+        <%= form.submit "Dar saída", class: "btn btn-primary", name: nil %>
+      </div>
+    <% end %>
+  </section>
+</div>
+
+<div class="list-header">
+  <h2>Veículos estacionados</h2>
+</div>
+
+<% if @parked.any? %>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Ticket</th>
+        <th>Entrada</th>
+        <th>Permanência</th>
+        <th class="num">Valor parcial</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% now = Time.current %>
+      <% @parked.each do |ticket| %>
+        <tr id="<%= dom_id ticket %>">
+          <td><%= link_to ticket.number, ticket, class: "ticket-number" %></td>
+          <td><%= l ticket.entered_at, format: :short %></td>
+          <td><%= format_minutes ticket.duration_minutes(now) %></td>
+          <td class="num"><%= number_to_currency ticket.amount_at(now) %></td>
+          <td class="actions"><%= link_to "Saída", new_ticket_checkout_path(ticket), class: "btn btn-primary btn-sm" %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <div class="empty"><p>Nenhum veículo no pátio.</p></div>
+<% end %>

@@ -1,0 +1,27 @@
+current:
+  name: Tabela 2026
+  tolerance_minutes: 15
+  first_period_minutes: 60
+  first_period_price: 10.00
+  additional_period_minutes: 60
+  additional_period_price: 5.00
+  daily_price: 40.00
+  active: true
+
+alternative:
+  name: Tabela fracionada
+  tolerance_minutes: 10
+  first_period_minutes: 60
+  first_period_price: 5.00
+  additional_period_minutes: 30
+  additional_period_price: 2.00
+  active: false
+
+old:
+  name: Tabela 2025
+  tolerance_minutes: 0
+  first_period_minutes: 60
+  first_period_price: 8.00
+  additional_period_minutes: 60
+  additional_period_price: 4.00
+  active: false

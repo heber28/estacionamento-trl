@@ -1,0 +1,94 @@
+require "test_helper"
+
+class TicketTest < ActiveSupport::TestCase
+  test "entry uses the active price table" do
+    travel_to Time.zone.local(2026, 12, 12, 10, 0) do
+      ticket = Ticket.create!
+      assert_equal price_tables(:current), ticket.price_table
+      assert_equal Time.current, ticket.entered_at
+      assert ticket.parked?
+    end
+  end
+
+  test "entry fails without an active price table" do
+    price_tables(:current).update!(active: false)
+    ticket = Ticket.new
+    assert_not ticket.valid?
+    assert ticket.errors.of_kind?(:base, :no_active_price_table)
+  end
+
+  test "parked tickets keep their price table when another is activated" do
+    ticket = tickets(:parked)
+    price_tables(:alternative).update!(active: true)
+    assert_equal price_tables(:current), ticket.reload.price_table
+  end
+
+  test "number is zero-padded id plus check digit" do
+    ticket = Ticket.new(id: 142)
+    assert_equal "000142-8", ticket.number
+  end
+
+  test "finds by number in any accepted format" do
+    ticket = tickets(:parked)
+    check = CheckDigit.compute(ticket.id)
+    [ ticket.number, ticket.number.delete("-"), "#{ticket.id}-#{check}", " #{ticket.id} - #{check} " ].each do |typed|
+      assert_equal ticket, Ticket.find_by_number(typed), typed
+    end
+  end
+
+  test "rejects numbers with wrong or missing check digit" do
+    assert_equal 142, Ticket.id_from_number("000142-8")
+    assert_nil Ticket.id_from_number("000142-7") # dígito errado
+    assert_nil Ticket.id_from_number("000124-8") # dígitos trocados
+    assert_equal 142, Ticket.id_from_number("142-8")
+    assert_equal 142, Ticket.id_from_number("0001428")
+    assert_nil Ticket.id_from_number("1428")     # curto e sem hífen: ambíguo
+    assert_nil Ticket.id_from_number("000142")   # esqueceu o dígito
+    assert_nil Ticket.id_from_number("000014-2-")
+    assert_nil Ticket.id_from_number("abc")
+    assert_nil Ticket.id_from_number("")
+    assert_nil Ticket.id_from_number("0-0")
+  end
+
+  test "numbers are not reused after cancelling the last ticket" do
+    last = Ticket.create!
+    last.destroy!
+    assert_operator Ticket.create!.id, :>, last.id
+  end
+
+  test "check out charges according to the price table" do
+    ticket = tickets(:parked) # tolerância 15, R$10 1ª hora, R$5/h
+    exit_time = ticket.entered_at + 2.hours + 1.minute
+
+    assert ticket.check_out(at: exit_time, payment_method: "cash")
+    ticket.reload
+    assert ticket.checked_out?
+    assert_equal exit_time.to_i, ticket.exited_at.to_i
+    assert_equal BigDecimal("20"), ticket.amount
+    assert ticket.cash?
+  end
+
+  test "check out within tolerance is free" do
+    ticket = tickets(:parked_recent)
+    assert ticket.check_out(at: ticket.entered_at + 10.minutes, payment_method: "pix")
+    assert_equal 0, ticket.reload.amount
+  end
+
+  test "check out requires a payment method" do
+    ticket = tickets(:parked)
+    assert_not ticket.check_out(at: Time.current, payment_method: nil)
+    assert ticket.errors.of_kind?(:payment_method, :blank)
+  end
+
+  test "check out rejects invalid payment method" do
+    ticket = tickets(:parked)
+    assert_not ticket.check_out(at: Time.current, payment_method: "bitcoin")
+    assert ticket.errors.of_kind?(:payment_method, :inclusion)
+  end
+
+  test "check out cannot happen twice" do
+    ticket = tickets(:finished)
+    assert_not ticket.check_out(at: Time.current, payment_method: "cash")
+    assert_equal BigDecimal("15"), ticket.reload.amount
+  end
+end

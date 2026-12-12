@@ -1,0 +1,53 @@
+<% content_for :title, @price_table.name %>
+
+<div class="page-header">
+  <h1>
+    <%= @price_table.name %>
+    <span class="badge <%= @price_table.active? ? "badge-success" : "badge-muted" %>">
+      <%= @price_table.active? ? "Ativa" : "Inativa" %>
+    </span>
+  </h1>
+  <div class="header-actions">
+    <%= link_to "Editar", edit_price_table_path(@price_table), class: "btn btn-primary" %>
+    <%= button_to "Excluir", @price_table, method: :delete, class: "btn btn-danger",
+          form: { data: { turbo_confirm: "Excluir a tabela \"#{@price_table.name}\"?" } } %>
+  </div>
+</div>
+
+<div class="columns">
+  <section class="card">
+    <h2>Regras</h2>
+    <dl class="details">
+      <dt>Tolerância</dt>
+      <dd><%= @price_table.tolerance_minutes.positive? ? format_minutes(@price_table.tolerance_minutes) : "Sem tolerância" %></dd>
+
+      <dt>Primeiro período</dt>
+      <dd><%= number_to_currency @price_table.first_period_price %> pelos primeiros <%= format_minutes @price_table.first_period_minutes %></dd>
+
+      <dt>Adicional</dt>
+      <dd><%= number_to_currency @price_table.additional_period_price %> a cada <%= format_minutes @price_table.additional_period_minutes %> ou fração</dd>
+
+      <dt>Diária</dt>
+      <dd><%= @price_table.daily_price ? "#{number_to_currency(@price_table.daily_price)} (teto a cada 24h)" : "Sem diária" %></dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>Simulação</h2>
+    <table class="table compact">
+      <thead>
+        <tr><th>Permanência</th><th class="num">Valor</th></tr>
+      </thead>
+      <tbody>
+        <% price_simulation_minutes.each do |minutes| %>
+          <tr>
+            <td><%= format_minutes minutes %></td>
+            <td class="num"><%= number_to_currency @price_table.price_for(minutes) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<p><%= link_to "← Voltar para as tabelas", price_tables_path %></p>

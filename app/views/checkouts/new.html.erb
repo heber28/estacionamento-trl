@@ -1,0 +1,49 @@
+<% content_for :title, "Saída do ticket #{@ticket.number}" %>
+
+<div class="page-header">
+  <h1>Saída de veículo</h1>
+</div>
+
+<%= render "shared/errors", record: @ticket %>
+
+<div class="columns">
+  <section class="card">
+    <h2>Ticket <span class="ticket-number"><%= @ticket.number %></span></h2>
+    <dl class="details">
+      <dt>Tabela</dt>
+      <dd><%= link_to @ticket.price_table.name, @ticket.price_table %></dd>
+
+      <dt>Entrada</dt>
+      <dd><%= l @ticket.entered_at %></dd>
+
+      <dt>Saída</dt>
+      <dd><%= l @exited_at %></dd>
+
+      <dt>Permanência</dt>
+      <dd><%= format_minutes @ticket.duration_minutes(@exited_at) %></dd>
+    </dl>
+  </section>
+
+  <section class="card checkout-card">
+    <h2>Pagamento</h2>
+    <p class="amount"><%= number_to_currency @ticket.amount_at(@exited_at) %></p>
+
+    <%= form_with url: ticket_checkout_path(@ticket), method: :post do |form| %>
+      <%= form.hidden_field :exited_at, value: @exited_at.to_i %>
+      <fieldset class="payment-methods">
+        <legend>Forma de pagamento</legend>
+        <% Ticket.payment_method_options.each do |label, value| %>
+          <label class="payment-option">
+            <%= form.radio_button :payment_method, value, required: true,
+                  checked: @ticket.payment_method == value %>
+            <span><%= label %></span>
+          </label>
+        <% end %>
+      </fieldset>
+      <div class="form-actions">
+        <%= form.submit "Confirmar saída", class: "btn btn-primary" %>
+        <%= link_to "Voltar", tickets_path, class: "btn" %>
+      </div>
+    <% end %>
+  </section>
+</div>

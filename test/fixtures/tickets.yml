@@ -1,0 +1,14 @@
+parked:
+  price_table: current
+  entered_at: <%= 90.minutes.ago.to_fs(:db) %>
+
+parked_recent:
+  price_table: alternative
+  entered_at: <%= 20.minutes.ago.to_fs(:db) %>
+
+finished:
+  price_table: current
+  entered_at: <%= 3.hours.ago.to_fs(:db) %>
+  exited_at: <%= 1.hour.ago.to_fs(:db) %>
+  amount: 15.00
+  payment_method: pix
