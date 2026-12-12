@@ -2,23 +2,30 @@ class TicketsController < ApplicationController
   before_action :set_ticket, only: %i[ show destroy ]
   before_action :require_admin, only: :destroy
 
-  # Pátio: emissão de tickets, saída por número e veículos estacionados
+  # Pátio: saída por número e veículos estacionados
   def index
     load_parked
   end
 
   def show
+    @entry_mode = params[:entrada].present? && @ticket.parked?
   end
 
-  # Entrada: emite um novo ticket
+  # Tela de entrada
+  def new
+    @ticket = Ticket.new
+    load_entry_info
+  end
+
+  # Entrada: emite um novo ticket e abre para impressão
   def create
     @ticket = Ticket.new(entry_user: current_user)
 
     if @ticket.save
-      redirect_to @ticket, notice: t("tickets.created", number: @ticket.number)
+      redirect_to ticket_path(@ticket, entrada: 1), notice: t("tickets.created", number: @ticket.number)
     else
-      load_parked
-      render :index, status: :unprocessable_content
+      load_entry_info
+      render :new, status: :unprocessable_content
     end
   end
 
@@ -61,6 +68,11 @@ class TicketsController < ApplicationController
   private
     def set_ticket
       @ticket = Ticket.includes(:entry_user, :exit_user).find(params.expect(:id))
+    end
+
+    def load_entry_info
+      @price_table = PriceTable.current
+      @parked_count = Ticket.parked.count
     end
 
     def load_parked

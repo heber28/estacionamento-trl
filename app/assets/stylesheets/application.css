@@ -128,8 +128,18 @@ main.container { padding-top: 24px; padding-bottom: 48px; }
 .number-input { font-family: ui-monospace, monospace; font-size: 22px !important; letter-spacing: .1em; width: 200px; }
 .ticket-number { font-family: ui-monospace, monospace; font-weight: 600; letter-spacing: .06em; }
 
-.btn-entry { width: 100%; padding: 18px 12px; font-size: 17px; font-weight: 600; border-color: var(--primary); color: var(--primary); }
-.btn-entry:hover { background: #eff6ff; }
+.exit-card { margin-bottom: 28px; }
+
+.entry-screen { max-width: 560px; margin: 32px auto; text-align: center; }
+.entry-screen h1 { margin: 0 0 24px; font-size: 28px; }
+.entry-screen .button_to { margin: 0; }
+.btn-emit { width: 100%; padding: 48px 24px; font-size: 32px; font-weight: 700; border-radius: 16px;
+  background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 4px 14px rgba(29, 78, 216, .25); }
+.btn-emit:hover { background: var(--primary-hover); }
+.btn-emit:disabled { background: #94a3b8; border-color: #94a3b8; box-shadow: none; cursor: not-allowed; }
+.entry-tariff { margin: 20px 0 8px; color: var(--muted); }
+.entry-stats { margin: 24px 0 0; color: var(--muted); }
+.entry-stats strong { color: var(--text); font-size: 18px; }
 
 .ticket-print { max-width: 380px; margin-bottom: 16px; }
 .ticket-print .ticket-title { margin: 0; font-weight: 700; text-align: center; text-transform: uppercase; letter-spacing: .1em; }

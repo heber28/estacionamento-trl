@@ -9,12 +9,14 @@
   </h1>
   <div class="header-actions" data-controller="print">
     <%= link_to "Imprimir", "#", class: "btn", data: { action: "print#print" } %>
-    <% if @ticket.parked? %>
+    <% if @entry_mode %>
+      <%= link_to "Emitir próximo ticket", new_ticket_path, class: "btn btn-primary" %>
+    <% elsif @ticket.parked? %>
       <%= link_to "Registrar saída", new_ticket_checkout_path(@ticket), class: "btn btn-primary" %>
-      <% if current_user.admin? %>
-        <%= button_to "Cancelar ticket", @ticket, method: :delete, class: "btn btn-danger",
-              form: { data: { turbo_confirm: "Cancelar o ticket #{@ticket.number}? Use apenas para tickets emitidos por engano." } } %>
-      <% end %>
+    <% end %>
+    <% if @ticket.parked? && current_user.admin? %>
+      <%= button_to "Cancelar ticket", @ticket, method: :delete, class: "btn btn-danger",
+            form: { data: { turbo_confirm: "Cancelar o ticket #{@ticket.number}? Use apenas para tickets emitidos por engano." } } %>
     <% end %>
   </div>
 </div>
@@ -68,4 +70,6 @@
   <p class="screen-only muted">Até agora: <%= format_minutes @ticket.duration_minutes %> — <%= number_to_currency @ticket.amount_at %></p>
 <% end %>
 
-<p class="screen-only"><%= link_to "← Voltar para o pátio", tickets_path %></p>
+<p class="screen-only">
+  <%= @entry_mode ? link_to("← Voltar para a entrada", new_ticket_path) : link_to("← Voltar para o pátio", tickets_path) %>
+</p>

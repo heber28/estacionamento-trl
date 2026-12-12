@@ -7,15 +7,7 @@
   </div>
 </div>
 
-<%= render "shared/errors", record: @ticket if @ticket %>
-
-<div class="columns">
-  <section class="card">
-    <h2>Entrada</h2>
-    <%= button_to "Emitir ticket", tickets_path, class: "btn btn-entry" %>
-  </section>
-
-  <section class="card">
+<section class="card exit-card">
     <h2>Saída</h2>
     <%= form_with url: lookup_tickets_path, method: :get, class: "inline-form" do |form| %>
       <div class="field">
@@ -28,8 +20,7 @@
         <%= form.submit "Dar saída", class: "btn btn-primary", name: nil %>
       </div>
     <% end %>
-  </section>
-</div>
+</section>
 
 <div class="list-header">
   <h2>Veículos estacionados</h2>

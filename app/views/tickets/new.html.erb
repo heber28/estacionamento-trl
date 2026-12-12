@@ -1,0 +1,29 @@
+<% content_for :title, "Entrada" %>
+
+<div class="entry-screen">
+  <h1>Entrada</h1>
+
+  <%= render "shared/errors", record: @ticket %>
+
+  <%= button_to "Emitir ticket", tickets_path, class: "btn btn-emit", disabled: @price_table.nil?,
+        form: { data: { turbo_submits_with: "Emitindo…" } } %>
+
+  <% if @price_table %>
+    <p class="entry-tariff">
+      <%= number_to_currency @price_table.first_period_price %> até <%= format_minutes @price_table.first_period_minutes %>
+      · + <%= number_to_currency @price_table.additional_period_price %> a cada <%= format_minutes @price_table.additional_period_minutes %>
+      <% if @price_table.tolerance_minutes.positive? %>
+        · tolerância de <%= format_minutes @price_table.tolerance_minutes %>
+      <% end %>
+      <% if @price_table.daily_price %>
+        · diária <%= number_to_currency @price_table.daily_price %>
+      <% end %>
+    </p>
+  <% else %>
+    <div class="alert alert-error">
+      Não há tabela de preços ativa. <%= current_user.admin? ? link_to("Cadastre ou ative uma tabela", price_tables_path) : "Peça a um administrador para ativar uma tabela" %> antes de emitir tickets.
+    </div>
+  <% end %>
+
+  <p class="entry-stats"><strong><%= @parked_count %></strong> <%= @parked_count == 1 ? "veículo" : "veículos" %> no pátio</p>
+</div>

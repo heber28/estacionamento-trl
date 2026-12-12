@@ -2,7 +2,7 @@ Rails.application.routes.draw do
   resource :session, only: %i[ new create destroy ]
   resource :password, only: %i[ edit update ]
   resources :users, only: %i[ index new create edit update ]
-  resources :tickets, only: %i[ index show create destroy ] do
+  resources :tickets, only: %i[ index show new create destroy ] do
     collection do
       get :history
       get :lookup

@@ -8,8 +8,24 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", "Pátio"
     assert_select "tbody tr", 2
-    assert_select ".btn-entry", 1
+    assert_select ".btn-emit", 0
+    assert_select "input[name=number]"
     assert_select "a.ticket-number", text: tickets(:parked).number
+  end
+
+  test "entry screen" do
+    get new_ticket_url
+    assert_response :success
+    assert_select "h1", "Entrada"
+    assert_select "button.btn-emit:not([disabled])", text: "Emitir ticket"
+    assert_select ".entry-stats strong", text: "2"
+  end
+
+  test "entry screen without an active price table disables the button" do
+    price_tables(:current).update!(active: false)
+    get new_ticket_url
+    assert_select "button.btn-emit[disabled]"
+    assert_select ".alert-error", text: /Não há tabela de preços ativa/
   end
 
   test "issues a ticket on entry and shows it" do
@@ -17,12 +33,14 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
       post tickets_url
     end
     ticket = Ticket.last
-    assert_redirected_to ticket_url(ticket)
+    assert_redirected_to ticket_url(ticket, entrada: 1)
     assert_equal price_tables(:current), ticket.price_table
     assert_equal users(:operator), ticket.entry_user
 
     follow_redirect!
     assert_select ".ticket-big-number", text: ticket.number
+    assert_select "a[href=?]", new_ticket_path, text: "Emitir próximo ticket"
+    assert_select "a", text: "Registrar saída", count: 0
   end
 
   test "does not issue a ticket without an active price table" do
@@ -62,6 +80,12 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
     get lookup_tickets_url, params: { number: wrong }
     assert_redirected_to tickets_url
     assert_match "inválido", flash[:alert]
+  end
+
+  test "shows a parked ticket from the pátio" do
+    get ticket_url(tickets(:parked))
+    assert_select "a", text: "Registrar saída"
+    assert_select "a", text: "Emitir próximo ticket", count: 0
   end
 
   test "shows a finished ticket" do
