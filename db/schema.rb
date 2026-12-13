@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_011052) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_130000) do
   create_table "agreements", force: :cascade do |t|
     t.string "company_name", null: false
     t.integer "free_minutes", null: false
@@ -18,6 +18,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_011052) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["company_name"], name: "index_agreements_on_company_name", unique: true
+  end
+
+  create_table "payments", force: :cascade do |t|
+    t.integer "ticket_id", null: false
+    t.integer "payment_method", null: false
+    t.decimal "amount", precision: 10, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.decimal "tendered", precision: 10, scale: 2
+    t.index ["ticket_id", "payment_method"], name: "index_payments_on_ticket_id_and_payment_method", unique: true
   end
 
   create_table "price_tables", force: :cascade do |t|
@@ -48,7 +58,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_011052) do
     t.datetime "entered_at", null: false
     t.datetime "exited_at"
     t.decimal "amount", precision: 10, scale: 2
-    t.integer "payment_method"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "entry_user_id"
@@ -76,6 +85,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_011052) do
     t.index ["username"], name: "index_users_on_username", unique: true
   end
 
+  add_foreign_key "payments", "tickets"
   add_foreign_key "sessions", "users"
   add_foreign_key "tickets", "agreements"
   add_foreign_key "tickets", "price_tables"

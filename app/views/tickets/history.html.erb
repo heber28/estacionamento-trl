@@ -11,7 +11,7 @@
 </div>
 
 <div class="summary">
-  <% total_received = @totals_by_payment.values.sum %>
+  <% total_received = @total_received %>
   <div class="summary-item total">
     <span>Recebido</span>
     <strong><%= number_to_currency total_received %></strong>
@@ -22,9 +22,9 @@
     <strong><%= number_to_currency @total_due - total_received %></strong>
     <small><%= pluralize @discounted_count, "ticket", plural: "tickets" %></small>
   </div>
-  <% Ticket.payment_methods.each_key do |method| %>
+  <% Payment.payment_methods.each_key do |method| %>
     <div class="summary-item">
-      <span><%= Ticket.human_payment_method(method) %></span>
+      <span><%= Payment.human_payment_method(method) %></span>
       <strong><%= number_to_currency @totals_by_payment.fetch(method, 0) %></strong>
     </div>
   <% end %>
@@ -56,7 +56,19 @@
               <br><small class="agreement-note">Convênio <%= ticket.agreement.company_name %>: −<%= format_minutes ticket.agreement_free_minutes %></small>
             <% end %>
           </td>
-          <td><%= ticket.human_payment_method || "—" %></td>
+          <td>
+            <% if ticket.payments.empty? %>
+              —
+            <% elsif ticket.payments.one? %>
+              <%= ticket.payments.first.human_payment_method %>
+            <% else %>
+              <ul class="payment-list">
+                <% ticket.payments.each do |payment| %>
+                  <li><%= payment.human_payment_method %> <small class="muted"><%= number_to_currency payment.amount %></small></li>
+                <% end %>
+              </ul>
+            <% end %>
+          </td>
           <td><%= ticket.exit_user&.name %></td>
           <td class="num"><%= number_to_currency ticket.amount_due %></td>
           <td class="num">

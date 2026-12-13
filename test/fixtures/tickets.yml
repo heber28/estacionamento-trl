@@ -16,7 +16,6 @@ finished:
   exited_at: <%= 1.hour.ago.to_fs(:db) %>
   amount_due: 15.00
   amount: 15.00
-  payment_method: pix
 
 discounted:
   price_table: current
@@ -27,4 +26,3 @@ discounted:
   amount_due: 25.00
   amount: 20.00
   discount_reason: Cliente sem troco
-  payment_method: cash

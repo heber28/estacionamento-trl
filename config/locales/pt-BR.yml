@@ -69,11 +69,18 @@ pt-BR:
       messages:
         record_invalid: "A validação falhou: %{errors}"
       models:
+        payment:
+          attributes:
+            tendered:
+              less_than_amount: "não pode ser menor que o valor recebido em dinheiro"
         user:
           wrong_current_password: "A senha atual está incorreta."
           self_lockout: "Você não pode desativar o próprio usuário nem remover seu perfil de administrador."
         ticket:
           no_active_price_table: "Não há tabela de preços ativa. Cadastre ou ative uma tabela antes de emitir tickets."
+          invalid_payment_amount: "Valor em %{method} não é um número."
+          invalid_tendered: "Valor entregue não é um número."
+          tendered_without_cash: "Valor entregue informado, mas nada foi recebido em dinheiro."
           attributes:
             amount:
               above_due: "não pode ser maior que o valor devido"
@@ -85,6 +92,9 @@ pt-BR:
       agreement:
         one: "Convênio"
         other: "Convênios"
+      payment:
+        one: "Pagamento"
+        other: "Pagamentos"
       price_table:
         one: "Tabela de preços"
         other: "Tabelas de preços"
@@ -129,6 +139,10 @@ pt-BR:
         amount: "Valor recebido"
         agreement: "Convênio"
         agreement_free_minutes: "Tempo abonado"
+        payments: "Pagamentos"
+      payment:
+        amount: "Valor"
+        tendered: "Valor entregue"
         payment_method: "Forma de pagamento"
         payment_methods:
           cash: "Dinheiro"

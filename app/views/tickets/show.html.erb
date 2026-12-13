@@ -59,7 +59,19 @@
       <dd><strong><%= number_to_currency @ticket.amount %></strong></dd>
 
       <dt>Pagamento</dt>
-      <dd><%= @ticket.human_payment_method || "—" %></dd>
+      <dd>
+        <% if @ticket.payments.empty? %>
+          —
+        <% elsif @ticket.payments.one? %>
+          <%= payment_description @ticket.payments.first, with_amount: false %>
+        <% else %>
+          <ul class="payment-list">
+            <% @ticket.payments.each do |payment| %>
+              <li><%= payment_description payment %></li>
+            <% end %>
+          </ul>
+        <% end %>
+      </dd>
     <% else %>
       <dt>Tarifa</dt>
       <dd>

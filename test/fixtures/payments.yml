@@ -1,0 +1,9 @@
+finished_pix:
+  ticket: finished
+  payment_method: pix
+  amount: 15.00
+
+discounted_cash:
+  ticket: discounted
+  payment_method: cash
+  amount: 20.00

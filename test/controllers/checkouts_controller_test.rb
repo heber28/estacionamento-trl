@@ -15,32 +15,33 @@ class CheckoutsControllerTest < ActionDispatch::IntegrationTest
   test "checks out with the time shown to the operator" do
     shown_at = 2.minutes.ago
 
-    post ticket_checkout_url(@ticket), params: { exited_at: shown_at.to_i, payment_method: "debit" }
+    post ticket_checkout_url(@ticket), params: { exited_at: shown_at.to_i, payments: { debit: "15,00" } }
 
     assert_redirected_to ticket_url(@ticket)
     @ticket.reload
     assert @ticket.checked_out?
     assert_equal shown_at.to_i, @ticket.exited_at.to_i
     assert_equal BigDecimal("15"), @ticket.amount
-    assert @ticket.debit?
+    assert_equal [ "debit" ], @ticket.payments.map(&:payment_method)
     assert_equal users(:operator), @ticket.exit_user
   end
 
   test "asks to confirm again when the shown amount is stale" do
-    post ticket_checkout_url(@ticket), params: { exited_at: 30.minutes.ago.to_i, payment_method: "cash" }
+    post ticket_checkout_url(@ticket), params: { exited_at: 30.minutes.ago.to_i, payments: { cash: "15" } }
     assert_response :unprocessable_content
     assert @ticket.reload.parked?
   end
 
   test "rejects exit time in the future" do
-    post ticket_checkout_url(@ticket), params: { exited_at: 5.minutes.from_now.to_i, payment_method: "cash" }
+    post ticket_checkout_url(@ticket), params: { exited_at: 5.minutes.from_now.to_i, payments: { cash: "15" } }
     assert_response :unprocessable_content
     assert @ticket.reload.parked?
   end
 
-  test "requires a payment method" do
+  test "without any payment asks for a discount reason" do
     post ticket_checkout_url(@ticket), params: { exited_at: Time.current.to_i }
     assert_response :unprocessable_content
+    assert_select ".alert-error li", text: "Motivo do desconto não pode ficar em branco"
     assert @ticket.reload.parked?
   end
 
@@ -50,15 +51,68 @@ class CheckoutsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to ticket_url(finished)
   end
 
-  test "shows the amount due prefilled as received" do
+  test "shows one amount field per payment method" do
     get new_ticket_checkout_url(@ticket)
-    assert_select "input[name=amount_paid][value=?]", "15,00"
+    %w[cash debit credit pix].each do |method|
+      assert_select "input[name=?]", "payments[#{method}]"
+    end
+    assert_select "label[for=payments_cash]", text: "Dinheiro"
+    assert_select "[data-controller=payments][data-payments-due-value=?]", "15.0"
     assert_select "input[name=discount_reason]"
   end
 
+  test "checks out with the payment split between methods" do
+    post ticket_checkout_url(@ticket), params: { exited_at: Time.current.to_i,
+                                                 payments: { cash: "10,00", pix: "5", debit: "", credit: "" } }
+    assert_redirected_to ticket_url(@ticket)
+    @ticket.reload
+    assert_equal BigDecimal("15"), @ticket.amount
+    assert_equal({ "cash" => BigDecimal("10"), "pix" => BigDecimal("5") },
+                 @ticket.payments.to_h { |p| [ p.payment_method, p.amount ] })
+
+    follow_redirect!
+    assert_select ".payment-list li", text: "Dinheiro: R$ 10,00"
+    assert_select ".payment-list li", text: "Pix: R$ 5,00"
+  end
+
+  test "split above the amount due is rejected and keeps the typed values" do
+    post ticket_checkout_url(@ticket), params: { exited_at: Time.current.to_i, payments: { cash: "10", credit: "10" } }
+    assert_response :unprocessable_content
+    assert_select ".alert-error li", text: "Valor recebido não pode ser maior que o valor devido"
+    assert_select "input[name=?][value=?]", "payments[cash]", "10"
+    assert_select "input[name=?][value=?]", "payments[credit]", "10"
+    assert @ticket.reload.parked?
+    assert_empty @ticket.payments
+  end
+
+  test "checks out with cash tendered and shows the change" do
+    post ticket_checkout_url(@ticket), params: { exited_at: Time.current.to_i, payments: { cash: "15,00" },
+                                                 cash_tendered: "50" }
+    assert_redirected_to ticket_url(@ticket)
+    assert_equal BigDecimal("50"), @ticket.reload.payments.first.tendered
+
+    follow_redirect!
+    assert_select "dd", text: "Dinheiro (entregue R$ 50,00, troco R$ 35,00)"
+  end
+
+  test "invalid cash tendered is rejected" do
+    post ticket_checkout_url(@ticket), params: { exited_at: Time.current.to_i, payments: { cash: "15" },
+                                                 cash_tendered: "cinquenta" }
+    assert_response :unprocessable_content
+    assert_select ".alert-error li", text: "Valor entregue não é um número."
+    assert_select "input[name=cash_tendered][value=?]", "cinquenta"
+    assert @ticket.reload.parked?
+  end
+
+  test "ignores unknown payment methods" do
+    post ticket_checkout_url(@ticket), params: { exited_at: Time.current.to_i, payments: { cash: "15", bitcoin: "5" } }
+    assert_redirected_to ticket_url(@ticket)
+    assert_equal [ "cash" ], @ticket.reload.payments.map(&:payment_method)
+  end
+
   test "checks out with a discount" do
-    post ticket_checkout_url(@ticket), params: { exited_at: Time.current.to_i, payment_method: "cash",
-                                                 amount_paid: "12,50", discount_reason: "Cliente sem troco" }
+    post ticket_checkout_url(@ticket), params: { exited_at: Time.current.to_i, payments: { cash: "12,50" },
+                                                 discount_reason: "Cliente sem troco" }
     assert_redirected_to ticket_url(@ticket)
     @ticket.reload
     assert_equal BigDecimal("15"), @ticket.amount_due
@@ -70,31 +124,31 @@ class CheckoutsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "discount without reason is rejected" do
-    post ticket_checkout_url(@ticket), params: { exited_at: Time.current.to_i, payment_method: "cash", amount_paid: "10" }
+    post ticket_checkout_url(@ticket), params: { exited_at: Time.current.to_i, payments: { cash: "10" } }
     assert_response :unprocessable_content
     assert_select ".alert-error li", text: "Motivo do desconto não pode ficar em branco"
-    assert_select "input[name=amount_paid][value=?]", "10"
+    assert_select "input[name=?][value=?]", "payments[cash]", "10"
     assert @ticket.reload.parked?
   end
 
   test "amount above due is rejected" do
-    post ticket_checkout_url(@ticket), params: { exited_at: Time.current.to_i, payment_method: "cash", amount_paid: "1.000,00" }
+    post ticket_checkout_url(@ticket), params: { exited_at: Time.current.to_i, payments: { cash: "1.000,00" } }
     assert_response :unprocessable_content
     assert_select ".alert-error li", text: "Valor recebido não pode ser maior que o valor devido"
   end
 
   test "invalid amount is rejected" do
-    post ticket_checkout_url(@ticket), params: { exited_at: Time.current.to_i, payment_method: "cash", amount_paid: "doze" }
+    post ticket_checkout_url(@ticket), params: { exited_at: Time.current.to_i, payments: { pix: "doze" } }
     assert_response :unprocessable_content
-    assert_select ".alert-error li", text: "Valor recebido não é um número"
+    assert_select ".alert-error li", text: "Valor em Pix não é um número."
     assert @ticket.reload.parked?
   end
 
   test "accepts amounts in Brazilian and plain formats" do
     { "R$ 15,00" => "15", "14,5" => "14.5", "13.25" => "13.25" }.each do |typed, expected|
       ticket = Ticket.create!(entry_user: users(:operator), entered_at: 90.minutes.ago)
-      post ticket_checkout_url(ticket), params: { exited_at: Time.current.to_i, payment_method: "cash",
-                                                  amount_paid: typed, discount_reason: "teste" }
+      post ticket_checkout_url(ticket), params: { exited_at: Time.current.to_i, payments: { cash: typed },
+                                                  discount_reason: "teste" }
       assert_equal BigDecimal(expected), ticket.reload.amount, typed
     end
   end
@@ -111,7 +165,7 @@ class CheckoutsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".amount", text: "R$ 10,00"
     assert_select ".agreement-note", text: /30 min cobrado/
     assert_select "input[type=hidden][name=agreement_id][value=?]", agreements(:acme).id.to_s
-    assert_select "input[name=amount_paid][value=?]", "10,00"
+    assert_select "[data-controller=payments][data-payments-due-value=?]", "10.0"
   end
 
   test "ignores an inactive agreement on the checkout screen" do
@@ -120,7 +174,7 @@ class CheckoutsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "checks out with an agreement" do
-    post ticket_checkout_url(@ticket), params: { exited_at: Time.current.to_i, payment_method: "pix",
+    post ticket_checkout_url(@ticket), params: { exited_at: Time.current.to_i, payments: { pix: "10" },
                                                  agreement_id: agreements(:acme).id }
     assert_redirected_to ticket_url(@ticket)
     @ticket.reload
@@ -132,7 +186,7 @@ class CheckoutsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "rejects checkout with an inactive agreement" do
-    post ticket_checkout_url(@ticket), params: { exited_at: Time.current.to_i, payment_method: "pix",
+    post ticket_checkout_url(@ticket), params: { exited_at: Time.current.to_i, payments: { pix: "15" },
                                                  agreement_id: agreements(:inactive).id }
     assert_response :unprocessable_content
     assert_select ".alert-error li", text: "Convênio está inativo"

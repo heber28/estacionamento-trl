@@ -3,8 +3,8 @@ class Ticket < ApplicationRecord
   belongs_to :entry_user, class_name: "User", optional: true
   belongs_to :exit_user, class_name: "User", optional: true
   belongs_to :agreement, optional: true
-
-  enum :payment_method, { cash: 0, debit: 1, credit: 2, pix: 3 }, validate: { allow_nil: true }
+  has_many :payments, -> { order(:payment_method) }, dependent: :destroy, inverse_of: :ticket,
+                      validate: false # validados em payments_valid, com mensagens melhores
 
   before_validation :set_entry_defaults, on: :create
 
@@ -17,24 +17,16 @@ class Ticket < ApplicationRecord
     validates :amount_due, numericality: { greater_than_or_equal_to: 0 }
     validates :amount, numericality: { greater_than_or_equal_to: 0 }
     validate :amount_not_above_due
-    validates :payment_method, presence: true, if: -> { amount.to_d.positive? }
     validates :discount_reason, presence: true, length: { maximum: 255 }, if: :discounted?
     validate :exit_after_entry
     validate :agreement_active, if: :will_save_change_to_agreement_id?
+    validate :payments_valid
   end
 
   scope :parked, -> { where(exited_at: nil) }
   scope :checked_out, -> { where.not(exited_at: nil) }
   scope :exited_on, ->(date) { checked_out.where(exited_at: date.in_time_zone.all_day) }
   scope :discounted, -> { where("amount < amount_due") }
-
-  def self.payment_method_options
-    payment_methods.keys.map { |key| [ human_payment_method(key), key ] }
-  end
-
-  def self.human_payment_method(key)
-    I18n.t("activerecord.attributes.ticket.payment_methods.#{key}")
-  end
 
   # Converte o número digitado em id, conferindo o dígito verificador.
   # Aceita "000142-8", "142-8" (com hífen) ou "0001428" (sem hífen, mas
@@ -59,10 +51,6 @@ class Ticket < ApplicationRecord
   def self.find_by_number(value)
     id = id_from_number(value)
     find_by(id: id) if id
-  end
-
-  def human_payment_method
-    self.class.human_payment_method(payment_method) if payment_method
   end
 
   def parked?
@@ -94,18 +82,27 @@ class Ticket < ApplicationRecord
   end
 
   # Registra a saída. O valor devido é calculado para o horário `at`
-  # (o mesmo mostrado ao operador na confirmação). `amount_paid` permite
-  # receber menos que o devido, exigindo `discount_reason`. Com `agreement`,
-  # o tempo abonado pelo convênio é descontado antes de calcular o valor.
-  def check_out(at:, payment_method:, user:, amount_paid: nil, discount_reason: nil, agreement: nil)
+  # (o mesmo mostrado ao operador na confirmação). `payments` traz o valor
+  # recebido em cada forma, ex.: { "cash" => 10, "pix" => 5 }; formas sem
+  # valor são ignoradas. `cash_tendered` é o valor entregue em dinheiro pelo
+  # cliente, para registrar o troco. Receber menos que o devido exige
+  # `discount_reason`. Com `agreement`, o tempo abonado pelo convênio é
+  # descontado antes de calcular o valor.
+  def check_out(at:, user:, payments: {}, cash_tendered: nil, discount_reason: nil, agreement: nil)
     return false if checked_out?
 
     self.exited_at = at
     self.agreement = agreement
     self.agreement_free_minutes = agreement&.free_minutes
     self.amount_due = amount_at(at, agreement: agreement)
-    self.amount = amount_paid.nil? ? amount_due : amount_paid
-    self.payment_method = payment_method.presence
+    payments.each do |method, value|
+      self.payments.build(payment_method: method.to_s, amount: value) unless value.nil? || value.zero?
+    end
+    self.amount = self.payments.sum { |payment| payment.amount.to_d }
+    if cash_tendered
+      cash = self.payments.find(&:cash?)
+      cash ? cash.tendered = cash_tendered : errors_on_check_out << :tendered_without_cash
+    end
     self.discount_reason = discounted? ? discount_reason.to_s.strip.presence : nil
     self.exit_user = user
     save
@@ -133,6 +130,20 @@ class Ticket < ApplicationRecord
 
     def amount_not_above_due
       errors.add(:amount, :above_due) if amount && amount_due && amount > amount_due
+    end
+
+    def errors_on_check_out
+      @errors_on_check_out ||= []
+    end
+
+    def payments_valid
+      errors_on_check_out.each { |error| errors.add(:base, error) }
+      payments.each do |payment|
+        next if payment.valid?
+
+        label = Payment.payment_methods.key?(payment.payment_method) ? payment.human_payment_method : Payment.human_attribute_name(:payment_method)
+        payment.errors.full_messages.each { |message| errors.add(:base, "#{label}: #{message}") }
+      end
     end
 
     def agreement_active

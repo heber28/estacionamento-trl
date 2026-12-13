@@ -63,16 +63,20 @@ class TicketsController < ApplicationController
     @date = parse_date(params[:date]) || Date.current
     @operators = User.ordered
     @operator = @operators.find { |user| user.id.to_s == params[:user_id].to_s }
-    @tickets = Ticket.exited_on(@date).includes(:price_table, :entry_user, :exit_user, :agreement).order(exited_at: :desc)
-    @tickets = @tickets.where(exit_user: @operator) if @operator
-    @totals_by_payment = @tickets.group(:payment_method).sum(:amount)
-    @total_due = @tickets.sum(:amount_due)
-    @discounted_count = @tickets.discounted.count
+    exits = Ticket.exited_on(@date)
+    exits = exits.where(exit_user: @operator) if @operator
+    @tickets = exits.includes(:price_table, :entry_user, :exit_user, :agreement, :payments).order(exited_at: :desc)
+    # Totais sobre `exits`, sem includes: com eles o Rails faria JOIN com
+    # payments e contaria duas vezes os tickets pagos em mais de uma forma.
+    @totals_by_payment = Payment.where(ticket: exits.select(:id)).group(:payment_method).sum(:amount)
+    @total_received = exits.sum(:amount)
+    @total_due = exits.sum(:amount_due)
+    @discounted_count = exits.discounted.count
   end
 
   private
     def set_ticket
-      @ticket = Ticket.includes(:entry_user, :exit_user).find(params.expect(:id))
+      @ticket = Ticket.includes(:entry_user, :exit_user, :payments).find(params.expect(:id))
     end
 
     def load_entry_info

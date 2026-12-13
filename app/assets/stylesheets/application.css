@@ -173,22 +173,37 @@ main.container { padding-top: 24px; padding-bottom: 48px; }
 .checkout-facts span { color: var(--muted); font-size: 13px; }
 .checkout-facts strong { font-weight: 600; overflow-wrap: anywhere; }
 .checkout-card .field input[type=text] { width: 100%; }
-.checkout-card .field input.money-input { width: 180px; }
 .checkout-card .agreement-form select { width: 100%; }
 .checkout-card .agreement-note { color: var(--muted); font-size: 14px; margin: 0 0 8px; }
 .checkout-card .form-actions .btn-primary { flex: 1; padding: 12px; font-size: 16px; }
 .checkout-card .amount-label { margin: 0; color: var(--muted); font-size: 13px; }
-.money-input { font-size: 20px !important; font-variant-numeric: tabular-nums; width: 180px; }
-.discount-summary { color: #b45309 !important; font-weight: 600; }
+.money-input { font-size: 20px !important; font-variant-numeric: tabular-nums; width: 160px; }
 .summary-item.warning { border-color: #f59e0b; }
 .table tr.discounted td { background: #fffbeb; }
 .discount-note { color: #b45309; }
 td .agreement-note { color: var(--muted); }
 .checkout-card .amount { font-size: 40px; font-weight: 700; margin: 4px 0 16px; font-variant-numeric: tabular-nums; }
-.payment-methods { border: none; padding: 0; margin: 0 0 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.payment-methods legend { font-weight: 500; margin-bottom: 8px; padding: 0; }
-.payment-option { display: flex; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; cursor: pointer; }
-.payment-option:has(input:checked) { border-color: var(--primary); background: #eff6ff; }
+/* Pagamento dividido em várias formas */
+.payment-split { border: none; padding: 0; margin: 0 0 16px; display: flex; flex-direction: column; gap: 8px; }
+.payment-split legend { font-weight: 500; padding: 0; margin-bottom: 2px; }
+.payment-split > small { font-size: 13px; margin-bottom: 4px; }
+.payment-row { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 6px 6px 12px; }
+.payment-row:focus-within { border-color: var(--primary); background: #eff6ff; }
+.payment-row label { font-weight: 500; cursor: pointer; }
+.payment-row input { padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font: inherit; background: #fff; text-align: right; min-width: 0; }
+.payment-row input:focus { outline: 2px solid #93c5fd; border-color: var(--primary); }
+.payment-row:has(.cash-change) { flex-wrap: wrap; }
+.cash-change { flex-basis: 100%; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px;
+  border-top: 1px dashed var(--border); padding: 6px 0 0; }
+.cash-change label { font-weight: 400; color: var(--muted); font-size: 14px; }
+.cash-change .change-due { flex-basis: 100%; margin: 0; text-align: right; font-size: 18px; font-weight: 700; color: var(--success-text); }
+.cash-change .change-due.error { color: var(--danger); font-size: 14px; }
+.payment-status { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+.payment-status.ok { color: var(--success-text); }
+.payment-status.warning { color: #b45309; font-weight: 600; }
+.payment-status.error { color: var(--danger); font-weight: 600; }
+.payment-list { list-style: none; margin: 0; padding: 0; }
 
 .receipt { max-width: 520px; margin-bottom: 20px; }
 

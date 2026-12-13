@@ -158,6 +158,22 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".discount-note", text: /Cliente sem troco/
   end
 
+  test "history splits totals by payment method" do
+    ticket = tickets(:parked) # R$ 15
+    assert ticket.check_out(at: Time.current, user: users(:operator), payments: { "cash" => 5, "credit" => 10 })
+
+    get history_tickets_url
+    assert_select ".summary-item.total strong", text: "R$ 50,00"
+    assert_select ".summary-item", text: /Dinheiro\s*R\$ 25,00/  # 20 do fixture + 5
+    assert_select ".summary-item", text: /Cartão de crédito\s*R\$ 10,00/
+    assert_select ".summary-item", text: /Pix\s*R\$ 15,00/
+    assert_select "tr .payment-list li", 2
+
+    get history_tickets_url, params: { user_id: users(:admin).id }
+    assert_select ".summary-item", text: /Dinheiro\s*R\$ 0,00/
+    assert_select ".summary-item", text: /Pix\s*R\$ 15,00/
+  end
+
   test "history filtered by operator" do
     get history_tickets_url, params: { user_id: users(:operator).id }
     assert_select "tbody tr", 1

@@ -20,15 +20,13 @@ class CheckoutsController < ApplicationController
       return render :new, status: :unprocessable_content
     end
 
-    amount_paid = parse_money(params[:amount_paid])
-    if amount_paid == :invalid
-      @ticket.errors.add(:amount, :not_a_number)
-      return render :new, status: :unprocessable_content
-    end
+    payments = payments_from_params
+    cash_tendered = parse_money(params[:cash_tendered])
+    @ticket.errors.add(:base, :invalid_tendered) if cash_tendered == :invalid
+    return render :new, status: :unprocessable_content if @ticket.errors.any?
 
-    if @ticket.check_out(at: @exited_at, payment_method: params[:payment_method], user: current_user,
-                         amount_paid: amount_paid, discount_reason: params[:discount_reason],
-                         agreement: @agreement)
+    if @ticket.check_out(at: @exited_at, payments: payments, cash_tendered: cash_tendered, user: current_user,
+                         discount_reason: params[:discount_reason], agreement: @agreement)
       redirect_to @ticket, notice: t("checkouts.created", number: @ticket.number)
     else
       render :new, status: :unprocessable_content
@@ -53,8 +51,22 @@ class CheckoutsController < ApplicationController
       @agreement = scope.find_by(id: params[:agreement_id])
     end
 
+    # Valor recebido em cada forma: { "cash" => 10, "pix" => 5 }. Formas em
+    # branco ficam de fora; um valor ilegível vira erro no ticket.
+    def payments_from_params
+      values = params.fetch(:payments, {}).permit(*Payment.payment_methods.keys).to_h
+      values.each_with_object({}) do |(method, text), payments|
+        value = parse_money(text)
+        if value == :invalid
+          @ticket.errors.add(:base, :invalid_payment_amount, method: Payment.human_payment_method(method))
+        elsif value
+          payments[method] = value
+        end
+      end
+    end
+
     # "15", "15,5", "15,50", "1.234,50", "R$ 15,00" ou "15.50" → BigDecimal.
-    # Em branco → nil (cobra o valor devido). Formato inválido → :invalid.
+    # Em branco → nil. Formato inválido → :invalid.
     def parse_money(value)
       text = value.to_s.gsub(/R\$|\s/, "")
       return if text.empty?
