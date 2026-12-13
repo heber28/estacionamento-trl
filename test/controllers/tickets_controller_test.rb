@@ -313,4 +313,71 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
     get history_tickets_url, params: { date: "banana" }
     assert_response :success
   end
+
+  test "entry works without login" do
+    sign_out
+    get new_ticket_url
+    assert_response :success
+    assert_select "button.btn-emit", text: "Emitir ticket"
+    assert_select ".main-nav a", count: 1, text: "Entrada"
+    assert_select ".user-menu a", text: "Entrar"
+
+    assert_difference("Ticket.parked.count") do
+      post tickets_url
+    end
+    ticket = Ticket.last
+    assert_nil ticket.entry_user
+    assert_redirected_to ticket_url(ticket, entrada: 1)
+
+    follow_redirect!
+    assert_response :success
+    assert_select ".ticket-big-number", text: ticket.number
+    assert_select "a", text: "Registrar saída", count: 0
+    assert_select "p", text: /Emitido sem login/
+
+    get new_ticket_url
+    assert_select ".entry-last", text: /Último ticket emitido aqui: #{ticket.number}/
+  end
+
+  test "mensalista entry works without login" do
+    sign_out
+    maria = monthly_customers(:maria)
+    post tickets_url, params: { monthly_customer_code: maria.code }
+    assert_equal maria, Ticket.last.monthly_customer
+    assert_nil Ticket.last.entry_user
+  end
+
+  test "without login only the ticket just issued can be seen" do
+    sign_out
+    post tickets_url
+    issued = Ticket.last
+
+    get ticket_url(issued) # fora do modo de entrada
+    assert_redirected_to new_session_path
+
+    get ticket_url(tickets(:parked), entrada: 1)
+    assert_redirected_to new_session_path
+
+    get ticket_url(issued, entrada: 1)
+    assert_response :success
+  end
+
+  test "the rest still requires login" do
+    sign_out
+    get tickets_url
+    assert_redirected_to new_session_path
+    get history_tickets_url
+    assert_redirected_to new_session_path
+    get lookup_tickets_url(number: tickets(:parked).number)
+    assert_redirected_to new_session_path
+    delete ticket_url(tickets(:parked))
+    assert_redirected_to new_session_path
+    get new_ticket_checkout_url(tickets(:parked))
+    assert_redirected_to new_session_path
+  end
+
+  test "signed-in entry still records the operator" do
+    post tickets_url
+    assert_equal users(:operator), Ticket.last.entry_user
+  end
 end

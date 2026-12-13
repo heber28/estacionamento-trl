@@ -16,10 +16,10 @@
     <%= link_to "Imprimir", "#", class: "btn", data: { action: "print#print" } %>
     <% if @entry_mode %>
       <%= link_to "Emitir próximo ticket", new_ticket_path, class: "btn btn-primary" %>
-    <% elsif @ticket.parked? %>
+    <% elsif @ticket.parked? && current_user %>
       <%= link_to "Registrar saída", new_ticket_checkout_path(@ticket), class: "btn btn-primary" %>
     <% end %>
-    <% if @ticket.parked? && current_user.admin? %>
+    <% if @ticket.parked? && current_user&.admin? %>
       <%= button_to "Cancelar ticket", @ticket, method: :delete, class: "btn btn-danger",
             form: { data: { turbo_confirm: "Cancelar o ticket #{@ticket.number}? Use apenas para tickets emitidos por engano." } } %>
     <% end %>
@@ -110,7 +110,7 @@
 </section>
 
 <p class="screen-only muted">
-  Emitido por <%= @ticket.entry_user&.name || "—" %>
+  <%= @ticket.entry_user ? "Emitido por #{@ticket.entry_user.name}" : "Emitido sem login" %>
   <% if @ticket.checked_out? %>
     · Saída registrada por <%= @ticket.exit_user&.name || "—" %>
   <% end %>

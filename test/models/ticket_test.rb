@@ -96,10 +96,9 @@ class TicketTest < ActiveSupport::TestCase
     assert_equal 1, ticket.payments.count
   end
 
-  test "entry requires the operator" do
-    ticket = Ticket.new
-    assert_not ticket.valid?
-    assert ticket.errors.of_kind?(:entry_user, :blank)
+  test "entry without login has no operator" do
+    ticket = Ticket.create!
+    assert_nil ticket.entry_user
   end
 
   test "check out records the operator" do

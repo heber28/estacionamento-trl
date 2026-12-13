@@ -30,7 +30,7 @@
     </p>
   <% else %>
     <div class="alert alert-error">
-      Não há tabela de preços ativa. <%= current_user.admin? ? link_to("Cadastre ou ative uma tabela", price_tables_path) : "Peça a um administrador para ativar uma tabela" %> antes de emitir tickets.
+      Não há tabela de preços ativa. <%= current_user&.admin? ? link_to("Cadastre ou ative uma tabela", price_tables_path) : "Peça a um administrador para ativar uma tabela" %> antes de emitir tickets.
     </div>
   <% end %>
 
@@ -38,7 +38,7 @@
 
   <% if @last_ticket %>
     <p class="entry-last">
-      Seu último ticket: <span class="ticket-number"><%= @last_ticket.number %></span>
+      <%= current_user ? "Seu último ticket" : "Último ticket emitido aqui" %>: <span class="ticket-number"><%= @last_ticket.number %></span>
       às <%= l @last_ticket.entered_at, format: "%H:%M" %>
       <% if @last_ticket.parked? %>
         · <%= link_to "Reimprimir", ticket_path(@last_ticket, entrada: 1) %>

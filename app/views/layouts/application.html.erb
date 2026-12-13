@@ -28,16 +28,18 @@
       <div class="container">
         <nav class="main-nav">
           <%= link_to "Entrada", new_ticket_path, class: ("active" if controller_name == "tickets" && (action_name.in?(%w[new create]) || params[:entrada].present?)) %>
-          <%= link_to "Pátio", tickets_path, class: ("active" if (controller_name == "tickets" && action_name.in?(%w[index lookup show]) && params[:entrada].blank?) || controller_name == "checkouts") %>
-          <%= link_to "Vendas", new_sale_path, class: ("active" if controller_name.in?(%w[sales products])) %>
-          <%= link_to "Histórico", history_tickets_path, class: ("active" if action_name == "history") %>
-          <%= link_to PriceTable.model_name.human(count: 2), price_tables_path,
-                class: ("active" if controller_name == "price_tables") %>
-          <%= link_to "Mensalistas", monthly_customers_path,
-                class: ("active" if controller_name.in?(%w[monthly_customers monthly_payments])) %>
-          <% if current_user&.admin? %>
-            <%= link_to "Convênios", agreements_path, class: ("active" if controller_name == "agreements") %>
-            <%= link_to "Usuários", users_path, class: ("active" if controller_name == "users") %>
+          <% if current_user %>
+            <%= link_to "Pátio", tickets_path, class: ("active" if (controller_name == "tickets" && action_name.in?(%w[index lookup show]) && params[:entrada].blank?) || controller_name == "checkouts") %>
+            <%= link_to "Vendas", new_sale_path, class: ("active" if controller_name.in?(%w[sales products])) %>
+            <%= link_to "Histórico", history_tickets_path, class: ("active" if action_name == "history") %>
+            <%= link_to PriceTable.model_name.human(count: 2), price_tables_path,
+                  class: ("active" if controller_name == "price_tables") %>
+            <%= link_to "Mensalistas", monthly_customers_path,
+                  class: ("active" if controller_name.in?(%w[monthly_customers monthly_payments])) %>
+            <% if current_user&.admin? %>
+              <%= link_to "Convênios", agreements_path, class: ("active" if controller_name == "agreements") %>
+              <%= link_to "Usuários", users_path, class: ("active" if controller_name == "users") %>
+            <% end %>
           <% end %>
         </nav>
         <% if current_user %>
@@ -48,6 +50,8 @@
             <%= link_to "Minha senha", edit_password_path %>
             <%= button_to "Sair", session_path, method: :delete, class: "link-button" %>
           </div>
+        <% else %>
+          <div class="user-menu"><%= link_to "Entrar", new_session_path %></div>
         <% end %>
       </div>
     </header>

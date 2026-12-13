@@ -1,5 +1,10 @@
 class TicketsController < ApplicationController
+  # A entrada funciona sem login (ex.: terminal na cancela). Sem login, só dá
+  # para ver o ticket que acabou de ser emitido, para imprimir.
+  allow_unauthenticated_access only: %i[ new create show ]
+  before_action :resume_session, only: %i[ new create show ]
   before_action :set_ticket, only: %i[ show destroy ]
+  before_action :require_authentication_unless_just_issued, only: :show
   before_action :require_admin, only: :destroy
 
   # Pátio: saída por número e veículos estacionados
@@ -31,6 +36,7 @@ class TicketsController < ApplicationController
     end
 
     if @ticket.errors.empty? && @ticket.save
+      session[:issued_ticket_id] = @ticket.id
       flash[:auto_print] = true
       flash[:alert] = overdue_alert(@ticket.monthly_customer) if @ticket.monthly_customer&.overdue?
       redirect_to ticket_path(@ticket, entrada: 1), notice: created_notice
@@ -92,6 +98,12 @@ class TicketsController < ApplicationController
   end
 
   private
+    def require_authentication_unless_just_issued
+      return if authenticated?
+
+      request_authentication unless params[:entrada].present? && @ticket.id == session[:issued_ticket_id]
+    end
+
     def set_ticket
       @ticket = Ticket.includes(:entry_user, :exit_user, :payments, :monthly_customer).find(params.expect(:id))
     end
@@ -112,7 +124,11 @@ class TicketsController < ApplicationController
     def load_entry_info
       @price_table = PriceTable.current
       @parked_count = Ticket.parked.count
-      @last_ticket = current_user.entry_tickets.order(id: :desc).first
+      @last_ticket = if current_user
+        current_user.entry_tickets.order(id: :desc).first
+      elsif session[:issued_ticket_id]
+        Ticket.find_by(id: session[:issued_ticket_id])
+      end
     end
 
     def load_parked

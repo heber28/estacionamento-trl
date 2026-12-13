@@ -2,7 +2,7 @@ class Ticket < ApplicationRecord
   NUMBER_PADDING = 6
 
   belongs_to :price_table, optional: true # presença validada em price_table_present
-  belongs_to :entry_user, class_name: "User", optional: true
+  belongs_to :entry_user, class_name: "User", optional: true # nulo: emitido na entrada sem login
   belongs_to :exit_user, class_name: "User", optional: true
   belongs_to :agreement, optional: true
   belongs_to :monthly_customer, optional: true
@@ -12,7 +12,6 @@ class Ticket < ApplicationRecord
   before_validation :set_entry_defaults, on: :create
 
   validates :entered_at, presence: true
-  validates :entry_user, presence: true, on: :create
   validate :price_table_present
   validate :monthly_customer_can_enter, on: :create, if: :monthly?
 
