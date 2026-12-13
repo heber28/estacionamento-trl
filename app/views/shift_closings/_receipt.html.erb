@@ -1,0 +1,47 @@
+<% by_source = closing.receipts.totals_by_source %>
+<section class="shift-receipt print-only">
+  <p class="receipt-title">Rodoviária de Londrina</p>
+  <p class="receipt-subtitle">Fechamento de turno</p>
+
+  <dl class="receipt-lines">
+    <dt>Operador</dt><dd><%= closing.user.name %></dd>
+    <% if closing.closed_by_other? %>
+      <dt>Fechado por</dt><dd><%= closing.closed_by.name %></dd>
+    <% end %>
+    <dt>De</dt><dd><%= closing.opened_at ? l(closing.opened_at) : "início" %></dd>
+    <dt>Até</dt><dd><%= l closing.closed_at %></dd>
+    <dt>Recebimentos</dt><dd><%= closing.receipts_count %></dd>
+  </dl>
+
+  <p class="receipt-section">Recebido por forma</p>
+  <dl class="receipt-lines">
+    <% Payment.payment_methods.each_key do |method| %>
+      <dt><%= Payment.human_payment_method(method) %></dt><dd><%= number_to_currency closing.expected(method) %></dd>
+    <% end %>
+    <dt class="receipt-total">Total</dt><dd class="receipt-total"><%= number_to_currency closing.expected_total %></dd>
+  </dl>
+
+  <p class="receipt-section">Recebido por origem</p>
+  <dl class="receipt-lines">
+    <% ShiftReceipts::SOURCES.each do |source| %>
+      <dt><%= shift_source_label(source) %></dt><dd><%= number_to_currency by_source[source].values.sum %></dd>
+    <% end %>
+  </dl>
+
+  <p class="receipt-section">Conferência do dinheiro</p>
+  <dl class="receipt-lines">
+    <dt>Esperado</dt><dd><%= number_to_currency closing.expected_cash %></dd>
+    <dt>Contado</dt><dd><%= number_to_currency closing.counted_cash %></dd>
+    <dt class="receipt-total">Diferença</dt><dd class="receipt-total"><%= cash_difference_label(closing) %></dd>
+  </dl>
+
+  <% if closing.notes.present? %>
+    <p class="receipt-section">Observações</p>
+    <p class="receipt-notes"><%= closing.notes %></p>
+  <% end %>
+
+  <div class="receipt-signatures">
+    <p>Operador</p>
+    <p>Conferido por</p>
+  </div>
+</section>

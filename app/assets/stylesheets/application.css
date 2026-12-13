@@ -215,8 +215,11 @@ td .agreement-note { color: var(--muted); }
 .summary-item small { color: var(--muted); }
 .summary-item.total { border-color: var(--primary); }
 
+.print-only { display: none; }
+
 @media print {
   .topbar, .page-header, .alert, .screen-only, .btn, form { display: none !important; }
+  .print-only { display: block; }
   body { background: #fff; }
   main.container { padding: 0; }
   .ticket-print { border: none; margin: 0 auto; }
@@ -303,3 +306,18 @@ code { font-family: ui-monospace, monospace; font-size: 13px; background: #f1f5f
 .shift-totals { margin-bottom: 8px; }
 .shift-totals .total-row td { background: #fafbfc; }
 .header-actions .search-form { margin: 0; }
+
+/* Comprovante do fechamento: impressora térmica de 80 mm (72 mm úteis) */
+@page shift-receipt { margin: 3mm 4mm; }
+.shift-receipt { page: shift-receipt; width: 100%; max-width: 72mm; margin: 0 auto; color: #000;
+  font-size: 11pt; line-height: 1.35; }
+.shift-receipt p { margin: 0; }
+.shift-receipt .receipt-title { font-weight: 700; text-align: center; text-transform: uppercase; letter-spacing: .06em; }
+.shift-receipt .receipt-subtitle { text-align: center; margin-bottom: 2mm; }
+.shift-receipt .receipt-section { margin-top: 3mm; padding-top: 2mm; border-top: 1px dashed #000; font-weight: 700; }
+.shift-receipt .receipt-lines { display: grid; grid-template-columns: auto 1fr; gap: 0 3mm; margin: 0; }
+.shift-receipt .receipt-lines dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.shift-receipt .receipt-total { font-weight: 700; }
+.shift-receipt .receipt-notes { overflow-wrap: anywhere; }
+.shift-receipt .receipt-signatures { margin-top: 12mm; display: flex; flex-direction: column; gap: 12mm; }
+.shift-receipt .receipt-signatures p { border-top: 1px solid #000; padding-top: 1mm; text-align: center; font-size: 9pt; }

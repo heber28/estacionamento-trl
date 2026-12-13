@@ -39,4 +39,27 @@ class ShiftClosingsTest < ApplicationSystemTestCase
     assert_text "Turno de Otávio Operador fechado."
     assert_text "Fechado por Ana Admin."
   end
+
+  test "printed closing fits 80 mm paper" do
+    sign_in_as users(:admin)
+    closing = ShiftClosing.create!(user: users(:operator), closed_by: users(:admin), counted_cash: 17.5,
+      notes: "Observação comprida para conferir que o texto quebra dentro da largura do papel térmico")
+    visit shift_closing_path(closing)
+
+    # Mídia de impressão numa janela da largura do papel (80 mm ≈ 302 px)
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", media: "print")
+    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 302, height: 800,
+      deviceScaleFactor: 1, mobile: false)
+    assert_selector ".shift-receipt", visible: true
+    assert_no_selector ".shift-totals", visible: true
+    widths = page.evaluate_script(<<~JS)
+      [document.querySelector(".shift-receipt").getBoundingClientRect().width,
+       document.documentElement.scrollWidth]
+    JS
+    assert_operator widths[0], :<=, 273 # 72 mm úteis
+    assert_operator widths[1], :<=, 302 # nada passa da largura do papel
+  ensure
+    page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", media: "")
+  end
 end

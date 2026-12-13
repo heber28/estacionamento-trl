@@ -10,6 +10,10 @@
   </div>
 </div>
 
+<%# Na impressão sai só o comprovante (papel de 80 mm); o restante é da tela %>
+<%= render "receipt", closing: closing %>
+
+<div class="screen-only">
 <div class="summary">
   <div class="summary-item">
     <span>Período</span>
@@ -134,3 +138,4 @@
     </tbody>
   </table>
 <% end %>
+</div>

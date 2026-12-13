@@ -32,6 +32,14 @@ class ShiftClosingsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".shift-totals tr.total-row td", text: "R$ 28,00"
     assert_select "h2", text: "Saídas de tickets"
     assert_select "h2", text: "Vendas de produtos"
+
+    # Comprovante para impressora de 80 mm
+    assert_select ".shift-receipt.print-only" do
+      assert_select ".receipt-lines dd", text: @operator.name
+      assert_select ".receipt-lines dd.receipt-total", text: "R$ 28,00"
+      assert_select ".receipt-lines dd.receipt-total", text: "Falta de R$ 2,50"
+      assert_select ".receipt-notes", text: "Faltou troco"
+    end
   end
 
   test "next closing starts after the previous one" do
