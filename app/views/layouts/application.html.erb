@@ -26,7 +26,6 @@
   <body>
     <header class="topbar">
       <div class="container">
-        <%= link_to "Estacionamento", root_path, class: "brand" %>
         <nav class="main-nav">
           <%= link_to "Entrada", new_ticket_path, class: ("active" if controller_name == "tickets" && (action_name.in?(%w[new create]) || params[:entrada].present?)) %>
           <%= link_to "Pátio", tickets_path, class: ("active" if (controller_name == "tickets" && action_name.in?(%w[index lookup show]) && params[:entrada].blank?) || controller_name == "checkouts") %>
