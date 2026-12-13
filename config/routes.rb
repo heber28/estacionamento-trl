@@ -10,6 +10,8 @@ Rails.application.routes.draw do
     resource :checkout, only: %i[ new create ]
   end
   resources :price_tables
+  resources :products, only: %i[ index new create edit update ]
+  resources :sales, only: %i[ new create destroy ]
   resources :agreements, only: %i[ index new create edit update ]
   resources :monthly_customers, only: %i[ index new create edit update ] do
     resources :payments, controller: "monthly_payments", only: %i[ index create destroy ]

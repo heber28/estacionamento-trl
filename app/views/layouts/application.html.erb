@@ -30,6 +30,7 @@
         <nav class="main-nav">
           <%= link_to "Entrada", new_ticket_path, class: ("active" if controller_name == "tickets" && (action_name.in?(%w[new create]) || params[:entrada].present?)) %>
           <%= link_to "Pátio", tickets_path, class: ("active" if (controller_name == "tickets" && action_name.in?(%w[index lookup show]) && params[:entrada].blank?) || controller_name == "checkouts") %>
+          <%= link_to "Vendas", new_sale_path, class: ("active" if controller_name.in?(%w[sales products])) %>
           <%= link_to "Histórico", history_tickets_path, class: ("active" if action_name == "history") %>
           <%= link_to PriceTable.model_name.human(count: 2), price_tables_path,
                 class: ("active" if controller_name == "price_tables") %>

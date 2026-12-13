@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_160100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_170000) do
   create_table "agreements", force: :cascade do |t|
     t.string "company_name", null: false
     t.integer "free_minutes", null: false
@@ -84,6 +84,38 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_160100) do
     t.index ["active"], name: "index_price_tables_on_single_active", unique: true, where: "active = 1"
   end
 
+  create_table "products", force: :cascade do |t|
+    t.string "name", null: false
+    t.decimal "price", precision: 10, scale: 2, null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_products_on_name", unique: true
+  end
+
+  create_table "sale_items", force: :cascade do |t|
+    t.integer "sale_id", null: false
+    t.integer "product_id", null: false
+    t.integer "quantity", null: false
+    t.decimal "unit_price", precision: 10, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["product_id"], name: "index_sale_items_on_product_id"
+    t.index ["sale_id"], name: "index_sale_items_on_sale_id"
+  end
+
+  create_table "sales", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.datetime "sold_at", null: false
+    t.decimal "total", precision: 10, scale: 2, null: false
+    t.integer "payment_method", null: false
+    t.decimal "tendered", precision: 10, scale: 2
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["sold_at"], name: "index_sales_on_sold_at"
+    t.index ["user_id"], name: "index_sales_on_user_id"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "ip_address"
@@ -131,6 +163,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_160100) do
   add_foreign_key "monthly_payments", "users"
   add_foreign_key "monthly_vehicles", "monthly_customers"
   add_foreign_key "payments", "tickets"
+  add_foreign_key "sale_items", "products"
+  add_foreign_key "sale_items", "sales"
+  add_foreign_key "sales", "users"
   add_foreign_key "sessions", "users"
   add_foreign_key "tickets", "agreements"
   add_foreign_key "tickets", "monthly_customers"

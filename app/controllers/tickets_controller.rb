@@ -84,6 +84,10 @@ class TicketsController < ApplicationController
     monthly_payments = MonthlyPayment.paid_on(@date)
     monthly_payments = monthly_payments.where(user: @operator) if @operator
     @monthly_payments = monthly_payments.includes(:monthly_customer, :user).order(paid_at: :desc)
+
+    sales = Sale.sold_on(@date)
+    sales = sales.where(user: @operator) if @operator
+    @sales = sales.includes(:user, items: :product).order(sold_at: :desc)
   end
 
   private

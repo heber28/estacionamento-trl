@@ -1,0 +1,5 @@
+yesterday:
+  user: operator
+  sold_at: <%= 1.day.ago.to_fs(:db) %>
+  total: 8.00
+  payment_method: pix

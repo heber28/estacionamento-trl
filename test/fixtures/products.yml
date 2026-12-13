@@ -1,0 +1,12 @@
+water:
+  name: Água mineral
+  price: 4.00
+
+coffee:
+  name: Café
+  price: 3.50
+
+old_candy:
+  name: Bala antiga
+  price: 1.00
+  active: false

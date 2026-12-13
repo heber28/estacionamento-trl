@@ -1,5 +1,7 @@
 # Saída de veículo: confirmação do valor e registro do pagamento.
 class CheckoutsController < ApplicationController
+  include MoneyParams
+
   # Tempo máximo entre mostrar o valor e confirmar a saída
   CONFIRMATION_WINDOW = 10.minutes
 
@@ -72,18 +74,6 @@ class CheckoutsController < ApplicationController
           payments[method] = value
         end
       end
-    end
-
-    # "15", "15,5", "15,50", "1.234,50", "R$ 15,00" ou "15.50" → BigDecimal.
-    # Em branco → nil. Formato inválido → :invalid.
-    def parse_money(value)
-      text = value.to_s.gsub(/R\$|\s/, "")
-      return if text.empty?
-
-      text = text.delete(".").tr(",", ".") if text.include?(",")
-      return :invalid unless text.match?(/\A\d+(\.\d{1,2})?\z/)
-
-      BigDecimal(text)
     end
 
     def confirmation_time_valid?(at)

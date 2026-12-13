@@ -1,0 +1,90 @@
+<% content_for :title, "Venda de produtos" %>
+
+<div class="checkout sale-screen">
+  <div class="page-header">
+    <h1>Venda de produtos</h1>
+    <% if current_user.admin? %>
+      <%= link_to "Produtos", products_path, class: "btn" %>
+    <% end %>
+  </div>
+
+  <%= render "shared/errors", record: @sale %>
+
+  <% if @products.empty? %>
+    <div class="empty">
+      <p>Nenhum produto ativo.
+        <%= current_user.admin? ? link_to("Cadastre um produto", new_product_path) : "Peça a um administrador para cadastrar os produtos." %>
+      </p>
+    </div>
+  <% else %>
+    <%= form_with url: sales_path, class: "card checkout-card",
+          data: { controller: "sale", turbo_submits_with: "Registrando…" } do |form| %>
+      <h2>Produtos</h2>
+      <div class="sale-products">
+        <% @products.each do |product| %>
+          <% field_id = "quantities_#{product.id}" %>
+          <div class="sale-product" id="<%= dom_id product %>">
+            <label for="<%= field_id %>">
+              <span class="sale-product-name"><%= product.name %></span>
+              <span class="muted"><%= number_to_currency product.price %></span>
+            </label>
+            <div class="quantity-control">
+              <button type="button" class="btn btn-sm" aria-label="Menos <%= product.name %>" title="Menos <%= product.name %>"
+                      data-action="sale#decrement" data-sale-field-param="<%= field_id %>" hidden data-sale-target="stepper">−</button>
+              <%= number_field_tag "quantities[#{product.id}]", params.dig(:quantities, product.id.to_s), id: field_id,
+                    min: 0, step: 1, inputmode: "numeric", placeholder: "0", class: "quantity-input",
+                    data: { sale_target: "quantity", price: product.price.to_s, action: "input->sale#update" } %>
+              <button type="button" class="btn btn-sm" aria-label="Mais <%= product.name %>" title="Mais <%= product.name %>"
+                      data-action="sale#increment" data-sale-field-param="<%= field_id %>" hidden data-sale-target="stepper">+</button>
+            </div>
+          </div>
+        <% end %>
+      </div>
+
+      <p class="amount-label">Total</p>
+      <p class="amount" data-sale-target="total"><%= number_to_currency @sale.items.sum(&:subtotal) %></p>
+
+      <fieldset class="payment-choice">
+        <legend>Forma de pagamento</legend>
+        <% Payment.method_options.each do |label, method| %>
+          <label class="choice">
+            <%= radio_button_tag :payment_method, method, params[:payment_method] == method, required: true,
+                  data: { action: "sale#update" } %>
+            <span><%= label %></span>
+          </label>
+        <% end %>
+      </fieldset>
+
+      <div class="field" data-sale-target="tenderedField">
+        <%= label_tag :tendered, "Valor entregue pelo cliente (dinheiro)" %>
+        <%= text_field_tag :tendered, params[:tendered], inputmode: "decimal", autocomplete: "off", placeholder: "0,00",
+              class: "money-input", data: { sale_target: "tendered", action: "input->sale#update" } %>
+        <small>Opcional. Informe para ver o troco.</small>
+        <p class="change-due" data-sale-target="change" aria-live="polite" hidden></p>
+      </div>
+
+      <div class="form-actions">
+        <%= form.submit "Registrar venda", class: "btn btn-primary" %>
+      </div>
+    <% end %>
+  <% end %>
+
+  <% if @recent_sales.any? %>
+    <div class="list-header">
+      <h2>Suas vendas de hoje</h2>
+      <%= link_to "Ver no histórico", history_tickets_path(user_id: current_user.id) %>
+    </div>
+    <table class="table compact">
+      <tbody>
+        <% @recent_sales.each do |sale| %>
+          <tr id="<%= dom_id sale %>">
+            <td><%= l sale.sold_at, format: "%H:%M" %></td>
+            <td><%= sale_items_description(sale) %></td>
+            <td><%= sale.human_payment_method %></td>
+            <td class="num"><%= number_to_currency sale.total %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</div>

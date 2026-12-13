@@ -134,3 +134,58 @@
     </tbody>
   </table>
 <% end %>
+
+<% if @sales.any? %>
+  <div class="list-header">
+    <h2>Vendas de produtos</h2>
+  </div>
+
+  <div class="summary">
+    <div class="summary-item total">
+      <span>Vendas</span>
+      <strong><%= number_to_currency @sales.sum(&:total) %></strong>
+      <small><%= pluralize @sales.size, "venda", plural: "vendas" %></small>
+    </div>
+    <% @sales.group_by(&:payment_method).each do |method, sales| %>
+      <div class="summary-item">
+        <span><%= Payment.human_payment_method(method) %></span>
+        <strong><%= number_to_currency sales.sum(&:total) %></strong>
+      </div>
+    <% end %>
+  </div>
+
+  <table class="table sales">
+    <thead>
+      <tr>
+        <th>Horário</th>
+        <th>Itens</th>
+        <th>Forma</th>
+        <th>Operador</th>
+        <th class="num">Valor</th>
+        <% if current_user.admin? %><th></th><% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <% @sales.each do |sale| %>
+        <tr id="<%= dom_id sale %>">
+          <td><%= l sale.sold_at, format: "%H:%M" %></td>
+          <td><%= sale_items_description(sale) %></td>
+          <td>
+            <%= sale.human_payment_method %>
+            <% if sale.change_due %>
+              <br><small class="muted">entregue <%= number_to_currency sale.tendered %>, troco <%= number_to_currency sale.change_due %></small>
+            <% end %>
+          </td>
+          <td><%= sale.user.name %></td>
+          <td class="num"><%= number_to_currency sale.total %></td>
+          <% if current_user.admin? %>
+            <td class="actions">
+              <%= button_to "Cancelar", sale_path(sale), method: :delete, class: "btn btn-sm btn-danger",
+                    form: { data: { turbo_confirm: "Cancelar a venda de #{number_to_currency sale.total} (#{sale_items_description(sale)})?" } } %>
+            </td>
+          <% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
