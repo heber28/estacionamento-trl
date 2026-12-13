@@ -217,6 +217,7 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
   test "ticket shows a barcode that the exit accepts" do
     ticket = tickets(:parked)
     get ticket_url(ticket)
+    assert_select ".ticket-title", text: "Rodoviária de Londrina"
     assert_select ".ticket-barcode svg[aria-label=?]", "Código de barras do ticket #{ticket.number}" do
       assert_select "rect", Code128.modules(ticket.barcode_digits).size / 2 + 1 # barras: posições pares
     end
