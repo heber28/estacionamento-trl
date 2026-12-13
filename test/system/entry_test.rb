@@ -23,4 +23,16 @@ class EntryTest < ApplicationSystemTestCase
     end
     assert_equal maria, Ticket.last.monthly_customer
   end
+
+  test "mensalista field gets the focus when returning to the entry" do
+    visit new_ticket_path
+    assert_equal "monthly_customer_code", page.evaluate_script("document.activeElement.id")
+
+    click_on "Emitir ticket"
+    assert_text "emitido"
+    # Depois da impressão, o ticket volta para a entrada por uma visita do Turbo
+    page.execute_script("window.dispatchEvent(new Event('afterprint'))")
+    assert_selector "h1", text: "Entrada"
+    assert_equal "monthly_customer_code", page.evaluate_script("document.activeElement.id")
+  end
 end

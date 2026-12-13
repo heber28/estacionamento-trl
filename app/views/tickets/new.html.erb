@@ -9,7 +9,7 @@
   <%= form_with url: tickets_path, class: "entry-form", data: { turbo_submits_with: "Emitindo…" } do |form| %>
     <div class="monthly-entry">
       <%= form.label :monthly_customer_code, "Mensalista" %>
-      <%= form.text_field :monthly_customer_code, value: @monthly_customer_code, autocomplete: "off",
+      <%= form.text_field :monthly_customer_code, value: @monthly_customer_code, autocomplete: "off", autofocus: true,
             inputmode: "numeric", pattern: "[0-9 \\-]*", maxlength: 12, placeholder: "0000-0",
             title: "Código do mensalista com o dígito verificador", class: "number-input" %>
       <small class="muted">Código do mensalista. Deixe em branco para um ticket comum.</small>
