@@ -17,7 +17,12 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
     get new_ticket_url
     assert_response :success
     assert_select "h1", "Entrada"
-    assert_select "button.btn-emit:not([disabled])", text: "Emitir ticket"
+    # Um só formulário e um só botão: o código do mensalista é opcional
+    assert_select "form[action=?]", tickets_path, 1 do
+      assert_select "input[name=monthly_customer_code]:not([required])"
+      assert_select "button.btn-emit:not([disabled])", text: "Emitir ticket"
+    end
+    assert_select ".entry-screen input[type=submit], .entry-screen button[type=submit]", 1
     assert_select ".entry-stats strong", text: "2"
   end
 
@@ -26,6 +31,13 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
     get new_ticket_url
     assert_select "button.btn-emit[disabled]"
     assert_select ".alert-error", text: /Não há tabela de preços ativa/
+  end
+
+  test "blank mensalista code issues a common ticket" do
+    assert_difference("Ticket.parked.count") do
+      post tickets_url, params: { monthly_customer_code: "  " }
+    end
+    assert_not Ticket.last.monthly?
   end
 
   test "issues a ticket on entry and shows it" do
