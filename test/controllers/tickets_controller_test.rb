@@ -214,6 +214,18 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a", text: "Emitir próximo ticket", count: 0
   end
 
+  test "ticket shows a barcode that the exit accepts" do
+    ticket = tickets(:parked)
+    get ticket_url(ticket)
+    assert_select ".ticket-barcode svg[aria-label=?]", "Código de barras do ticket #{ticket.number}" do
+      assert_select "rect", Code128.modules(ticket.barcode_digits).size / 2 + 1 # barras: posições pares
+    end
+
+    # O leitor "digita" o número sem hífen, como está no código de barras
+    get lookup_tickets_url(number: ticket.barcode_digits)
+    assert_redirected_to new_ticket_checkout_path(ticket)
+  end
+
   test "shows a finished ticket" do
     get ticket_url(tickets(:finished))
     assert_response :success

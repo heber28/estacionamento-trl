@@ -30,6 +30,9 @@
   <p class="ticket-title">Estacionamento</p>
   <p class="ticket-label">Ticket nº</p>
   <p class="ticket-big-number"><%= @ticket.number %></p>
+  <div class="ticket-barcode">
+    <%= code128_svg @ticket.barcode_digits, "aria-label": "Código de barras do ticket #{@ticket.number}" %>
+  </div>
 
   <% if @ticket.monthly? %>
     <p class="ticket-monthly">Mensalista</p>

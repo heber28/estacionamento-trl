@@ -65,6 +65,12 @@ class Ticket < ApplicationRecord
     CheckDigit.format(id, padding: NUMBER_PADDING) if id
   end
 
+  # Número sem o hífen, para o código de barras ("000142-8" -> "0001428").
+  # A saída aceita o número assim, como se fosse digitado pelo leitor.
+  def barcode_digits
+    number&.delete("-")
+  end
+
   # Permanência em minutos (fracionada) até `at`, ou até a saída.
   def duration_minutes(at = exited_at || Time.current)
     [ (at - entered_at) / 60.0, 0 ].max
