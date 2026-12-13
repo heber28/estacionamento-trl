@@ -1,0 +1,8 @@
+acme:
+  company_name: Acme Ltda
+  free_minutes: 60
+
+inactive:
+  company_name: Antiga S/A
+  free_minutes: 120
+  active: false

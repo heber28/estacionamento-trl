@@ -50,7 +50,12 @@
           <td><%= link_to ticket.number, ticket %></td>
           <td><%= l ticket.entered_at, format: :short %></td>
           <td><%= l ticket.exited_at, format: :short %></td>
-          <td><%= format_minutes ticket.duration_minutes %></td>
+          <td>
+            <%= format_minutes ticket.duration_minutes %>
+            <% if ticket.agreement %>
+              <br><small class="agreement-note">Convênio <%= ticket.agreement.company_name %>: −<%= format_minutes ticket.agreement_free_minutes %></small>
+            <% end %>
+          </td>
           <td><%= ticket.human_payment_method || "—" %></td>
           <td><%= ticket.exit_user&.name %></td>
           <td class="num"><%= number_to_currency ticket.amount_due %></td>

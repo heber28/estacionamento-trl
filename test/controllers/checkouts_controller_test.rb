@@ -98,4 +98,44 @@ class CheckoutsControllerTest < ActionDispatch::IntegrationTest
       assert_equal BigDecimal(expected), ticket.reload.amount, typed
     end
   end
+
+  test "lists only active agreements" do
+    get new_ticket_checkout_url(@ticket)
+    assert_select "select[name=agreement_id] option", 2 # "Sem convênio" + Acme
+    assert_select "select[name=agreement_id] option", text: /Acme Ltda/
+    assert_select "select[name=agreement_id] option", text: /Antiga/, count: 0
+  end
+
+  test "shows the amount due with the agreement applied" do
+    get new_ticket_checkout_url(@ticket, agreement_id: agreements(:acme).id)
+    assert_select ".amount", text: "R$ 10,00"
+    assert_select ".agreement-note", text: /30 min cobrado/
+    assert_select "input[type=hidden][name=agreement_id][value=?]", agreements(:acme).id.to_s
+    assert_select "input[name=amount_paid][value=?]", "10,00"
+  end
+
+  test "ignores an inactive agreement on the checkout screen" do
+    get new_ticket_checkout_url(@ticket, agreement_id: agreements(:inactive).id)
+    assert_select ".amount", text: "R$ 15,00"
+  end
+
+  test "checks out with an agreement" do
+    post ticket_checkout_url(@ticket), params: { exited_at: Time.current.to_i, payment_method: "pix",
+                                                 agreement_id: agreements(:acme).id }
+    assert_redirected_to ticket_url(@ticket)
+    @ticket.reload
+    assert_equal agreements(:acme), @ticket.agreement
+    assert_equal BigDecimal("10"), @ticket.amount
+
+    follow_redirect!
+    assert_select "dd", text: /Acme Ltda — 1h abonado/
+  end
+
+  test "rejects checkout with an inactive agreement" do
+    post ticket_checkout_url(@ticket), params: { exited_at: Time.current.to_i, payment_method: "pix",
+                                                 agreement_id: agreements(:inactive).id }
+    assert_response :unprocessable_content
+    assert_select ".alert-error li", text: "Convênio está inativo"
+    assert @ticket.reload.parked?
+  end
 end

@@ -168,4 +168,46 @@ class TicketTest < ActiveSupport::TestCase
                             amount_paid: BigDecimal("15"), discount_reason: "sem motivo")
     assert_nil ticket.reload.discount_reason
   end
+
+  test "agreement free time is subtracted before pricing" do
+    ticket = tickets(:parked) # 90 min; tabela: 10 até 1h, +5 por hora, tolerância 15 min
+    assert ticket.check_out(at: Time.current, payment_method: "cash", user: users(:operator),
+                            agreement: agreements(:acme)) # 1h abonada → 30 min cobrados
+    ticket.reload
+    assert_equal agreements(:acme), ticket.agreement
+    assert_equal 60, ticket.agreement_free_minutes
+    assert_equal BigDecimal("10"), ticket.amount_due
+    assert_equal BigDecimal("10"), ticket.amount
+    assert_not ticket.discounted?
+  end
+
+  test "tolerance applies to the time left after the agreement" do
+    ticket = Ticket.create!(entry_user: users(:operator), entered_at: 70.minutes.ago)
+    assert ticket.check_out(at: Time.current, payment_method: "", user: users(:operator),
+                            agreement: agreements(:acme)) # sobram 10 min, dentro da tolerância
+    assert_equal 0, ticket.reload.amount_due
+  end
+
+  test "agreement covering the whole stay is free" do
+    ticket = tickets(:parked)
+    agreement = Agreement.create!(company_name: "Generosa", free_minutes: 180)
+    assert ticket.check_out(at: Time.current, payment_method: "", user: users(:operator), agreement: agreement)
+    assert_equal 0, ticket.reload.amount
+    assert_nil ticket.payment_method
+  end
+
+  test "keeps the free time even if the agreement changes later" do
+    ticket = tickets(:parked)
+    ticket.check_out(at: Time.current, payment_method: "cash", user: users(:operator), agreement: agreements(:acme))
+    agreements(:acme).update!(free_minutes: 120)
+    assert_equal 60, ticket.reload.agreement_free_minutes
+    assert_equal BigDecimal("10"), ticket.amount_due
+  end
+
+  test "inactive agreement is rejected" do
+    ticket = tickets(:parked)
+    assert_not ticket.check_out(at: Time.current, payment_method: "cash", user: users(:operator),
+                                agreement: agreements(:inactive))
+    assert ticket.errors.of_kind?(:agreement, :inactive)
+  end
 end

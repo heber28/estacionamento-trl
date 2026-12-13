@@ -79,7 +79,12 @@ pt-BR:
               above_due: "não pode ser maior que o valor devido"
             exited_at:
               before_entry: "não pode ser anterior à entrada"
+            agreement:
+              inactive: "está inativo"
     models:
+      agreement:
+        one: "Convênio"
+        other: "Convênios"
       price_table:
         one: "Tabela de preços"
         other: "Tabelas de preços"
@@ -90,6 +95,10 @@ pt-BR:
         one: "Usuário"
         other: "Usuários"
     attributes:
+      agreement:
+        company_name: "Empresa"
+        free_minutes: "Tempo abonado (min)"
+        active: "Ativo"
       price_table:
         name: "Nome"
         tolerance_minutes: "Tolerância (min)"
@@ -118,6 +127,8 @@ pt-BR:
         entered_at: "Entrada"
         exited_at: "Saída"
         amount: "Valor recebido"
+        agreement: "Convênio"
+        agreement_free_minutes: "Tempo abonado"
         payment_method: "Forma de pagamento"
         payment_methods:
           cash: "Dinheiro"
@@ -137,6 +148,9 @@ pt-BR:
     signed_out: "Você saiu do sistema."
   passwords:
     updated: "Senha alterada com sucesso."
+  agreements:
+    created: "Convênio %{name} cadastrado."
+    updated: "Convênio %{name} atualizado."
   users:
     created: "Usuário %{name} cadastrado."
     updated: "Usuário %{name} atualizado."

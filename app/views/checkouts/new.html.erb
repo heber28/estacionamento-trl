@@ -14,15 +14,40 @@
     <div><span>Tabela</span><strong><%= link_to @ticket.price_table.name, @ticket.price_table %></strong></div>
   </section>
 
-  <% amount_due = @ticket.amount_at(@exited_at) %>
+  <% amount_due = @ticket.amount_at(@exited_at, agreement: @agreement) %>
   <section class="card checkout-card">
     <h2>Pagamento</h2>
+
+    <% agreements = Agreement.active.order(:company_name) %>
+    <% if agreements.any? %>
+      <%= form_with url: new_ticket_checkout_path(@ticket), method: :get, class: "agreement-form",
+            data: { controller: "auto-submit", turbo_action: "replace" } do |form| %>
+        <div class="field">
+          <%= form.label :agreement_id, "Convênio" %>
+          <%= form.select :agreement_id,
+                agreements.map { |a| [ "#{a.company_name} (#{format_minutes a.free_minutes} abonado)", a.id ] },
+                { include_blank: "Sem convênio", selected: @agreement&.id },
+                data: { action: "auto-submit#submit" } %>
+          <noscript><%= form.submit "Aplicar", class: "btn" %></noscript>
+        </div>
+      <% end %>
+    <% end %>
+
+    <% if @agreement %>
+      <p class="agreement-note">
+        Permanência de <%= format_minutes @ticket.duration_minutes(@exited_at) %>
+        − <%= format_minutes @agreement.free_minutes %> abonado =
+        <strong><%= format_minutes @ticket.billable_minutes(@exited_at, free_minutes: @agreement.free_minutes) %> cobrado</strong>
+      </p>
+    <% end %>
+
     <p class="amount-label">Valor devido</p>
     <p class="amount"><%= number_to_currency amount_due %></p>
 
     <%= form_with url: ticket_checkout_path(@ticket), method: :post,
           data: { controller: "discount", discount_due_value: amount_due.to_f } do |form| %>
       <%= form.hidden_field :exited_at, value: @exited_at.to_i %>
+      <%= form.hidden_field :agreement_id, value: @agreement&.id if @agreement %>
 
       <div class="field">
         <%= form.label :amount_paid, "Valor recebido (R$)" %>

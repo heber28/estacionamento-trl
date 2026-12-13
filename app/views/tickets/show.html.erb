@@ -42,6 +42,11 @@
       <dt>Permanência</dt>
       <dd><%= format_minutes @ticket.duration_minutes %></dd>
 
+      <% if @ticket.agreement %>
+        <dt>Convênio</dt>
+        <dd><%= @ticket.agreement.company_name %> — <%= format_minutes @ticket.agreement_free_minutes %> abonado</dd>
+      <% end %>
+
       <% if @ticket.discounted? %>
         <dt>Valor devido</dt>
         <dd><%= number_to_currency @ticket.amount_due %></dd>

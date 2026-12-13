@@ -5,6 +5,7 @@ class CheckoutsController < ApplicationController
 
   before_action :set_ticket
   before_action :ensure_parked
+  before_action :set_agreement
 
   def new
     @exited_at = Time.current
@@ -26,7 +27,8 @@ class CheckoutsController < ApplicationController
     end
 
     if @ticket.check_out(at: @exited_at, payment_method: params[:payment_method], user: current_user,
-                         amount_paid: amount_paid, discount_reason: params[:discount_reason])
+                         amount_paid: amount_paid, discount_reason: params[:discount_reason],
+                         agreement: @agreement)
       redirect_to @ticket, notice: t("checkouts.created", number: @ticket.number)
     else
       render :new, status: :unprocessable_content
@@ -40,6 +42,15 @@ class CheckoutsController < ApplicationController
 
     def ensure_parked
       redirect_to @ticket, alert: t("checkouts.already_checked_out") if @ticket.checked_out?
+    end
+
+    # Convênio escolhido na saída. Na tela só aparecem os ativos; um inativo
+    # enviado na confirmação é recusado pela validação do ticket.
+    def set_agreement
+      return if params[:agreement_id].blank?
+
+      scope = action_name == "new" ? Agreement.active : Agreement
+      @agreement = scope.find_by(id: params[:agreement_id])
     end
 
     # "15", "15,5", "15,50", "1.234,50", "R$ 15,00" ou "15.50" → BigDecimal.

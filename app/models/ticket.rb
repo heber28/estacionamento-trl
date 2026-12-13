@@ -2,6 +2,7 @@ class Ticket < ApplicationRecord
   belongs_to :price_table, optional: true # presença validada em price_table_present
   belongs_to :entry_user, class_name: "User", optional: true
   belongs_to :exit_user, class_name: "User", optional: true
+  belongs_to :agreement, optional: true
 
   enum :payment_method, { cash: 0, debit: 1, credit: 2, pix: 3 }, validate: { allow_nil: true }
 
@@ -19,6 +20,7 @@ class Ticket < ApplicationRecord
     validates :payment_method, presence: true, if: -> { amount.to_d.positive? }
     validates :discount_reason, presence: true, length: { maximum: 255 }, if: :discounted?
     validate :exit_after_entry
+    validate :agreement_active, if: :will_save_change_to_agreement_id?
   end
 
   scope :parked, -> { where(exited_at: nil) }
@@ -81,18 +83,27 @@ class Ticket < ApplicationRecord
     [ (at - entered_at) / 60.0, 0 ].max
   end
 
-  def amount_at(at = Time.current)
-    price_table.price_for(duration_minutes(at))
+  # Minutos cobrados: a permanência menos o tempo abonado pelo convênio.
+  # A tabela (tolerância inclusive) é aplicada sobre o que sobra.
+  def billable_minutes(at = exited_at || Time.current, free_minutes: agreement_free_minutes)
+    [ duration_minutes(at) - free_minutes.to_i, 0 ].max
+  end
+
+  def amount_at(at = Time.current, agreement: nil)
+    price_table.price_for(billable_minutes(at, free_minutes: agreement&.free_minutes))
   end
 
   # Registra a saída. O valor devido é calculado para o horário `at`
   # (o mesmo mostrado ao operador na confirmação). `amount_paid` permite
-  # receber menos que o devido, exigindo `discount_reason`.
-  def check_out(at:, payment_method:, user:, amount_paid: nil, discount_reason: nil)
+  # receber menos que o devido, exigindo `discount_reason`. Com `agreement`,
+  # o tempo abonado pelo convênio é descontado antes de calcular o valor.
+  def check_out(at:, payment_method:, user:, amount_paid: nil, discount_reason: nil, agreement: nil)
     return false if checked_out?
 
     self.exited_at = at
-    self.amount_due = amount_at(at)
+    self.agreement = agreement
+    self.agreement_free_minutes = agreement&.free_minutes
+    self.amount_due = amount_at(at, agreement: agreement)
     self.amount = amount_paid.nil? ? amount_due : amount_paid
     self.payment_method = payment_method.presence
     self.discount_reason = discounted? ? discount_reason.to_s.strip.presence : nil
@@ -122,6 +133,10 @@ class Ticket < ApplicationRecord
 
     def amount_not_above_due
       errors.add(:amount, :above_due) if amount && amount_due && amount > amount_due
+    end
+
+    def agreement_active
+      errors.add(:agreement, :inactive) if agreement && !agreement.active?
     end
 
     def exit_after_entry

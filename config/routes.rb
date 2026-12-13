@@ -10,6 +10,7 @@ Rails.application.routes.draw do
     resource :checkout, only: %i[ new create ]
   end
   resources :price_tables
+  resources :agreements, only: %i[ index new create edit update ]
 
   root "tickets#index"
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html

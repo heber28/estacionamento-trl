@@ -63,7 +63,7 @@ class TicketsController < ApplicationController
     @date = parse_date(params[:date]) || Date.current
     @operators = User.ordered
     @operator = @operators.find { |user| user.id.to_s == params[:user_id].to_s }
-    @tickets = Ticket.exited_on(@date).includes(:price_table, :entry_user, :exit_user).order(exited_at: :desc)
+    @tickets = Ticket.exited_on(@date).includes(:price_table, :entry_user, :exit_user, :agreement).order(exited_at: :desc)
     @tickets = @tickets.where(exit_user: @operator) if @operator
     @totals_by_payment = @tickets.group(:payment_method).sum(:amount)
     @total_due = @tickets.sum(:amount_due)
