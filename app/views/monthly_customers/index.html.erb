@@ -1,0 +1,45 @@
+<% content_for :title, "Mensalistas" %>
+
+<div class="page-header">
+  <h1>Mensalistas</h1>
+  <%= link_to "Novo mensalista", new_monthly_customer_path, class: "btn btn-primary" %>
+</div>
+
+<% if @monthly_customers.empty? %>
+  <p>Nenhum mensalista cadastrado.</p>
+<% else %>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Nome</th>
+        <th>Veículos</th>
+        <th>Telefone</th>
+        <th class="num">Mensalidade</th>
+        <th>Vencimento</th>
+        <th>Situação</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @monthly_customers.each do |customer| %>
+        <tr id="<%= dom_id customer %>" class="<%= "inactive" unless customer.active? %>">
+          <td><%= customer.name %></td>
+          <td class="plates">
+            <% customer.vehicles.each do |vehicle| %>
+              <div><strong><%= format_plate(vehicle.plate) %></strong> <%= vehicle.description %></div>
+            <% end %>
+          </td>
+          <td><%= customer.phone %></td>
+          <td class="num"><%= number_to_currency customer.monthly_fee %></td>
+          <td>Dia <%= customer.due_day %></td>
+          <td>
+            <span class="badge <%= customer.active? ? "badge-success" : "badge-muted" %>">
+              <%= customer.active? ? "Ativo" : "Inativo" %>
+            </span>
+          </td>
+          <td class="actions"><%= link_to "Editar", edit_monthly_customer_path(customer) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

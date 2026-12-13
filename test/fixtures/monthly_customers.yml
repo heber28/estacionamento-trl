@@ -1,0 +1,14 @@
+maria:
+  id: 7
+  name: Maria Souza
+  cpf: "52998224725"
+  phone: (11) 98765-4321
+  monthly_fee: 350.00
+  due_day: 10
+
+former:
+  id: 8
+  name: João Antigo
+  monthly_fee: 300.00
+  due_day: 5
+  active: false

@@ -69,6 +69,11 @@ pt-BR:
       messages:
         record_invalid: "A validação falhou: %{errors}"
       models:
+        monthly_customer:
+          attributes:
+            vehicles:
+              blank_vehicles: "Cadastre pelo menos um veículo."
+              repeated_plate: "A mesma placa foi informada mais de uma vez."
         payment:
           attributes:
             tendered:
@@ -92,6 +97,12 @@ pt-BR:
       agreement:
         one: "Convênio"
         other: "Convênios"
+      monthly_customer:
+        one: "Mensalista"
+        other: "Mensalistas"
+      monthly_vehicle:
+        one: "Veículo"
+        other: "Veículos"
       payment:
         one: "Pagamento"
         other: "Pagamentos"
@@ -109,6 +120,21 @@ pt-BR:
         company_name: "Empresa"
         free_minutes: "Tempo abonado (min)"
         active: "Ativo"
+      monthly_customer:
+        name: "Nome"
+        cpf: "CPF"
+        phone: "Telefone"
+        monthly_fee: "Mensalidade (R$)"
+        due_day: "Dia do vencimento"
+        notes: "Observações"
+        active: "Ativo"
+        vehicles: "Veículos"
+      monthly_customer/vehicles:
+        plate: "Placa"
+        description: "Modelo / cor"
+      monthly_vehicle:
+        plate: "Placa"
+        description: "Modelo / cor"
       price_table:
         name: "Nome"
         tolerance_minutes: "Tolerância (min)"
@@ -165,6 +191,9 @@ pt-BR:
   agreements:
     created: "Convênio %{name} cadastrado."
     updated: "Convênio %{name} atualizado."
+  monthly_customers:
+    created: "Mensalista %{name} cadastrado."
+    updated: "Mensalista %{name} atualizado."
   users:
     created: "Usuário %{name} cadastrado."
     updated: "Usuário %{name} atualizado."

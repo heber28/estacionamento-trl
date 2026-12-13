@@ -40,7 +40,7 @@ main.container { padding-top: 24px; padding-bottom: 48px; }
 
 /* Barra superior */
 .topbar { background: #111827; color: #fff; }
-.topbar .container { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 32px; min-height: 56px; padding-top: 8px; padding-bottom: 8px; }
+.topbar .container { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 24px; min-height: 56px; padding-top: 8px; padding-bottom: 8px; }
 .topbar .brand { color: #fff; font-weight: 700; font-size: 17px; }
 .topbar nav a { color: #cbd5e1; padding: 6px 0; }
 .topbar nav a.active, .topbar nav a:hover { color: #fff; text-decoration: none; border-bottom: 2px solid #60a5fa; }
@@ -103,10 +103,10 @@ main.container { padding-top: 24px; padding-bottom: 48px; }
 .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 16px; }
 .field label { font-weight: 500; }
 .field small { color: var(--muted); font-size: 13px; }
-.field input[type=text], .field input[type=number], .field select {
+.field input[type=text], .field input[type=number], .field input[type=tel], .field select, .field textarea {
   padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font: inherit; background: #fff;
 }
-.field input:focus, .field select:focus { outline: 2px solid #93c5fd; border-color: var(--primary); }
+.field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid #93c5fd; border-color: var(--primary); }
 .field.checkbox { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 8px; }
 .field.checkbox small { flex-basis: 100%; }
 .field_with_errors { display: contents; }
@@ -120,7 +120,7 @@ main.container { padding-top: 24px; padding-bottom: 48px; }
 }
 
 /* ---------- Pátio / tickets ---------- */
-.topbar .main-nav { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.topbar .main-nav { display: flex; flex-wrap: wrap; gap: 4px 18px; }
 
 .btn-sm { padding: 4px 12px; font-size: 13px; }
 .badge-info { background: #dbeafe; color: #1e40af; }
@@ -222,7 +222,7 @@ td .agreement-note { color: var(--muted); }
 }
 
 /* ---------- Usuário / login ---------- */
-.user-menu { margin-left: auto; display: flex; align-items: center; gap: 16px; font-size: 14px; }
+.user-menu { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 14px; }
 .user-menu .user-name { color: #fff; font-weight: 500; }
 .user-menu a, .link-button { color: #cbd5e1; }
 .user-menu a:hover, .link-button:hover { color: #fff; text-decoration: none; }
@@ -240,3 +240,10 @@ code { font-family: ui-monospace, monospace; font-size: 13px; background: #f1f5f
 
 .form input[type=password] { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font: inherit; background: #fff; }
 .search-form select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font: inherit; background: #fff; }
+
+/* ---------- Mensalistas ---------- */
+.vehicle-row + .vehicle-row { border-top: 1px dashed var(--border); padding-top: 12px; }
+.vehicle-row .field.checkbox { grid-column: 1 / -1; margin-top: -8px; }
+.form .hint { display: block; color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+.plate-input { text-transform: uppercase; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.table .plates div + div { margin-top: 2px; }

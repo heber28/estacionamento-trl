@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_140000) do
   create_table "agreements", force: :cascade do |t|
     t.string "company_name", null: false
     t.integer "free_minutes", null: false
@@ -18,6 +18,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_130000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["company_name"], name: "index_agreements_on_company_name", unique: true
+  end
+
+  create_table "monthly_customers", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "cpf"
+    t.string "phone"
+    t.decimal "monthly_fee", precision: 10, scale: 2, null: false
+    t.integer "due_day", null: false
+    t.text "notes"
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cpf"], name: "index_monthly_customers_on_cpf", unique: true
+    t.index ["name"], name: "index_monthly_customers_on_name"
+  end
+
+  create_table "monthly_vehicles", force: :cascade do |t|
+    t.integer "monthly_customer_id", null: false
+    t.string "plate", null: false
+    t.string "description"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["monthly_customer_id"], name: "index_monthly_vehicles_on_monthly_customer_id"
+    t.index ["plate"], name: "index_monthly_vehicles_on_plate", unique: true
   end
 
   create_table "payments", force: :cascade do |t|
@@ -85,6 +109,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_130000) do
     t.index ["username"], name: "index_users_on_username", unique: true
   end
 
+  add_foreign_key "monthly_vehicles", "monthly_customers"
   add_foreign_key "payments", "tickets"
   add_foreign_key "sessions", "users"
   add_foreign_key "tickets", "agreements"
