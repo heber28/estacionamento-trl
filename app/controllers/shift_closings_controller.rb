@@ -16,19 +16,21 @@ class ShiftClosingsController < ApplicationController
     end
     closings = ShiftClosing.closed_on(@date)
     closings = closings.where(user: @operator) if @operator
-    @shift_closings = closings.includes(:user).order(closed_at: :desc)
+    @shift_closings = closings.includes(:user, :closed_by).order(closed_at: :desc)
   end
 
   def show
   end
 
+  # Admin pode fechar o turno de outro operador (?user_id=)
   def new
-    @shift_closing = ShiftClosing.open_for(current_user)
+    @shift_closing = ShiftClosing.open_for(shift_operator)
     load_open_shift
   end
 
   def create
-    @shift_closing = ShiftClosing.open_for(current_user)
+    @shift_closing = ShiftClosing.open_for(shift_operator)
+    @shift_closing.closed_by = current_user
     @shift_closing.notes = params.dig(:shift_closing, :notes)
     counted_cash = parse_money(params.dig(:shift_closing, :counted_cash))
 
@@ -38,7 +40,7 @@ class ShiftClosingsController < ApplicationController
       @shift_closing.errors.add(:counted_cash, :blank)
     else
       @shift_closing.counted_cash = counted_cash
-      return redirect_to @shift_closing, notice: t("shift_closings.created") if @shift_closing.save
+      return redirect_to @shift_closing, notice: created_notice if @shift_closing.save
     end
 
     load_open_shift
@@ -46,6 +48,21 @@ class ShiftClosingsController < ApplicationController
   end
 
   private
+    # O próprio usuário; o admin escolhe qualquer um. Operador não escolhe.
+    def shift_operator
+      return current_user unless current_user.admin? && params[:user_id].present?
+
+      User.find(params[:user_id])
+    end
+
+    def created_notice
+      if @shift_closing.closed_by_other?
+        t("shift_closings.created_for", name: @shift_closing.user.name)
+      else
+        t("shift_closings.created")
+      end
+    end
+
     def set_shift_closing
       @shift_closing = ShiftClosing.find(params.expect(:id))
       unless current_user.admin? || @shift_closing.user == current_user
@@ -55,6 +72,7 @@ class ShiftClosingsController < ApplicationController
 
     # Só a quantidade de recebimentos: os valores ficam ocultos até fechar
     def load_open_shift
+      @operators = User.ordered if current_user.admin?
       receipts = @shift_closing.receipts
       @counts = { parking: receipts.tickets.count, monthly: receipts.monthly_payments.count, sales: receipts.sales.count }
     end

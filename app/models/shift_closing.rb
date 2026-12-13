@@ -1,7 +1,8 @@
 # Fechamento de turno: o operador informa o dinheiro contado e o sistema
 # guarda o que ele recebeu desde o fechamento anterior, por forma de pagamento.
 class ShiftClosing < ApplicationRecord
-  belongs_to :user
+  belongs_to :user # operador dono do turno
+  belongs_to :closed_by, class_name: "User" # quem fechou: o operador ou um admin
 
   validates :closed_at, presence: true
   validates :counted_cash, numericality: { greater_than_or_equal_to: 0 }
@@ -44,6 +45,10 @@ class ShiftClosing < ApplicationRecord
     expected_cash + expected_debit + expected_credit + expected_pix
   end
 
+  def closed_by_other?
+    closed_by_id != user_id
+  end
+
   # Positiva: sobra no caixa. Negativa: falta.
   def cash_difference
     counted_cash - expected_cash
@@ -51,6 +56,7 @@ class ShiftClosing < ApplicationRecord
 
   private
     def snapshot_receipts
+      self.closed_by ||= user
       self.closed_at ||= Time.current
       self.opened_at = self.class.last_for(user)&.closed_at if user && opened_at.nil?
       return unless user

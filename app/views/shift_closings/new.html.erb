@@ -6,8 +6,19 @@
     <%= link_to "Fechamentos anteriores", shift_closings_path, class: "btn" %>
   </div>
 
+  <% operator = @shift_closing.user %>
+  <% if @operators %>
+    <%= form_with url: new_shift_closing_path, method: :get, class: "search-form shift-operator-form",
+          data: { controller: "auto-submit" } do |form| %>
+      <%= form.label :user_id, "Operador do turno" %>
+      <%= form.select :user_id, options_from_collection_for_select(@operators, :id, :name, operator.id),
+            {}, data: { action: "auto-submit#submit" } %>
+      <%= form.submit "Ver", class: "btn", name: nil %>
+    <% end %>
+  <% end %>
+
   <section class="card checkout-facts">
-    <div><span>Operador</span><strong><%= current_user.name %></strong></div>
+    <div><span>Operador</span><strong class="shift-operator"><%= operator.name %></strong></div>
     <div>
       <span>Turno desde</span>
       <strong><%= @shift_closing.opened_at ? l(@shift_closing.opened_at, format: :short) : "o primeiro recebimento" %></strong>
@@ -17,8 +28,10 @@
     <% end %>
   </section>
 
-  <%= form_with model: @shift_closing, class: "card checkout-card",
-        data: { turbo_submits_with: "Fechando…", turbo_confirm: "Fechar o turno agora? Depois de fechado, não dá para alterar a contagem." } do |form| %>
+  <% confirm = operator == current_user ? "Fechar o turno agora?" : "Fechar o turno de #{operator.name} agora?" %>
+  <%= form_with model: @shift_closing, url: shift_closings_path(user_id: (operator.id unless operator == current_user)),
+        class: "card checkout-card",
+        data: { turbo_submits_with: "Fechando…", turbo_confirm: "#{confirm} Depois de fechado, não dá para alterar a contagem." } do |form| %>
     <%= render "shared/errors", record: @shift_closing %>
     <h2>Contagem do caixa</h2>
     <div class="field">

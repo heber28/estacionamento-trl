@@ -294,7 +294,9 @@ code { font-family: ui-monospace, monospace; font-size: 13px; background: #f1f5f
 .cash-difference.warning strong, .cash-difference-text.warning { color: #b45309; }
 .cash-difference-text.ok { color: var(--success-text); }
 .shift-period { font-size: 16px !important; }
-.shift-notes { margin: 0 0 20px; }
+.shift-notes, .shift-closed-by { margin: 0 0 20px; }
+.shift-operator-form { align-items: center; margin-bottom: 16px; }
+.shift-operator-form label { font-weight: 500; }
 .shift-totals { margin-bottom: 8px; }
 .shift-totals .total-row td { background: #fafbfc; }
 .header-actions .search-form { margin: 0; }

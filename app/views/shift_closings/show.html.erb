@@ -30,6 +30,10 @@
   </div>
 </div>
 
+<% if closing.closed_by_other? %>
+  <p class="shift-closed-by">Fechado por <strong><%= closing.closed_by.name %></strong>.</p>
+<% end %>
+
 <% if closing.notes.present? %>
   <p class="shift-notes"><strong>Observações:</strong> <%= closing.notes %></p>
 <% end %>

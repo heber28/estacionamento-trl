@@ -11,7 +11,8 @@
       <% end %>
       <%= form.submit "Ver", class: "btn", name: nil %>
     <% end %>
-    <%= link_to "Fechar turno", new_shift_closing_path, class: "btn btn-primary" %>
+    <%= link_to (@operator && @operator != current_user ? "Fechar turno de #{@operator.name}" : "Fechar turno"),
+          new_shift_closing_path(user_id: (@operator.id if @operator && @operator != current_user)), class: "btn btn-primary" %>
   </div>
 </div>
 
@@ -31,7 +32,10 @@
     <tbody>
       <% @shift_closings.each do |closing| %>
         <tr id="<%= dom_id closing %>">
-          <td><%= closing.user.name %></td>
+          <td>
+            <%= closing.user.name %>
+            <% if closing.closed_by_other? %><br><small class="muted">fechado por <%= closing.closed_by.name %></small><% end %>
+          </td>
           <td><%= shift_period(closing) %></td>
           <td class="num"><%= number_to_currency closing.expected_total %></td>
           <td class="num"><%= number_to_currency closing.expected_cash %></td>

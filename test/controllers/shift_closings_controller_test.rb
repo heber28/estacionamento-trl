@@ -108,4 +108,46 @@ class ShiftClosingsControllerTest < ActionDispatch::IntegrationTest
     end
     assert_match(/fechamento de turno de Ana Admin/, flash[:alert])
   end
+
+  test "admin closes another operator's shift" do
+    sign_in_as users(:admin)
+    get new_shift_closing_path(user_id: @operator.id)
+    assert_response :success
+    assert_select ".shift-operator", text: @operator.name
+    assert_select ".shift-count-parking", text: "1 recebimento"
+    assert_select "form[action=?]", shift_closings_path(user_id: @operator.id)
+
+    assert_difference("ShiftClosing.count") do
+      post shift_closings_path(user_id: @operator.id), params: { shift_closing: { counted_cash: "20" } }
+    end
+    closing = ShiftClosing.last
+    assert_equal @operator, closing.user
+    assert_equal users(:admin), closing.closed_by
+    assert_equal 20, closing.expected_cash
+    assert_equal "Turno de Otávio Operador fechado.", flash[:notice]
+
+    follow_redirect!
+    assert_select ".shift-closed-by", text: /Fechado por Ana Admin/
+
+    get shift_closings_path
+    assert_select "##{dom_id(closing)}", text: /fechado por Ana Admin/
+  end
+
+  test "own closing records the operator as closer" do
+    post shift_closings_path, params: { shift_closing: { counted_cash: "20" } }
+    closing = ShiftClosing.last
+    assert_equal @operator, closing.closed_by
+    assert_equal "Turno fechado.", flash[:notice]
+    follow_redirect!
+    assert_select ".shift-closed-by", 0
+  end
+
+  test "operators cannot close someone else's shift" do
+    get new_shift_closing_path(user_id: users(:admin).id)
+    assert_select ".shift-operator", text: @operator.name
+    assert_select "select[name=user_id]", 0
+
+    post shift_closings_path(user_id: users(:admin).id), params: { shift_closing: { counted_cash: "0" } }
+    assert_equal @operator, ShiftClosing.last.user
+  end
 end

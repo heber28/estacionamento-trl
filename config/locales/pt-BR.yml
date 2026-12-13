@@ -194,6 +194,7 @@ pt-BR:
         counted_cash: "Dinheiro em caixa"
         notes: "Observações"
         closed_at: "Fechamento"
+        closed_by: "Fechado por"
       price_table:
         name: "Nome"
         tolerance_minutes: "Tolerância (min)"
@@ -266,6 +267,7 @@ pt-BR:
     updated: "Produto %{name} atualizado."
   shift_closings:
     created: "Turno fechado."
+    created_for: "Turno de %{name} fechado."
     receipt_closed: "Não é possível: esse recebimento já entrou no fechamento de turno de %{name}."
   sales:
     created: "Venda de %{total} registrada."

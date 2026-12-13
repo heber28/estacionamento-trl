@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_190000) do
   create_table "agreements", force: :cascade do |t|
     t.string "company_name", null: false
     t.integer "free_minutes", null: false
@@ -138,7 +138,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_180000) do
     t.text "notes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "closed_by_id", null: false
     t.index ["closed_at"], name: "index_shift_closings_on_closed_at"
+    t.index ["closed_by_id"], name: "index_shift_closings_on_closed_by_id"
     t.index ["user_id", "closed_at"], name: "index_shift_closings_on_user_id_and_closed_at", unique: true
     t.index ["user_id"], name: "index_shift_closings_on_user_id"
   end
@@ -186,6 +188,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_180000) do
   add_foreign_key "sales", "users"
   add_foreign_key "sessions", "users"
   add_foreign_key "shift_closings", "users"
+  add_foreign_key "shift_closings", "users", column: "closed_by_id"
   add_foreign_key "tickets", "agreements"
   add_foreign_key "tickets", "monthly_customers"
   add_foreign_key "tickets", "price_tables"

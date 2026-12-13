@@ -24,4 +24,19 @@ class ShiftClosingsTest < ApplicationSystemTestCase
     assert_operator page.evaluate_script("document.querySelector('.topbar').offsetHeight"), :<=, 60
     take_screenshot
   end
+
+  test "admin picks the operator and closes the shift" do
+    sign_in_as users(:admin)
+    visit new_shift_closing_path
+    select "Otávio Operador", from: "Operador do turno"
+    assert_selector ".shift-operator", text: "Otávio Operador"
+    fill_in "Dinheiro em caixa (sem o fundo de troco)", with: "20"
+    take_screenshot
+
+    accept_confirm("Fechar o turno de Otávio Operador agora? Depois de fechado, não dá para alterar a contagem.") do
+      click_on "Fechar turno", class: "btn-primary"
+    end
+    assert_text "Turno de Otávio Operador fechado."
+    assert_text "Fechado por Ana Admin."
+  end
 end
