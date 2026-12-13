@@ -41,6 +41,15 @@
       <div class="field">
         <%= form.label :due_day %>
         <%= form.number_field :due_day, min: 1, max: 31, step: 1, required: true %>
+        <small>Se o mês não tiver esse dia, vence no último dia do mês.</small>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="field">
+        <%= form.label :started_on %>
+        <% locked = monthly_customer.persisted? && monthly_customer.payments.exists? %>
+        <%= form.date_field :started_on, required: true, disabled: locked %>
+        <small><%= locked ? "Não pode ser alterado depois que há mensalidades pagas." : "A primeira mensalidade cobrada é a do mês de início." %></small>
       </div>
     </div>
   </fieldset>

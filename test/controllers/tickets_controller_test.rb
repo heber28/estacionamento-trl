@@ -95,6 +95,30 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
     assert_equal monthly_customers(:maria), Ticket.last.monthly_customer
   end
 
+  test "overdue mensalista enters with a warning" do
+    late = MonthlyCustomer.create!(name: "Pedro Atrasado", monthly_fee: 200, due_day: 1,
+      started_on: 1.month.ago.to_date, vehicles_attributes: [ { plate: "LAT1234" } ])
+    assert_difference("Ticket.parked.count") do
+      post tickets_url, params: { monthly_customer_code: late.code }
+    end
+    assert_match(/\AAtenção: (a mensalidade de )?Pedro Atrasado/, flash[:alert])
+  end
+
+  test "mensalista in good standing enters without warning" do
+    post tickets_url, params: { monthly_customer_code: monthly_customers(:maria).code }
+    assert_nil flash[:alert]
+  end
+
+  test "history lists monthly payments received that day" do
+    monthly_customers(:maria).receive_payment(amount: 350, payment_method: "cash", user: users(:operator))
+    get history_tickets_url
+    assert_select "table.monthly-payments tbody tr", 1
+    assert_select ".summary-item", text: /Mensalidades\s*R\$ 350,00/
+
+    get history_tickets_url, params: { user_id: users(:admin).id }
+    assert_select "table.monthly-payments", 0
+  end
+
   test "unknown mensalista code does not issue a ticket" do
     code = monthly_customers(:maria).code
     wrong = code.sub(/\d\z/) { |d| ((d.to_i + 1) % 10).to_s }

@@ -4,6 +4,7 @@ pt-BR:
       default: "%d/%m/%Y"
       short: "%d/%m"
       long: "%d de %B de %Y"
+      month_year: "%B/%Y"
     day_names: [Domingo, Segunda-feira, Terça-feira, Quarta-feira, Quinta-feira, Sexta-feira, Sábado]
     abbr_day_names: [Dom, Seg, Ter, Qua, Qui, Sex, Sáb]
     month_names: [null, Janeiro, Fevereiro, Março, Abril, Maio, Junho, Julho, Agosto, Setembro, Outubro, Novembro, Dezembro]
@@ -74,6 +75,8 @@ pt-BR:
             vehicles:
               blank_vehicles: "Cadastre pelo menos um veículo."
               repeated_plate: "A mesma placa foi informada mais de uma vez."
+            started_on:
+              locked: "não pode ser alterado depois que há mensalidades pagas"
         payment:
           attributes:
             tendered:
@@ -105,6 +108,9 @@ pt-BR:
       monthly_customer:
         one: "Mensalista"
         other: "Mensalistas"
+      monthly_payment:
+        one: "Mensalidade"
+        other: "Mensalidades"
       monthly_vehicle:
         one: "Veículo"
         other: "Veículos"
@@ -132,12 +138,19 @@ pt-BR:
         phone: "Telefone"
         monthly_fee: "Mensalidade (R$)"
         due_day: "Dia do vencimento"
+        started_on: "Início"
         notes: "Observações"
         active: "Ativo"
         vehicles: "Veículos"
       monthly_customer/vehicles:
         plate: "Placa"
         description: "Modelo / cor"
+      monthly_payment:
+        reference_month: "Mês de referência"
+        amount: "Valor (R$)"
+        payment_method: "Forma de pagamento"
+        paid_at: "Recebida em"
+        user: "Recebida por"
       monthly_vehicle:
         plate: "Placa"
         description: "Modelo / cor"
@@ -201,6 +214,13 @@ pt-BR:
   monthly_customers:
     created: "Mensalista %{name} cadastrado."
     updated: "Mensalista %{name} atualizado."
+    overdue_alert:
+      one: "Atenção: a mensalidade de %{name} venceu em %{date} e não foi paga."
+      other: "Atenção: %{name} tem %{count} mensalidades em atraso (a primeira venceu em %{date})."
+  monthly_payments:
+    created: "Mensalidade de %{month} de %{name} recebida."
+    destroyed: "Mensalidade de %{month} estornada."
+    not_latest: "Só a última mensalidade recebida pode ser estornada."
   users:
     created: "Usuário %{name} cadastrado."
     updated: "Usuário %{name} atualizado."

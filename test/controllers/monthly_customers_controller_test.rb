@@ -14,9 +14,17 @@ class MonthlyCustomersControllerTest < ActionDispatch::IntegrationTest
     }.merge(attrs) }
   end
 
-  test "operators cannot manage monthly customers" do
+  test "operators see the list but cannot create or edit monthly customers" do
     sign_in_as(users(:operator))
     get monthly_customers_path
+    assert_response :success
+    assert_select "a", text: "Novo mensalista", count: 0
+    assert_select "a", text: "Editar", count: 0
+    assert_select "a[href=?]", monthly_customer_payments_path(@customer)
+
+    get new_monthly_customer_path
+    assert_redirected_to root_path
+    get edit_monthly_customer_path(@customer)
     assert_redirected_to root_path
 
     assert_no_difference("MonthlyCustomer.count") do
@@ -95,5 +103,31 @@ class MonthlyCustomersControllerTest < ActionDispatch::IntegrationTest
     assert_not @customer.active?
     assert_equal [ "BRA2E19", "HJK3L45" ], @customer.vehicles.map(&:plate)
     assert_equal "Onix preto", @customer.vehicles.first.description
+  end
+
+  test "lists payment status and filters overdue customers" do
+    late = MonthlyCustomer.create!(name: "Pedro Atrasado", monthly_fee: 200, due_day: 1,
+      started_on: 2.months.ago.to_date, vehicles_attributes: [ { plate: "LAT1234" } ])
+    sign_in_as(@admin)
+
+    get monthly_customers_path
+    assert_select "##{dom_id(@customer)} .badge", text: "Em dia"
+    assert_select "##{dom_id(late)} .badge-danger"
+    assert_select ".overdue-link", text: "1 com mensalidade vencida"
+
+    get monthly_customers_path(vencidas: 1)
+    assert_select "tbody tr", 1
+    assert_select "##{dom_id(late)}"
+  end
+
+  test "creates with a start date, which is locked after payments" do
+    sign_in_as(@admin)
+    post monthly_customers_path, params: valid_params(started_on: "2026-11-15")
+    assert_equal Date.new(2026, 11, 15), MonthlyCustomer.last.started_on
+
+    get edit_monthly_customer_path(@customer)
+    assert_select "input[name='monthly_customer[started_on]'][disabled]"
+    patch monthly_customer_path(@customer), params: { monthly_customer: { started_on: "2020-01-01" } }
+    assert_response :unprocessable_content
   end
 end

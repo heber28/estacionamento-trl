@@ -2,11 +2,23 @@
 
 <div class="page-header">
   <h1>Mensalistas</h1>
-  <%= link_to "Novo mensalista", new_monthly_customer_path, class: "btn btn-primary" %>
+  <% if current_user.admin? %>
+    <%= link_to "Novo mensalista", new_monthly_customer_path, class: "btn btn-primary" %>
+  <% end %>
 </div>
 
+<p class="list-filter">
+  <% if @only_overdue %>
+    Mostrando só mensalidades vencidas · <%= link_to "Ver todos", monthly_customers_path %>
+  <% elsif @overdue_count.positive? %>
+    <%= link_to "#{@overdue_count} com mensalidade vencida", monthly_customers_path(vencidas: 1), class: "overdue-link" %>
+  <% else %>
+    Nenhuma mensalidade vencida.
+  <% end %>
+</p>
+
 <% if @monthly_customers.empty? %>
-  <p>Nenhum mensalista cadastrado.</p>
+  <p>Nenhum mensalista <%= @only_overdue ? "com mensalidade vencida" : "cadastrado" %>.</p>
 <% else %>
   <table class="table">
     <thead>
@@ -17,6 +29,7 @@
         <th>Telefone</th>
         <th class="num">Mensalidade</th>
         <th>Vencimento</th>
+        <th>Pago até</th>
         <th>Situação</th>
         <th></th>
       </tr>
@@ -24,22 +37,24 @@
     <tbody>
       <% @monthly_customers.each do |customer| %>
         <tr id="<%= dom_id customer %>" class="<%= "inactive" unless customer.active? %>">
-          <td class="ticket-number"><%= customer.code %></td>
+          <td class="ticket-number nowrap"><%= customer.code %></td>
           <td><%= customer.name %></td>
           <td class="plates">
             <% customer.vehicles.each do |vehicle| %>
               <div><strong><%= format_plate(vehicle.plate) %></strong> <%= vehicle.description %></div>
             <% end %>
           </td>
-          <td><%= customer.phone %></td>
+          <td class="nowrap"><%= customer.phone %></td>
           <td class="num"><%= number_to_currency customer.monthly_fee %></td>
           <td>Dia <%= customer.due_day %></td>
-          <td>
-            <span class="badge <%= customer.active? ? "badge-success" : "badge-muted" %>">
-              <%= customer.active? ? "Ativo" : "Inativo" %>
-            </span>
+          <td><%= customer.last_paid_month ? l(customer.last_paid_month, format: :month_year) : "—" %></td>
+          <td><%= render "status", customer: customer %></td>
+          <td class="actions nowrap">
+            <%= link_to "Mensalidades", monthly_customer_payments_path(customer) %>
+            <% if current_user.admin? %>
+              · <%= link_to "Editar", edit_monthly_customer_path(customer) %>
+            <% end %>
           </td>
-          <td class="actions"><%= link_to "Editar", edit_monthly_customer_path(customer) %></td>
         </tr>
       <% end %>
     </tbody>

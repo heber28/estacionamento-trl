@@ -1,0 +1,85 @@
+<% customer = @monthly_customer %>
+<% content_for :title, "Mensalidades de #{customer.name}" %>
+
+<div class="page-header">
+  <h1>Mensalidades — <%= customer.name %> <span class="ticket-number"><%= customer.code %></span></h1>
+  <% if current_user.admin? %>
+    <%= link_to "Editar mensalista", edit_monthly_customer_path(customer), class: "btn" %>
+  <% end %>
+</div>
+
+<section class="card checkout-facts monthly-facts">
+  <div><span>Mensalidade</span><strong><%= number_to_currency customer.monthly_fee %></strong></div>
+  <div><span>Vencimento</span><strong>Dia <%= customer.due_day %></strong></div>
+  <div>
+    <span>Pago até</span>
+    <strong><%= customer.last_paid_month ? l(customer.last_paid_month, format: :month_year) : "Nenhuma paga" %></strong>
+  </div>
+  <div><span>Situação</span><strong><%= render "monthly_customers/status", customer: customer %></strong></div>
+</section>
+
+<section class="card checkout-card monthly-payment-card">
+  <h2>Receber mensalidade de <%= l customer.next_month_to_pay, format: :month_year %></h2>
+  <p class="muted">Vencimento em <%= l customer.next_due_date %>.</p>
+
+  <%= form_with model: @payment, url: monthly_customer_payments_path(customer), class: "form",
+        data: { turbo_submits_with: "Registrando…" } do |form| %>
+    <%= render "shared/errors", record: @payment %>
+    <div class="grid">
+      <div class="field">
+        <%= form.label :amount %>
+        <%= form.number_field :amount, min: 0.01, step: 0.01, required: true,
+              value: (format("%.2f", @payment.amount) if @payment.amount.is_a?(Numeric)) %>
+      </div>
+      <div class="field">
+        <%= form.label :payment_method %>
+        <%= form.select :payment_method, Payment.method_options, { prompt: true }, required: true %>
+      </div>
+    </div>
+    <div class="form-actions">
+      <%= form.submit "Receber", class: "btn btn-primary" %>
+      <%= link_to "Voltar", monthly_customers_path, class: "btn" %>
+    </div>
+  <% end %>
+</section>
+
+<div class="list-header">
+  <h2>Histórico</h2>
+</div>
+
+<% if @payments.empty? %>
+  <div class="empty"><p>Nenhuma mensalidade recebida.</p></div>
+<% else %>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Referência</th>
+        <th>Recebida em</th>
+        <th>Forma</th>
+        <th>Recebida por</th>
+        <th class="num">Valor</th>
+        <% if current_user.admin? %><th></th><% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <% @payments.each_with_index do |payment, index| %>
+        <tr id="<%= dom_id payment %>">
+          <td><%= l payment.reference_month, format: :month_year %></td>
+          <td><%= l payment.paid_at, format: :short %></td>
+          <td><%= payment.human_payment_method %></td>
+          <td><%= payment.user.name %></td>
+          <td class="num"><%= number_to_currency payment.amount %></td>
+          <% if current_user.admin? %>
+            <td class="actions">
+              <% if index.zero? %>
+                <%= button_to "Estornar", monthly_customer_payment_path(customer, payment), method: :delete,
+                      class: "btn btn-sm btn-danger",
+                      form: { data: { turbo_confirm: "Estornar a mensalidade de #{l payment.reference_month, format: :month_year}?" } } %>
+              <% end %>
+            </td>
+          <% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

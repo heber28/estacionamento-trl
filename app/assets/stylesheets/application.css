@@ -254,3 +254,15 @@ code { font-family: ui-monospace, monospace; font-size: 13px; background: #f1f5f
 .monthly-entry input { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font: inherit; background: #fff; }
 .ticket-monthly { margin: 0 0 8px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
 .monthly-note { margin: 0 0 12px; }
+
+/* Mensalidades */
+.badge-danger { background: #fee2e2; color: #991b1b; }
+.list-filter { margin: -8px 0 16px; color: var(--muted); }
+.overdue-link { color: #991b1b; font-weight: 600; }
+.monthly-payment-card { margin-bottom: 24px; }
+.monthly-payment-card .form { margin-top: 12px; }
+.field input[type=date] { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font: inherit; background: #fff; }
+.table + .list-header, .empty + .list-header { margin-top: 32px; }
+.monthly-facts { margin-bottom: 16px; }
+.nowrap { white-space: nowrap; }
+.table .plates strong { white-space: nowrap; }

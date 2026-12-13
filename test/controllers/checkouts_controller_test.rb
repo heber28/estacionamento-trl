@@ -214,4 +214,12 @@ class CheckoutsControllerTest < ActionDispatch::IntegrationTest
     assert_empty ticket.payments
     assert_nil ticket.agreement
   end
+
+  test "mensalista checkout warns about an overdue payment" do
+    late = MonthlyCustomer.create!(name: "Pedro Atrasado", monthly_fee: 200, due_day: 1,
+      started_on: 1.month.ago.to_date, vehicles_attributes: [ { plate: "LAT1234" } ])
+    ticket = Ticket.create!(entry_user: users(:operator), monthly_customer: late)
+    get new_ticket_checkout_url(ticket)
+    assert_select ".alert-error a[href=?]", monthly_customer_payments_path(late), text: "Receber mensalidade"
+  end
 end

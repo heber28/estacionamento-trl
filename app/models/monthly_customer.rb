@@ -3,10 +3,14 @@ class MonthlyCustomer < ApplicationRecord
   CODE_PADDING = 4
 
   has_many :tickets, dependent: :restrict_with_error
+  has_many :payments, -> { order(:reference_month) }, class_name: "MonthlyPayment",
+    dependent: :restrict_with_error, inverse_of: :monthly_customer
   has_many :vehicles, -> { order(:plate) }, class_name: "MonthlyVehicle",
     dependent: :destroy, inverse_of: :monthly_customer
   accepts_nested_attributes_for :vehicles, allow_destroy: true,
     reject_if: ->(attrs) { attrs[:plate].blank? && attrs[:description].blank? }
+
+  attribute :started_on, :date, default: -> { Date.current }
 
   normalizes :name, with: ->(name) { name.squish }
   normalizes :cpf, with: ->(cpf) { Cpf.normalize(cpf).presence }
@@ -19,6 +23,8 @@ class MonthlyCustomer < ApplicationRecord
   validates :phone, length: { maximum: 30 }
   validates :monthly_fee, numericality: { greater_than: 0 }
   validates :due_day, numericality: { only_integer: true, in: 1..31 }
+  validates :started_on, presence: true
+  validate :started_on_locked_after_payments
   validate :must_have_a_vehicle
   validate :plates_must_not_repeat
 
@@ -40,9 +46,54 @@ class MonthlyCustomer < ApplicationRecord
     tickets.parked.first
   end
 
+  # Último mês pago (primeiro dia do mês), ou nil se nunca pagou.
+  # Os meses pagos são sempre seguidos, a partir do mês de início.
+  def last_paid_month
+    payments.loaded? ? payments.map(&:reference_month).max : payments.maximum(:reference_month)
+  end
+
+  # Mês da próxima mensalidade a receber.
+  def next_month_to_pay
+    last_paid_month&.next_month || started_on.beginning_of_month
+  end
+
+  # Vencimento da mensalidade de `month`. Dia 31 em mês de 30 dias vence no dia 30.
+  def due_date_for(month)
+    month.change(day: [ due_day, month.end_of_month.day ].min)
+  end
+
+  def next_due_date
+    due_date_for(next_month_to_pay)
+  end
+
+  def overdue?(today = Date.current)
+    active? && today > next_due_date
+  end
+
+  # Mensalidades vencidas e não pagas até `today`.
+  def overdue_months(today = Date.current)
+    months = []
+    month = next_month_to_pay
+    while today > due_date_for(month)
+      months << month
+      month = month.next_month
+    end
+    months
+  end
+
+  # Registra o recebimento da próxima mensalidade em aberto.
+  def receive_payment(amount:, payment_method:, user:, at: Time.current)
+    payments.create(reference_month: next_month_to_pay, amount: amount, payment_method: payment_method,
+                    user: user, paid_at: at)
+  end
+
   private
     def cpf_must_be_valid
       errors.add(:cpf, :invalid) if cpf.present? && !Cpf.valid?(cpf)
+    end
+
+    def started_on_locked_after_payments
+      errors.add(:started_on, :locked) if persisted? && will_save_change_to_started_on? && payments.exists?
     end
 
     def kept_vehicles

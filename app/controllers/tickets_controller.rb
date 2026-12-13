@@ -32,6 +32,7 @@ class TicketsController < ApplicationController
 
     if @ticket.errors.empty? && @ticket.save
       flash[:auto_print] = true
+      flash[:alert] = overdue_alert(@ticket.monthly_customer) if @ticket.monthly_customer&.overdue?
       redirect_to ticket_path(@ticket, entrada: 1), notice: created_notice
     else
       load_entry_info
@@ -79,6 +80,10 @@ class TicketsController < ApplicationController
     @total_received = exits.sum(:amount)
     @total_due = exits.sum(:amount_due)
     @discounted_count = exits.discounted.count
+
+    monthly_payments = MonthlyPayment.paid_on(@date)
+    monthly_payments = monthly_payments.where(user: @operator) if @operator
+    @monthly_payments = monthly_payments.includes(:monthly_customer, :user).order(paid_at: :desc)
   end
 
   private
@@ -92,6 +97,11 @@ class TicketsController < ApplicationController
       else
         t("tickets.created", number: @ticket.number)
       end
+    end
+
+    def overdue_alert(customer)
+      t("monthly_customers.overdue_alert", name: customer.name, date: l(customer.next_due_date),
+        count: customer.overdue_months.size)
     end
 
     def load_entry_info

@@ -11,7 +11,9 @@ Rails.application.routes.draw do
   end
   resources :price_tables
   resources :agreements, only: %i[ index new create edit update ]
-  resources :monthly_customers, only: %i[ index new create edit update ]
+  resources :monthly_customers, only: %i[ index new create edit update ] do
+    resources :payments, controller: "monthly_payments", only: %i[ index create destroy ]
+  end
 
   root "tickets#index"
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html

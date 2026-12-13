@@ -33,8 +33,9 @@
           <%= link_to "Histórico", history_tickets_path, class: ("active" if action_name == "history") %>
           <%= link_to PriceTable.model_name.human(count: 2), price_tables_path,
                 class: ("active" if controller_name == "price_tables") %>
+          <%= link_to "Mensalistas", monthly_customers_path,
+                class: ("active" if controller_name.in?(%w[monthly_customers monthly_payments])) %>
           <% if current_user&.admin? %>
-            <%= link_to "Mensalistas", monthly_customers_path, class: ("active" if controller_name == "monthly_customers") %>
             <%= link_to "Convênios", agreements_path, class: ("active" if controller_name == "agreements") %>
             <%= link_to "Usuários", users_path, class: ("active" if controller_name == "users") %>
           <% end %>

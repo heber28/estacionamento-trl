@@ -1,0 +1,28 @@
+# Mensalidade paga por um mensalista, referente a um mês.
+class MonthlyPayment < ApplicationRecord
+  belongs_to :monthly_customer
+  belongs_to :user # quem recebeu
+
+  enum :payment_method, Payment.payment_methods, validate: true
+
+  validates :reference_month, presence: true, uniqueness: { scope: :monthly_customer_id }
+  validate :reference_month_is_first_day
+  validates :amount, numericality: { greater_than: 0 }
+  validates :paid_at, presence: true
+
+  scope :paid_on, ->(date) { where(paid_at: date.in_time_zone.all_day) }
+
+  def human_payment_method
+    Payment.human_payment_method(payment_method)
+  end
+
+  # Só a última mensalidade pode ser estornada, para não abrir buracos.
+  def latest?
+    reference_month == monthly_customer.payments.maximum(:reference_month)
+  end
+
+  private
+    def reference_month_is_first_day
+      errors.add(:reference_month, :invalid) if reference_month && reference_month.day != 1
+    end
+end

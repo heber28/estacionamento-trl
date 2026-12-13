@@ -19,7 +19,14 @@
       <h2>Mensalista</h2>
       <p class="monthly-note">
         <strong><%= @ticket.monthly_customer.name %></strong> (<%= @ticket.monthly_customer.code %>)
+        <%= render "monthly_customers/status", customer: @ticket.monthly_customer %>
       </p>
+      <% if @ticket.monthly_customer.overdue? %>
+        <p class="alert alert-error">
+          Mensalidade vencida em <%= l @ticket.monthly_customer.next_due_date %>.
+          <%= link_to "Receber mensalidade", monthly_customer_payments_path(@ticket.monthly_customer) %>
+        </p>
+      <% end %>
       <p class="amount-label">Valor devido</p>
       <p class="amount">Sem cobrança</p>
 

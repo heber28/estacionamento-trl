@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_160100) do
   create_table "agreements", force: :cascade do |t|
     t.string "company_name", null: false
     t.integer "free_minutes", null: false
@@ -30,8 +30,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_150000) do
     t.boolean "active", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.date "started_on", null: false
     t.index ["cpf"], name: "index_monthly_customers_on_cpf", unique: true
     t.index ["name"], name: "index_monthly_customers_on_name"
+  end
+
+  create_table "monthly_payments", force: :cascade do |t|
+    t.integer "monthly_customer_id", null: false
+    t.integer "user_id", null: false
+    t.date "reference_month", null: false
+    t.decimal "amount", precision: 10, scale: 2, null: false
+    t.integer "payment_method", null: false
+    t.datetime "paid_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["monthly_customer_id", "reference_month"], name: "idx_on_monthly_customer_id_reference_month_c458c9d5a6", unique: true
+    t.index ["monthly_customer_id"], name: "index_monthly_payments_on_monthly_customer_id"
+    t.index ["paid_at"], name: "index_monthly_payments_on_paid_at"
+    t.index ["user_id"], name: "index_monthly_payments_on_user_id"
   end
 
   create_table "monthly_vehicles", force: :cascade do |t|
@@ -111,6 +127,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_150000) do
     t.index ["username"], name: "index_users_on_username", unique: true
   end
 
+  add_foreign_key "monthly_payments", "monthly_customers"
+  add_foreign_key "monthly_payments", "users"
   add_foreign_key "monthly_vehicles", "monthly_customers"
   add_foreign_key "payments", "tickets"
   add_foreign_key "sessions", "users"

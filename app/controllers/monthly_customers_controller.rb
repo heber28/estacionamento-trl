@@ -1,9 +1,12 @@
 class MonthlyCustomersController < ApplicationController
-  before_action :require_admin
+  before_action :require_admin, except: :index
   before_action :set_monthly_customer, only: %i[ edit update ]
 
   def index
-    @monthly_customers = MonthlyCustomer.ordered.includes(:vehicles)
+    @monthly_customers = MonthlyCustomer.ordered.includes(:vehicles, :payments)
+    @overdue_count = @monthly_customers.count(&:overdue?)
+    @only_overdue = params[:vencidas].present?
+    @monthly_customers = @monthly_customers.select(&:overdue?) if @only_overdue
   end
 
   def new
@@ -42,7 +45,7 @@ class MonthlyCustomersController < ApplicationController
 
     def monthly_customer_params
       params.expect(monthly_customer: [
-        :name, :cpf, :phone, :monthly_fee, :due_day, :notes, :active,
+        :name, :cpf, :phone, :monthly_fee, :due_day, :started_on, :notes, :active,
         vehicles_attributes: [ [ :id, :plate, :description, :_destroy ] ]
       ])
     end

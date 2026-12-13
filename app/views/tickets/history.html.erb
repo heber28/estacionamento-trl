@@ -89,3 +89,48 @@
 <% else %>
   <div class="empty"><p>Nenhuma saída registrada nesse dia.</p></div>
 <% end %>
+
+<% if @monthly_payments.any? %>
+  <div class="list-header">
+    <h2>Mensalidades recebidas</h2>
+  </div>
+
+  <div class="summary">
+    <div class="summary-item total">
+      <span>Mensalidades</span>
+      <strong><%= number_to_currency @monthly_payments.sum(&:amount) %></strong>
+      <small><%= pluralize @monthly_payments.size, "mensalidade", plural: "mensalidades" %></small>
+    </div>
+    <% @monthly_payments.group_by(&:payment_method).each do |method, payments| %>
+      <div class="summary-item">
+        <span><%= Payment.human_payment_method(method) %></span>
+        <strong><%= number_to_currency payments.sum(&:amount) %></strong>
+      </div>
+    <% end %>
+  </div>
+
+  <table class="table monthly-payments">
+    <thead>
+      <tr>
+        <th>Horário</th>
+        <th>Mensalista</th>
+        <th>Referência</th>
+        <th>Forma</th>
+        <th>Operador</th>
+        <th class="num">Valor</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @monthly_payments.each do |payment| %>
+        <tr id="<%= dom_id payment %>">
+          <td><%= l payment.paid_at, format: "%H:%M" %></td>
+          <td><%= link_to payment.monthly_customer.name, monthly_customer_payments_path(payment.monthly_customer) %></td>
+          <td><%= l payment.reference_month, format: :month_year %></td>
+          <td><%= payment.human_payment_method %></td>
+          <td><%= payment.user.name %></td>
+          <td class="num"><%= number_to_currency payment.amount %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
