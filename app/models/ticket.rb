@@ -1,8 +1,11 @@
 class Ticket < ApplicationRecord
+  NUMBER_PADDING = 6
+
   belongs_to :price_table, optional: true # presença validada em price_table_present
   belongs_to :entry_user, class_name: "User", optional: true
   belongs_to :exit_user, class_name: "User", optional: true
   belongs_to :agreement, optional: true
+  belongs_to :monthly_customer, optional: true
   has_many :payments, -> { order(:payment_method) }, dependent: :destroy, inverse_of: :ticket,
                       validate: false # validados em payments_valid, com mensagens melhores
 
@@ -11,6 +14,7 @@ class Ticket < ApplicationRecord
   validates :entered_at, presence: true
   validates :entry_user, presence: true, on: :create
   validate :price_table_present
+  validate :monthly_customer_can_enter, on: :create, if: :monthly?
 
   with_options if: :checked_out? do
     validates :exit_user, presence: true
@@ -21,6 +25,7 @@ class Ticket < ApplicationRecord
     validate :exit_after_entry
     validate :agreement_active, if: :will_save_change_to_agreement_id?
     validate :payments_valid
+    validate :monthly_without_charges, if: :monthly?
   end
 
   scope :parked, -> { where(exited_at: nil) }
@@ -34,18 +39,7 @@ class Ticket < ApplicationRecord
   # digitado sem o dígito ("000142") não seja lido como outro ticket.
   # Retorna nil se o formato ou o dígito estiverem errados.
   def self.id_from_number(value)
-    value = value.to_s.strip
-    if (match = value.match(/\A(\d{1,9})\s*-\s*(\d)\z/))
-      body, check = match[1], match[2]
-    elsif value.match?(/\A\d{7,10}\z/)
-      body, check = value[0...-1], value[-1]
-    else
-      return
-    end
-    return unless CheckDigit.valid?(body + check)
-
-    id = body.to_i
-    id if id.positive?
+    CheckDigit.parse(value, padding: NUMBER_PADDING)
   end
 
   def self.find_by_number(value)
@@ -61,9 +55,14 @@ class Ticket < ApplicationRecord
     !parked?
   end
 
+  # Ticket de mensalista: a permanência não é cobrada.
+  def monthly?
+    monthly_customer_id.present?
+  end
+
   # Número impresso no ticket e usado para dar a saída: "000142-7".
   def number
-    "#{format("%06d", id)}-#{CheckDigit.compute(id)}" if id
+    CheckDigit.format(id, padding: NUMBER_PADDING) if id
   end
 
   # Permanência em minutos (fracionada) até `at`, ou até a saída.
@@ -78,6 +77,8 @@ class Ticket < ApplicationRecord
   end
 
   def amount_at(at = Time.current, agreement: nil)
+    return 0.to_d if monthly?
+
     price_table.price_for(billable_minutes(at, free_minutes: agreement&.free_minutes))
   end
 
@@ -87,7 +88,8 @@ class Ticket < ApplicationRecord
   # valor são ignoradas. `cash_tendered` é o valor entregue em dinheiro pelo
   # cliente, para registrar o troco. Receber menos que o devido exige
   # `discount_reason`. Com `agreement`, o tempo abonado pelo convênio é
-  # descontado antes de calcular o valor.
+  # descontado antes de calcular o valor. Mensalistas saem sem cobrança:
+  # não aceitam convênio nem pagamentos.
   def check_out(at:, user:, payments: {}, cash_tendered: nil, discount_reason: nil, agreement: nil)
     return false if checked_out?
 
@@ -144,6 +146,19 @@ class Ticket < ApplicationRecord
         label = Payment.payment_methods.key?(payment.payment_method) ? payment.human_payment_method : Payment.human_attribute_name(:payment_method)
         payment.errors.full_messages.each { |message| errors.add(:base, "#{label}: #{message}") }
       end
+    end
+
+    def monthly_customer_can_enter
+      if !monthly_customer.active?
+        errors.add(:base, :monthly_customer_inactive, name: monthly_customer.name)
+      elsif (parked = monthly_customer.parked_ticket)
+        errors.add(:base, :monthly_customer_parked, name: monthly_customer.name, number: parked.number)
+      end
+    end
+
+    def monthly_without_charges
+      errors.add(:base, :monthly_with_agreement) if agreement
+      errors.add(:base, :monthly_with_payments) if payments.any?
     end
 
     def agreement_active

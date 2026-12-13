@@ -55,9 +55,14 @@
             <% if ticket.agreement %>
               <br><small class="agreement-note">Convênio <%= ticket.agreement.company_name %>: −<%= format_minutes ticket.agreement_free_minutes %></small>
             <% end %>
+            <% if ticket.monthly? %>
+              <br><small class="muted"><%= ticket.monthly_customer.name %></small>
+            <% end %>
           </td>
           <td>
-            <% if ticket.payments.empty? %>
+            <% if ticket.monthly? %>
+              Mensalista
+            <% elsif ticket.payments.empty? %>
               —
             <% elsif ticket.payments.one? %>
               <%= ticket.payments.first.human_payment_method %>

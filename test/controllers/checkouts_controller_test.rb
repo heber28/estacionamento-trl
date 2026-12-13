@@ -192,4 +192,26 @@ class CheckoutsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".alert-error li", text: "Convênio está inativo"
     assert @ticket.reload.parked?
   end
+
+  test "mensalista checkout shows no charge and no payment fields" do
+    ticket = Ticket.create!(entry_user: users(:operator), monthly_customer: monthly_customers(:maria), entered_at: 3.hours.ago)
+    get new_ticket_checkout_url(ticket)
+    assert_response :success
+    assert_select ".amount", text: "Sem cobrança"
+    assert_select ".monthly-note", text: /Maria Souza/
+    assert_select "input[name^=payments]", 0
+    assert_select "select[name=agreement_id]", 0
+  end
+
+  test "mensalista checks out without payment" do
+    ticket = Ticket.create!(entry_user: users(:operator), monthly_customer: monthly_customers(:maria), entered_at: 3.hours.ago)
+    post ticket_checkout_url(ticket), params: { exited_at: 1.minute.ago.to_i, payments: { cash: "10" }, agreement_id: agreements(:acme).id }
+    assert_redirected_to ticket_url(ticket)
+    ticket.reload
+    assert ticket.checked_out?
+    assert_equal 0, ticket.amount_due
+    assert_equal 0, ticket.amount
+    assert_empty ticket.payments
+    assert_nil ticket.agreement
+  end
 end

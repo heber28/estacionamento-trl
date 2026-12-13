@@ -19,13 +19,20 @@ class TicketsController < ApplicationController
     load_entry_info
   end
 
-  # Entrada: emite um novo ticket e abre para impressão
+  # Entrada: emite um novo ticket e abre para impressão. Com o código de um
+  # mensalista, emite um ticket de mensalista (sem cobrança na saída).
   def create
     @ticket = Ticket.new(entry_user: current_user)
+    @monthly_customer_code = params[:monthly_customer_code].to_s.strip
 
-    if @ticket.save
+    if @monthly_customer_code.present?
+      @ticket.monthly_customer = MonthlyCustomer.find_by_code(@monthly_customer_code)
+      @ticket.errors.add(:base, :monthly_customer_not_found, code: @monthly_customer_code) unless @ticket.monthly?
+    end
+
+    if @ticket.errors.empty? && @ticket.save
       flash[:auto_print] = true
-      redirect_to ticket_path(@ticket, entrada: 1), notice: t("tickets.created", number: @ticket.number)
+      redirect_to ticket_path(@ticket, entrada: 1), notice: created_notice
     else
       load_entry_info
       render :new, status: :unprocessable_content
@@ -65,7 +72,7 @@ class TicketsController < ApplicationController
     @operator = @operators.find { |user| user.id.to_s == params[:user_id].to_s }
     exits = Ticket.exited_on(@date)
     exits = exits.where(exit_user: @operator) if @operator
-    @tickets = exits.includes(:price_table, :entry_user, :exit_user, :agreement, :payments).order(exited_at: :desc)
+    @tickets = exits.includes(:price_table, :entry_user, :exit_user, :agreement, :payments, :monthly_customer).order(exited_at: :desc)
     # Totais sobre `exits`, sem includes: com eles o Rails faria JOIN com
     # payments e contaria duas vezes os tickets pagos em mais de uma forma.
     @totals_by_payment = Payment.where(ticket: exits.select(:id)).group(:payment_method).sum(:amount)
@@ -76,7 +83,15 @@ class TicketsController < ApplicationController
 
   private
     def set_ticket
-      @ticket = Ticket.includes(:entry_user, :exit_user, :payments).find(params.expect(:id))
+      @ticket = Ticket.includes(:entry_user, :exit_user, :payments, :monthly_customer).find(params.expect(:id))
+    end
+
+    def created_notice
+      if @ticket.monthly?
+        t("tickets.created_monthly", number: @ticket.number, name: @ticket.monthly_customer.name)
+      else
+        t("tickets.created", number: @ticket.number)
+      end
     end
 
     def load_entry_info
@@ -86,7 +101,7 @@ class TicketsController < ApplicationController
     end
 
     def load_parked
-      @parked = Ticket.parked.includes(:price_table).order(:entered_at)
+      @parked = Ticket.parked.includes(:price_table, :monthly_customer).order(:entered_at)
     end
 
     def parse_date(value)

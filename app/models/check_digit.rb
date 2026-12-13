@@ -28,4 +28,29 @@ module CheckDigit
   def valid?(digits_with_check)
     digits_with_check.to_s.match?(/\A\d{2,}\z/) && compute(digits_with_check).zero?
   end
+
+  # Converte um número digitado (com o dígito verificador) no número sem ele.
+  # Aceita "000142-8", "142-8" (com hífen) ou "0001428" (sem hífen, mas com
+  # pelo menos `padding` + 1 dígitos, como impresso), para que um número
+  # digitado sem o dígito não seja lido como outro. Retorna nil se o formato
+  # ou o dígito estiverem errados.
+  def parse(value, padding:)
+    value = value.to_s.strip
+    if (match = value.match(/\A(\d{1,9})\s*-\s*(\d)\z/))
+      body, check = match[1], match[2]
+    elsif value.match?(/\A\d{#{padding + 1},10}\z/)
+      body, check = value[0...-1], value[-1]
+    else
+      return
+    end
+    return unless valid?(body + check)
+
+    number = body.to_i
+    number if number.positive?
+  end
+
+  # 142 -> "000142-8"
+  def format(number, padding:)
+    "#{number.to_s.rjust(padding, "0")}-#{compute(number)}"
+  end
 end

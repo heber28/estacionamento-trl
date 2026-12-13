@@ -1,7 +1,7 @@
 <% content_for :title, "Editar #{@monthly_customer.name}" %>
 
 <div class="page-header">
-  <h1>Editar mensalista</h1>
+  <h1>Editar mensalista <span class="ticket-number"><%= @monthly_customer.code %></span></h1>
 </div>
 
 <%= render "form", monthly_customer: @monthly_customer %>

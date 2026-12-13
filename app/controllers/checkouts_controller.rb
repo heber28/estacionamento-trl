@@ -20,13 +20,7 @@ class CheckoutsController < ApplicationController
       return render :new, status: :unprocessable_content
     end
 
-    payments = payments_from_params
-    cash_tendered = parse_money(params[:cash_tendered])
-    @ticket.errors.add(:base, :invalid_tendered) if cash_tendered == :invalid
-    return render :new, status: :unprocessable_content if @ticket.errors.any?
-
-    if @ticket.check_out(at: @exited_at, payments: payments, cash_tendered: cash_tendered, user: current_user,
-                         discount_reason: params[:discount_reason], agreement: @agreement)
+    if @ticket.monthly? ? check_out_monthly : check_out_paying
       redirect_to @ticket, notice: t("checkouts.created", number: @ticket.number)
     else
       render :new, status: :unprocessable_content
@@ -34,6 +28,21 @@ class CheckoutsController < ApplicationController
   end
 
   private
+    # Mensalista: sai sem cobrança
+    def check_out_monthly
+      @ticket.check_out(at: @exited_at, user: current_user)
+    end
+
+    def check_out_paying
+      payments = payments_from_params
+      cash_tendered = parse_money(params[:cash_tendered])
+      @ticket.errors.add(:base, :invalid_tendered) if cash_tendered == :invalid
+      return false if @ticket.errors.any?
+
+      @ticket.check_out(at: @exited_at, payments: payments, cash_tendered: cash_tendered, user: current_user,
+                        discount_reason: params[:discount_reason], agreement: @agreement)
+    end
+
     def set_ticket
       @ticket = Ticket.find(params.expect(:ticket_id))
     end
@@ -45,7 +54,7 @@ class CheckoutsController < ApplicationController
     # Convênio escolhido na saída. Na tela só aparecem os ativos; um inativo
     # enviado na confirmação é recusado pela validação do ticket.
     def set_agreement
-      return if params[:agreement_id].blank?
+      return if params[:agreement_id].blank? || @ticket.monthly?
 
       scope = action_name == "new" ? Agreement.active : Agreement
       @agreement = scope.find_by(id: params[:agreement_id])

@@ -1,5 +1,8 @@
 # Mensalista: cliente que paga um valor fixo por mês para estacionar.
 class MonthlyCustomer < ApplicationRecord
+  CODE_PADDING = 4
+
+  has_many :tickets, dependent: :restrict_with_error
   has_many :vehicles, -> { order(:plate) }, class_name: "MonthlyVehicle",
     dependent: :destroy, inverse_of: :monthly_customer
   accepts_nested_attributes_for :vehicles, allow_destroy: true,
@@ -21,6 +24,21 @@ class MonthlyCustomer < ApplicationRecord
 
   scope :active, -> { where(active: true) }
   scope :ordered, -> { order(active: :desc, name: :asc) }
+
+  # Código digitado na entrada: "0007-4", "7-4" ou "00074".
+  def self.find_by_code(value)
+    id = CheckDigit.parse(value, padding: CODE_PADDING)
+    find_by(id: id) if id
+  end
+
+  # Código do mensalista, com dígito verificador: "0007-4".
+  def code
+    CheckDigit.format(id, padding: CODE_PADDING) if id
+  end
+
+  def parked_ticket
+    tickets.parked.first
+  end
 
   private
     def cpf_must_be_valid

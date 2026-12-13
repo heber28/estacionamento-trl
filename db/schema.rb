@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_150000) do
   create_table "agreements", force: :cascade do |t|
     t.string "company_name", null: false
     t.integer "free_minutes", null: false
@@ -90,11 +90,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_140000) do
     t.string "discount_reason"
     t.integer "agreement_id"
     t.integer "agreement_free_minutes"
+    t.integer "monthly_customer_id"
     t.index ["agreement_id"], name: "index_tickets_on_agreement_id"
     t.index ["entered_at"], name: "index_tickets_on_entered_at"
     t.index ["entry_user_id"], name: "index_tickets_on_entry_user_id"
     t.index ["exit_user_id"], name: "index_tickets_on_exit_user_id"
     t.index ["exited_at"], name: "index_tickets_on_exited_at"
+    t.index ["monthly_customer_id"], name: "index_tickets_on_monthly_customer_id"
     t.index ["price_table_id"], name: "index_tickets_on_price_table_id"
   end
 
@@ -113,6 +115,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_140000) do
   add_foreign_key "payments", "tickets"
   add_foreign_key "sessions", "users"
   add_foreign_key "tickets", "agreements"
+  add_foreign_key "tickets", "monthly_customers"
   add_foreign_key "tickets", "price_tables"
   add_foreign_key "tickets", "users", column: "entry_user_id"
   add_foreign_key "tickets", "users", column: "exit_user_id"

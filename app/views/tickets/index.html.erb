@@ -41,10 +41,15 @@
       <% now = Time.current %>
       <% @parked.each do |ticket| %>
         <tr id="<%= dom_id ticket %>">
-          <td><%= link_to ticket.number, ticket, class: "ticket-number" %></td>
+          <td>
+            <%= link_to ticket.number, ticket, class: "ticket-number" %>
+            <% if ticket.monthly? %>
+              <br><small class="muted">Mensalista <%= ticket.monthly_customer.name %></small>
+            <% end %>
+          </td>
           <td><%= l ticket.entered_at, format: :short %></td>
           <td><%= format_minutes ticket.duration_minutes(now) %></td>
-          <td class="num"><%= number_to_currency ticket.amount_at(now) %></td>
+          <td class="num"><%= ticket.monthly? ? "Mensalista" : number_to_currency(ticket.amount_at(now)) %></td>
           <td class="actions"><%= link_to "Saída", new_ticket_checkout_path(ticket), class: "btn btn-primary btn-sm" %></td>
         </tr>
       <% end %>

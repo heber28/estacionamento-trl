@@ -14,77 +14,96 @@
     <div><span>Tabela</span><strong><%= link_to @ticket.price_table.name, @ticket.price_table %></strong></div>
   </section>
 
-  <% amount_due = @ticket.amount_at(@exited_at, agreement: @agreement) %>
-  <section class="card checkout-card">
-    <h2>Pagamento</h2>
+  <% if @ticket.monthly? %>
+    <section class="card checkout-card">
+      <h2>Mensalista</h2>
+      <p class="monthly-note">
+        <strong><%= @ticket.monthly_customer.name %></strong> (<%= @ticket.monthly_customer.code %>)
+      </p>
+      <p class="amount-label">Valor devido</p>
+      <p class="amount">Sem cobrança</p>
 
-    <% agreements = Agreement.active.order(:company_name) %>
-    <% if agreements.any? %>
-      <%= form_with url: new_ticket_checkout_path(@ticket), method: :get, class: "agreement-form",
-            data: { controller: "auto-submit", turbo_action: "replace" } do |form| %>
-        <div class="field">
-          <%= form.label :agreement_id, "Convênio" %>
-          <%= form.select :agreement_id,
-                agreements.map { |a| [ "#{a.company_name} (#{format_minutes a.free_minutes} abonado)", a.id ] },
-                { include_blank: "Sem convênio", selected: @agreement&.id },
-                data: { action: "auto-submit#submit" } %>
-          <noscript><%= form.submit "Aplicar", class: "btn" %></noscript>
+      <%= form_with url: ticket_checkout_path(@ticket), method: :post do |form| %>
+        <%= form.hidden_field :exited_at, value: @exited_at.to_i %>
+        <div class="form-actions">
+          <%= form.submit "Confirmar saída", class: "btn btn-primary" %>
+          <%= link_to "Voltar", tickets_path, class: "btn" %>
         </div>
       <% end %>
-    <% end %>
+    </section>
+  <% else %>
+    <% amount_due = @ticket.amount_at(@exited_at, agreement: @agreement) %>
+    <section class="card checkout-card">
+      <h2>Pagamento</h2>
 
-    <% if @agreement %>
-      <p class="agreement-note">
-        Permanência de <%= format_minutes @ticket.duration_minutes(@exited_at) %>
-        − <%= format_minutes @agreement.free_minutes %> abonado =
-        <strong><%= format_minutes @ticket.billable_minutes(@exited_at, free_minutes: @agreement.free_minutes) %> cobrado</strong>
-      </p>
-    <% end %>
-
-    <p class="amount-label">Valor devido</p>
-    <p class="amount"><%= number_to_currency amount_due %></p>
-
-    <%= form_with url: ticket_checkout_path(@ticket), method: :post,
-          data: { controller: "payments", payments_due_value: amount_due.to_f,
-                  payments_submitted_value: params[:payments].present? || params[:discount_reason].present? } do |form| %>
-      <%= form.hidden_field :exited_at, value: @exited_at.to_i %>
-      <%= form.hidden_field :agreement_id, value: @agreement&.id if @agreement %>
-
-      <fieldset class="payment-split">
-        <legend>Valor recebido (R$)</legend>
-        <small class="muted">Toque numa forma para preencher o que falta. Para dividir, digite a primeira parte e toque na outra forma. Em dinheiro, informe o valor entregue para ver o troco.</small>
-        <% Payment.method_options.each do |label, method| %>
-          <div class="payment-row">
-            <%= form.label "payments[#{method}]", label, for: "payments_#{method}" %>
-            <%= form.text_field "payments[#{method}]", id: "payments_#{method}", inputmode: "decimal", autocomplete: "off",
-                  value: params.dig(:payments, method), placeholder: "0,00", class: "money-input",
-                  data: { payments_target: method == "cash" ? "amount cash" : "amount",
-                          action: "focus->payments#fill input->payments#update" } %>
-            <% if method == "cash" %>
-              <div class="cash-change">
-                <%= form.label :cash_tendered, "Valor entregue pelo cliente" %>
-                <%= form.text_field :cash_tendered, inputmode: "decimal", autocomplete: "off",
-                      value: params[:cash_tendered], placeholder: "0,00", class: "money-input",
-                      data: { payments_target: "tendered", action: "input->payments#tender" } %>
-                <p class="change-due" data-payments-target="change" aria-live="polite" hidden></p>
-              </div>
-            <% end %>
+      <% agreements = Agreement.active.order(:company_name) %>
+      <% if agreements.any? %>
+        <%= form_with url: new_ticket_checkout_path(@ticket), method: :get, class: "agreement-form",
+              data: { controller: "auto-submit", turbo_action: "replace" } do |form| %>
+          <div class="field">
+            <%= form.label :agreement_id, "Convênio" %>
+            <%= form.select :agreement_id,
+                  agreements.map { |a| [ "#{a.company_name} (#{format_minutes a.free_minutes} abonado)", a.id ] },
+                  { include_blank: "Sem convênio", selected: @agreement&.id },
+                  data: { action: "auto-submit#submit" } %>
+            <noscript><%= form.submit "Aplicar", class: "btn" %></noscript>
           </div>
         <% end %>
-        <p class="payment-status" data-payments-target="status" aria-live="polite"></p>
-      </fieldset>
+      <% end %>
 
-      <div class="field" data-payments-target="reasonField">
-        <%= form.label :discount_reason, "Motivo do desconto" %>
-        <%= form.text_field :discount_reason, value: params[:discount_reason], maxlength: 255,
-              placeholder: "Ex.: cliente sem troco, convênio, cortesia", data: { payments_target: "reason" } %>
-        <small>Obrigatório quando o valor recebido é menor que o devido.</small>
-      </div>
+      <% if @agreement %>
+        <p class="agreement-note">
+          Permanência de <%= format_minutes @ticket.duration_minutes(@exited_at) %>
+          − <%= format_minutes @agreement.free_minutes %> abonado =
+          <strong><%= format_minutes @ticket.billable_minutes(@exited_at, free_minutes: @agreement.free_minutes) %> cobrado</strong>
+        </p>
+      <% end %>
 
-      <div class="form-actions">
-        <%= form.submit "Confirmar saída", class: "btn btn-primary" %>
-        <%= link_to "Voltar", tickets_path, class: "btn" %>
-      </div>
-    <% end %>
-  </section>
+      <p class="amount-label">Valor devido</p>
+      <p class="amount"><%= number_to_currency amount_due %></p>
+
+      <%= form_with url: ticket_checkout_path(@ticket), method: :post,
+            data: { controller: "payments", payments_due_value: amount_due.to_f,
+                    payments_submitted_value: params[:payments].present? || params[:discount_reason].present? } do |form| %>
+        <%= form.hidden_field :exited_at, value: @exited_at.to_i %>
+        <%= form.hidden_field :agreement_id, value: @agreement&.id if @agreement %>
+
+        <fieldset class="payment-split">
+          <legend>Valor recebido (R$)</legend>
+          <small class="muted">Toque numa forma para preencher o que falta. Para dividir, digite a primeira parte e toque na outra forma. Em dinheiro, informe o valor entregue para ver o troco.</small>
+          <% Payment.method_options.each do |label, method| %>
+            <div class="payment-row">
+              <%= form.label "payments[#{method}]", label, for: "payments_#{method}" %>
+              <%= form.text_field "payments[#{method}]", id: "payments_#{method}", inputmode: "decimal", autocomplete: "off",
+                    value: params.dig(:payments, method), placeholder: "0,00", class: "money-input",
+                    data: { payments_target: method == "cash" ? "amount cash" : "amount",
+                            action: "focus->payments#fill input->payments#update" } %>
+              <% if method == "cash" %>
+                <div class="cash-change">
+                  <%= form.label :cash_tendered, "Valor entregue pelo cliente" %>
+                  <%= form.text_field :cash_tendered, inputmode: "decimal", autocomplete: "off",
+                        value: params[:cash_tendered], placeholder: "0,00", class: "money-input",
+                        data: { payments_target: "tendered", action: "input->payments#tender" } %>
+                  <p class="change-due" data-payments-target="change" aria-live="polite" hidden></p>
+                </div>
+              <% end %>
+            </div>
+          <% end %>
+          <p class="payment-status" data-payments-target="status" aria-live="polite"></p>
+        </fieldset>
+
+        <div class="field" data-payments-target="reasonField">
+          <%= form.label :discount_reason, "Motivo do desconto" %>
+          <%= form.text_field :discount_reason, value: params[:discount_reason], maxlength: 255,
+                placeholder: "Ex.: cliente sem troco, convênio, cortesia", data: { payments_target: "reason" } %>
+          <small>Obrigatório quando o valor recebido é menor que o devido.</small>
+        </div>
+
+        <div class="form-actions">
+          <%= form.submit "Confirmar saída", class: "btn btn-primary" %>
+          <%= link_to "Voltar", tickets_path, class: "btn" %>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
 </div>

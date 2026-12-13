@@ -11,6 +11,7 @@
   <table class="table">
     <thead>
       <tr>
+        <th>Código</th>
         <th>Nome</th>
         <th>Veículos</th>
         <th>Telefone</th>
@@ -23,6 +24,7 @@
     <tbody>
       <% @monthly_customers.each do |customer| %>
         <tr id="<%= dom_id customer %>" class="<%= "inactive" unless customer.active? %>">
+          <td class="ticket-number"><%= customer.code %></td>
           <td><%= customer.name %></td>
           <td class="plates">
             <% customer.vehicles.each do |vehicle| %>

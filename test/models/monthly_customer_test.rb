@@ -48,6 +48,19 @@ class MonthlyCustomerTest < ActiveSupport::TestCase
     assert customer.errors.of_kind?(:vehicles, :repeated_plate)
   end
 
+  test "code has a check digit and is found as typed" do
+    customer = monthly_customers(:maria)
+    code = customer.code
+    assert_match(/\A\d{4}-\d\z/, code)
+    [ code, code.sub(/\A0+/, ""), code.delete("-"), " #{code} " ].each do |typed|
+      assert_equal customer, MonthlyCustomer.find_by_code(typed), typed
+    end
+    assert_nil MonthlyCustomer.find_by_code(code.delete("-").sub(/\A0+/, "")) # curto e sem hífen: ambíguo
+    wrong = code.sub(/\d\z/) { |d| ((d.to_i + 1) % 10).to_s }
+    assert_nil MonthlyCustomer.find_by_code(wrong)
+    assert_nil MonthlyCustomer.find_by_code("")
+  end
+
   test "removing the last vehicle is not allowed" do
     customer = monthly_customers(:former)
     assert_not customer.update(vehicles_attributes: [ { id: monthly_vehicles(:former_car).id, _destroy: "1" } ])

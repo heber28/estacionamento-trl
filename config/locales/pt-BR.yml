@@ -86,6 +86,11 @@ pt-BR:
           invalid_payment_amount: "Valor em %{method} não é um número."
           invalid_tendered: "Valor entregue não é um número."
           tendered_without_cash: "Valor entregue informado, mas nada foi recebido em dinheiro."
+          monthly_customer_not_found: "Mensalista com código \"%{code}\" não encontrado. Confira o código e o dígito depois do hífen."
+          monthly_customer_inactive: "O mensalista %{name} está inativo."
+          monthly_customer_parked: "O mensalista %{name} já está no pátio (ticket %{number})."
+          monthly_with_agreement: "Mensalistas não usam convênio."
+          monthly_with_payments: "Mensalistas saem sem pagamento."
           attributes:
             amount:
               above_due: "não pode ser maior que o valor devido"
@@ -121,6 +126,7 @@ pt-BR:
         free_minutes: "Tempo abonado (min)"
         active: "Ativo"
       monthly_customer:
+        code: "Código"
         name: "Nome"
         cpf: "CPF"
         phone: "Telefone"
@@ -165,6 +171,7 @@ pt-BR:
         amount: "Valor recebido"
         agreement: "Convênio"
         agreement_free_minutes: "Tempo abonado"
+        monthly_customer: "Mensalista"
         payments: "Pagamentos"
       payment:
         amount: "Valor"
@@ -199,6 +206,7 @@ pt-BR:
     updated: "Usuário %{name} atualizado."
   tickets:
     created: "Ticket %{number} emitido."
+    created_monthly: "Ticket %{number} emitido para o mensalista %{name}."
     destroyed: "Ticket %{number} cancelado."
     not_found: "Ticket \"%{number}\" não encontrado."
     invalid_number: "Número \"%{number}\" inválido. Confira o número e o dígito depois do hífen."

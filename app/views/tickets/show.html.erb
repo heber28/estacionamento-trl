@@ -31,7 +31,16 @@
   <p class="ticket-label">Ticket nº</p>
   <p class="ticket-big-number"><%= @ticket.number %></p>
 
+  <% if @ticket.monthly? %>
+    <p class="ticket-monthly">Mensalista</p>
+  <% end %>
+
   <dl class="details">
+    <% if @ticket.monthly? %>
+      <dt>Mensalista</dt>
+      <dd><%= @ticket.monthly_customer.name %> (<%= @ticket.monthly_customer.code %>)</dd>
+    <% end %>
+
     <dt>Entrada</dt>
     <dd><%= l @ticket.entered_at %></dd>
 
@@ -47,31 +56,39 @@
         <dd><%= @ticket.agreement.company_name %> — <%= format_minutes @ticket.agreement_free_minutes %> abonado</dd>
       <% end %>
 
-      <% if @ticket.discounted? %>
-        <dt>Valor devido</dt>
-        <dd><%= number_to_currency @ticket.amount_due %></dd>
+      <% if @ticket.monthly? %>
+        <dt>Valor</dt>
+        <dd>Sem cobrança (mensalista)</dd>
+      <% else %>
+        <% if @ticket.discounted? %>
+          <dt>Valor devido</dt>
+          <dd><%= number_to_currency @ticket.amount_due %></dd>
 
-        <dt>Desconto</dt>
-        <dd><%= number_to_currency @ticket.discount %> — <%= @ticket.discount_reason %></dd>
-      <% end %>
-
-      <dt>Valor pago</dt>
-      <dd><strong><%= number_to_currency @ticket.amount %></strong></dd>
-
-      <dt>Pagamento</dt>
-      <dd>
-        <% if @ticket.payments.empty? %>
-          —
-        <% elsif @ticket.payments.one? %>
-          <%= payment_description @ticket.payments.first, with_amount: false %>
-        <% else %>
-          <ul class="payment-list">
-            <% @ticket.payments.each do |payment| %>
-              <li><%= payment_description payment %></li>
-            <% end %>
-          </ul>
+          <dt>Desconto</dt>
+          <dd><%= number_to_currency @ticket.discount %> — <%= @ticket.discount_reason %></dd>
         <% end %>
-      </dd>
+
+        <dt>Valor pago</dt>
+        <dd><strong><%= number_to_currency @ticket.amount %></strong></dd>
+
+        <dt>Pagamento</dt>
+        <dd>
+          <% if @ticket.payments.empty? %>
+            —
+          <% elsif @ticket.payments.one? %>
+            <%= payment_description @ticket.payments.first, with_amount: false %>
+          <% else %>
+            <ul class="payment-list">
+              <% @ticket.payments.each do |payment| %>
+                <li><%= payment_description payment %></li>
+              <% end %>
+            </ul>
+          <% end %>
+        </dd>
+      <% end %>
+    <% elsif @ticket.monthly? %>
+      <dt>Valor</dt>
+      <dd>Sem cobrança (mensalista)</dd>
     <% else %>
       <dt>Tarifa</dt>
       <dd>
@@ -96,7 +113,7 @@
   <% end %>
 </p>
 
-<% if @ticket.parked? %>
+<% if @ticket.parked? && !@ticket.monthly? %>
   <p class="screen-only muted">Até agora: <%= format_minutes @ticket.duration_minutes %> — <%= number_to_currency @ticket.amount_at %></p>
 <% end %>
 

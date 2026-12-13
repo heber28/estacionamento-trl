@@ -74,6 +74,62 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".entry-last", 0
   end
 
+  test "issues a mensalista ticket from the code" do
+    maria = monthly_customers(:maria)
+    assert_difference("Ticket.parked.count") do
+      post tickets_url, params: { monthly_customer_code: maria.code }
+    end
+    ticket = Ticket.last
+    assert_equal maria, ticket.monthly_customer
+    assert_redirected_to ticket_url(ticket, entrada: 1)
+    assert_equal "Ticket #{ticket.number} emitido para o mensalista Maria Souza.", flash[:notice]
+
+    follow_redirect!
+    assert_select ".ticket-monthly", text: "Mensalista"
+    assert_select ".details dd", text: /Maria Souza/
+    assert_select ".details dd", text: "Sem cobrança (mensalista)"
+  end
+
+  test "mensalista code without hyphen also works" do
+    post tickets_url, params: { monthly_customer_code: monthly_customers(:maria).code.delete("-") }
+    assert_equal monthly_customers(:maria), Ticket.last.monthly_customer
+  end
+
+  test "unknown mensalista code does not issue a ticket" do
+    code = monthly_customers(:maria).code
+    wrong = code.sub(/\d\z/) { |d| ((d.to_i + 1) % 10).to_s }
+    assert_no_difference("Ticket.count") do
+      post tickets_url, params: { monthly_customer_code: wrong }
+    end
+    assert_response :unprocessable_content
+    assert_select ".alert-error", text: /Mensalista com código "#{wrong}" não encontrado/
+    assert_select "input[name=monthly_customer_code][value=?]", wrong
+  end
+
+  test "inactive mensalista does not enter" do
+    assert_no_difference("Ticket.count") do
+      post tickets_url, params: { monthly_customer_code: monthly_customers(:former).code }
+    end
+    assert_response :unprocessable_content
+    assert_select ".alert-error", text: /está inativo/
+  end
+
+  test "mensalista already parked does not enter twice" do
+    post tickets_url, params: { monthly_customer_code: monthly_customers(:maria).code }
+    first = Ticket.last
+    assert_no_difference("Ticket.count") do
+      post tickets_url, params: { monthly_customer_code: monthly_customers(:maria).code }
+    end
+    assert_select ".alert-error", text: /já está no pátio \(ticket #{first.number}\)/
+  end
+
+  test "pátio shows mensalista tickets without partial amount" do
+    ticket = Ticket.create!(entry_user: users(:operator), monthly_customer: monthly_customers(:maria))
+    get tickets_url
+    assert_select "##{dom_id(ticket)}", text: /Mensalista Maria Souza/
+    assert_select "##{dom_id(ticket)} td.num", text: "Mensalista"
+  end
+
   test "does not issue a ticket without an active price table" do
     price_tables(:current).update!(active: false)
     assert_no_difference("Ticket.count") do
