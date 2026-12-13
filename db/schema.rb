@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_180000) do
   create_table "agreements", force: :cascade do |t|
     t.string "company_name", null: false
     t.integer "free_minutes", null: false
@@ -125,6 +125,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_170000) do
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
+  create_table "shift_closings", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.datetime "opened_at"
+    t.datetime "closed_at", null: false
+    t.decimal "expected_cash", precision: 10, scale: 2, null: false
+    t.decimal "expected_debit", precision: 10, scale: 2, null: false
+    t.decimal "expected_credit", precision: 10, scale: 2, null: false
+    t.decimal "expected_pix", precision: 10, scale: 2, null: false
+    t.decimal "counted_cash", precision: 10, scale: 2, null: false
+    t.integer "receipts_count", null: false
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["closed_at"], name: "index_shift_closings_on_closed_at"
+    t.index ["user_id", "closed_at"], name: "index_shift_closings_on_user_id_and_closed_at", unique: true
+    t.index ["user_id"], name: "index_shift_closings_on_user_id"
+  end
+
   create_table "tickets", force: :cascade do |t|
     t.integer "price_table_id", null: false
     t.datetime "entered_at", null: false
@@ -167,6 +185,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_170000) do
   add_foreign_key "sale_items", "sales"
   add_foreign_key "sales", "users"
   add_foreign_key "sessions", "users"
+  add_foreign_key "shift_closings", "users"
   add_foreign_key "tickets", "agreements"
   add_foreign_key "tickets", "monthly_customers"
   add_foreign_key "tickets", "price_tables"

@@ -6,6 +6,7 @@ class User < ApplicationRecord
   has_many :entry_tickets, class_name: "Ticket", foreign_key: :entry_user_id, inverse_of: :entry_user
   has_many :exit_tickets, class_name: "Ticket", foreign_key: :exit_user_id, inverse_of: :exit_user
   has_many :sales, dependent: :restrict_with_error
+  has_many :shift_closings, dependent: :restrict_with_error
 
   enum :role, { operator: 0, admin: 1 }, validate: true
 

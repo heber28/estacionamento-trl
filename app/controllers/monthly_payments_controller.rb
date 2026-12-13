@@ -26,7 +26,10 @@ class MonthlyPaymentsController < ApplicationController
   def destroy
     payment = @monthly_customer.payments.find(params.expect(:id))
 
-    if payment.latest?
+    if ShiftClosing.covers?(payment.user, payment.paid_at)
+      redirect_to monthly_customer_payments_path(@monthly_customer), status: :see_other,
+        alert: t("shift_closings.receipt_closed", name: payment.user.name)
+    elsif payment.latest?
       payment.destroy!
       redirect_to monthly_customer_payments_path(@monthly_customer), status: :see_other,
         notice: t("monthly_payments.destroyed", month: l(payment.reference_month, format: :month_year))
@@ -43,6 +46,7 @@ class MonthlyPaymentsController < ApplicationController
 
     def load_payments
       @payments = @monthly_customer.payments.includes(:user).reorder(reference_month: :desc)
+      @last_closed_at = ShiftClosing.last_closed_at_by_user
     end
 
     def payment_params

@@ -88,6 +88,7 @@ class TicketsController < ApplicationController
     sales = Sale.sold_on(@date)
     sales = sales.where(user: @operator) if @operator
     @sales = sales.includes(:user, items: :product).order(sold_at: :desc)
+    @last_closed_at = ShiftClosing.last_closed_at_by_user
   end
 
   private

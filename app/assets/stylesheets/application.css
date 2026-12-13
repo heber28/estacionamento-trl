@@ -285,3 +285,16 @@ code { font-family: ui-monospace, monospace; font-size: 13px; background: #f1f5f
 .sale-screen .change-due { margin: 4px 0 0; font-size: 18px; font-weight: 700; color: var(--success-text); }
 .sale-screen .change-due.error { color: var(--danger); font-size: 14px; }
 .sale-screen .list-header { margin-top: 24px; }
+
+/* ---------- Fechamento de turno ---------- */
+.cash-difference.ok { border-color: #16a34a; }
+.cash-difference.warning { border-color: #f59e0b; }
+.cash-difference.error { border-color: var(--danger); }
+.cash-difference.error strong, .cash-difference-text.error { color: var(--danger); }
+.cash-difference.warning strong, .cash-difference-text.warning { color: #b45309; }
+.cash-difference-text.ok { color: var(--success-text); }
+.shift-period { font-size: 16px !important; }
+.shift-notes { margin: 0 0 20px; }
+.shift-totals { margin-bottom: 8px; }
+.shift-totals .total-row td { background: #fafbfc; }
+.header-actions .search-form { margin: 0; }

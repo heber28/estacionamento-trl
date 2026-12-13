@@ -43,6 +43,8 @@
         <% if current_user %>
           <div class="user-menu">
             <span class="user-name"><%= current_user.name %></span>
+            <%= link_to "Fechar turno", new_shift_closing_path,
+                  class: ("active" if controller_name == "shift_closings") %>
             <%= link_to "Minha senha", edit_password_path %>
             <%= button_to "Sair", session_path, method: :delete, class: "link-button" %>
           </div>

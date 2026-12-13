@@ -84,6 +84,10 @@ pt-BR:
               repeated_plate: "A mesma placa foi informada mais de uma vez."
             started_on:
               locked: "não pode ser alterado depois que há mensalidades pagas"
+        shift_closing:
+          attributes:
+            closed_at:
+              before_previous: "deve ser posterior ao fechamento anterior"
         payment:
           attributes:
             tendered:
@@ -133,6 +137,9 @@ pt-BR:
       payment:
         one: "Pagamento"
         other: "Pagamentos"
+      shift_closing:
+        one: "Fechamento de turno"
+        other: "Fechamentos de turno"
       price_table:
         one: "Tabela de preços"
         other: "Tabelas de preços"
@@ -183,6 +190,10 @@ pt-BR:
       sale_item:
         quantity: "Quantidade"
         unit_price: "Preço unitário"
+      shift_closing:
+        counted_cash: "Dinheiro em caixa"
+        notes: "Observações"
+        closed_at: "Fechamento"
       price_table:
         name: "Nome"
         tolerance_minutes: "Tolerância (min)"
@@ -253,6 +264,9 @@ pt-BR:
   products:
     created: "Produto %{name} cadastrado."
     updated: "Produto %{name} atualizado."
+  shift_closings:
+    created: "Turno fechado."
+    receipt_closed: "Não é possível: esse recebimento já entrou no fechamento de turno de %{name}."
   sales:
     created: "Venda de %{total} registrada."
     created_with_change: "Venda de %{total} registrada. Troco: %{change}."

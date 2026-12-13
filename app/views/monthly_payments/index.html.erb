@@ -71,7 +71,7 @@
           <td class="num"><%= number_to_currency payment.amount %></td>
           <% if current_user.admin? %>
             <td class="actions">
-              <% if index.zero? %>
+              <% if index.zero? && !receipt_closed?(@last_closed_at, payment.user_id, payment.paid_at) %>
                 <%= button_to "Estornar", monthly_customer_payment_path(customer, payment), method: :delete,
                       class: "btn btn-sm btn-danger",
                       form: { data: { turbo_confirm: "Estornar a mensalidade de #{l payment.reference_month, format: :month_year}?" } } %>

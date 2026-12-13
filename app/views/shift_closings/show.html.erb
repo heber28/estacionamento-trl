@@ -1,0 +1,132 @@
+<% closing = @shift_closing %>
+<% receipts = closing.receipts %>
+<% content_for :title, "Fechamento de turno" %>
+
+<div class="page-header">
+  <h1>Fechamento de turno — <%= closing.user.name %></h1>
+  <div class="header-actions" data-controller="print">
+    <%= link_to "Imprimir", "#", class: "btn", data: { action: "print#print" } %>
+    <%= link_to "Fechamentos", shift_closings_path(date: closing.closed_at.to_date), class: "btn" %>
+  </div>
+</div>
+
+<div class="summary">
+  <div class="summary-item">
+    <span>Período</span>
+    <strong class="shift-period"><%= shift_period(closing) %></strong>
+    <small><%= pluralize closing.receipts_count, "recebimento", plural: "recebimentos" %></small>
+  </div>
+  <div class="summary-item">
+    <span>Dinheiro esperado</span>
+    <strong><%= number_to_currency closing.expected_cash %></strong>
+  </div>
+  <div class="summary-item">
+    <span>Dinheiro contado</span>
+    <strong><%= number_to_currency closing.counted_cash %></strong>
+  </div>
+  <div class="summary-item total cash-difference <%= cash_difference_class(closing) %>">
+    <span>Diferença</span>
+    <strong><%= cash_difference_label(closing) %></strong>
+  </div>
+</div>
+
+<% if closing.notes.present? %>
+  <p class="shift-notes"><strong>Observações:</strong> <%= closing.notes %></p>
+<% end %>
+
+<% by_source = receipts.totals_by_source %>
+<table class="table shift-totals">
+  <thead>
+    <tr>
+      <th>Forma</th>
+      <% ShiftReceipts::SOURCES.each do |source| %><th class="num"><%= shift_source_label(source) %></th><% end %>
+      <th class="num">Total</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% Payment.payment_methods.each_key do |method| %>
+      <tr>
+        <td><%= Payment.human_payment_method(method) %></td>
+        <% ShiftReceipts::SOURCES.each do |source| %>
+          <td class="num"><%= number_to_currency by_source[source].fetch(method, 0) %></td>
+        <% end %>
+        <td class="num"><strong><%= number_to_currency closing.expected(method) %></strong></td>
+      </tr>
+    <% end %>
+    <tr class="total-row">
+      <td><strong>Total</strong></td>
+      <% ShiftReceipts::SOURCES.each do |source| %>
+        <td class="num"><strong><%= number_to_currency by_source[source].values.sum %></strong></td>
+      <% end %>
+      <td class="num"><strong><%= number_to_currency closing.expected_total %></strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<% tickets = receipts.tickets.includes(:payments, :monthly_customer).order(:exited_at) %>
+<% monthly_payments = receipts.monthly_payments.includes(:monthly_customer).order(:paid_at) %>
+<% sales = receipts.sales.includes(items: :product).order(:sold_at) %>
+
+<% if tickets.any? %>
+  <div class="list-header"><h2>Saídas de tickets</h2></div>
+  <table class="table compact">
+    <thead>
+      <tr><th>Ticket</th><th>Saída</th><th>Pagamento</th><th class="num">Recebido</th></tr>
+    </thead>
+    <tbody>
+      <% tickets.each do |ticket| %>
+        <tr>
+          <td><%= link_to ticket.number, ticket %></td>
+          <td><%= l ticket.exited_at, format: :short %></td>
+          <td>
+            <% if ticket.monthly? %>
+              Mensalista <small class="muted"><%= ticket.monthly_customer.name %></small>
+            <% else %>
+              <%= ticket.payments.map(&:human_payment_method).join(" + ").presence || "—" %>
+            <% end %>
+          </td>
+          <td class="num"><%= number_to_currency ticket.amount %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<% if monthly_payments.any? %>
+  <div class="list-header"><h2>Mensalidades</h2></div>
+  <table class="table compact">
+    <thead>
+      <tr><th>Mensalista</th><th>Recebida em</th><th>Referência</th><th>Forma</th><th class="num">Valor</th></tr>
+    </thead>
+    <tbody>
+      <% monthly_payments.each do |payment| %>
+        <tr>
+          <td><%= payment.monthly_customer.name %></td>
+          <td><%= l payment.paid_at, format: :short %></td>
+          <td><%= l payment.reference_month, format: :month_year %></td>
+          <td><%= payment.human_payment_method %></td>
+          <td class="num"><%= number_to_currency payment.amount %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<% if sales.any? %>
+  <div class="list-header"><h2>Vendas de produtos</h2></div>
+  <table class="table compact">
+    <thead>
+      <tr><th>Horário</th><th>Itens</th><th>Forma</th><th class="num">Valor</th></tr>
+    </thead>
+    <tbody>
+      <% sales.each do |sale| %>
+        <tr>
+          <td><%= l sale.sold_at, format: :short %></td>
+          <td><%= sale_items_description(sale) %></td>
+          <td><%= sale.human_payment_method %></td>
+          <td class="num"><%= number_to_currency sale.total %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

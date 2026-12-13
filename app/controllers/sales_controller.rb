@@ -28,9 +28,14 @@ class SalesController < ApplicationController
   # Cancela uma venda registrada por engano
   def destroy
     sale = Sale.find(params.expect(:id))
-    sale.destroy!
-    redirect_to history_tickets_path(date: sale.sold_at.to_date), status: :see_other,
-      notice: t("sales.destroyed", total: helpers.number_to_currency(sale.total))
+    history = history_tickets_path(date: sale.sold_at.to_date)
+
+    if ShiftClosing.covers?(sale.user, sale.sold_at)
+      redirect_to history, status: :see_other, alert: t("shift_closings.receipt_closed", name: sale.user.name)
+    else
+      sale.destroy!
+      redirect_to history, status: :see_other, notice: t("sales.destroyed", total: helpers.number_to_currency(sale.total))
+    end
   end
 
   private

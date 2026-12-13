@@ -180,8 +180,12 @@
           <td class="num"><%= number_to_currency sale.total %></td>
           <% if current_user.admin? %>
             <td class="actions">
-              <%= button_to "Cancelar", sale_path(sale), method: :delete, class: "btn btn-sm btn-danger",
-                    form: { data: { turbo_confirm: "Cancelar a venda de #{number_to_currency sale.total} (#{sale_items_description(sale)})?" } } %>
+              <% if receipt_closed?(@last_closed_at, sale.user_id, sale.sold_at) %>
+                <small class="muted" title="Já entrou num fechamento de turno">Turno fechado</small>
+              <% else %>
+                <%= button_to "Cancelar", sale_path(sale), method: :delete, class: "btn btn-sm btn-danger",
+                      form: { data: { turbo_confirm: "Cancelar a venda de #{number_to_currency sale.total} (#{sale_items_description(sale)})?" } } %>
+              <% end %>
             </td>
           <% end %>
         </tr>
