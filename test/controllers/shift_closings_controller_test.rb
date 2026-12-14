@@ -15,7 +15,7 @@ class ShiftClosingsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".shift-count-other", text: "1 recebimento"
     assert_select ".shift-expected-cash", text: "R$ 20,00"
     assert_select ".shift-totals tr.total-row td", text: "R$ 32,00"
-    assert_select "h2", text: "Saídas de tickets", count: 0
+    assert_select "h2", text: "Saídas de tickets"
     assert_select "h2", text: "Outros recebimentos"
     assert_select "td", text: "Chave perdida"
     assert_select "input[name='shift_closing[counted_cash]']"
