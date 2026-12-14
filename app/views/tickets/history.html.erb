@@ -146,6 +146,12 @@
       <strong><%= number_to_currency @other_receipts.sum(&:amount) %></strong>
       <small><%= pluralize @other_receipts.size, "recebimento", plural: "recebimentos" %></small>
     </div>
+    <% @other_receipts.group_by(&:payment_method).each do |method, receipts| %>
+      <div class="summary-item">
+        <span><%= Payment.human_payment_method(method) %></span>
+        <strong><%= number_to_currency receipts.sum(&:amount) %></strong>
+      </div>
+    <% end %>
   </div>
 
   <%= render "other_receipts/table", other_receipts: @other_receipts, last_closed_at: @last_closed_at %>

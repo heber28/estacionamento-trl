@@ -28,12 +28,12 @@ class ShiftReceipts
     within(OtherReceipt.where(user: user), :received_at)
   end
 
-  # { parking: { "cash" => 10.0, ... }, monthly: {...}, other: { "cash" => ... } }
+  # { parking: { "cash" => 10.0, ... }, monthly: {...}, other: {...} }
   def totals_by_source
     @totals_by_source ||= {
       parking: ticket_payments.group(:payment_method).sum(:amount),
       monthly: monthly_payments.group(:payment_method).sum(:amount),
-      other: other_receipts_by_method
+      other: other_receipts.group(:payment_method).sum(:amount)
     }
   end
 
@@ -49,12 +49,6 @@ class ShiftReceipts
   end
 
   private
-    # Outros recebimentos são sempre em dinheiro
-    def other_receipts_by_method
-      total = other_receipts.sum(:amount)
-      total.zero? ? {} : { OtherReceipt::PAYMENT_METHOD => total }
-    end
-
     def within(scope, column)
       scope = scope.where(scope.arel_table[column].gt(from)) if from
       scope.where(column => ..to)

@@ -167,6 +167,7 @@ pt-BR:
       other_receipt:
         description: "Descrição"
         amount: "Valor (R$)"
+        payment_method: "Forma de pagamento"
         received_at: "Horário"
         user: "Operador"
       shift_closing:

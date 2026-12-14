@@ -8,12 +8,13 @@ class OtherReceiptsControllerTest < ActionDispatch::IntegrationTest
 
   test "operator registers a receipt" do
     assert_difference("OtherReceipt.count") do
-      post other_receipts_path, params: { other_receipt: { description: "Chave perdida", amount: "R$ 25,50" } }
+      post other_receipts_path, params: { other_receipt: { description: "Chave perdida", amount: "R$ 25,50", payment_method: "pix" } }
     end
     assert_redirected_to other_receipts_path
     receipt = OtherReceipt.last
     assert_equal @operator, receipt.user
     assert_equal BigDecimal("25.5"), receipt.amount
+    assert receipt.pix?
 
     follow_redirect!
     assert_select ".alert-success", text: "Recebimento de R$ 25,50 registrado."
@@ -23,18 +24,20 @@ class OtherReceiptsControllerTest < ActionDispatch::IntegrationTest
 
   test "invalid amount or missing description is not saved" do
     assert_no_difference("OtherReceipt.count") do
-      post other_receipts_path, params: { other_receipt: { description: "Chave", amount: "abc" } }
+      post other_receipts_path, params: { other_receipt: { description: "Chave", amount: "abc", payment_method: "cash" } }
       assert_response :unprocessable_content
-      post other_receipts_path, params: { other_receipt: { description: "", amount: "10" } }
+      post other_receipts_path, params: { other_receipt: { description: "", amount: "10", payment_method: "cash" } }
       assert_response :unprocessable_content
-      post other_receipts_path, params: { other_receipt: { description: "Chave", amount: "" } }
+      post other_receipts_path, params: { other_receipt: { description: "Chave", amount: "", payment_method: "cash" } }
+      assert_response :unprocessable_content
+      post other_receipts_path, params: { other_receipt: { description: "Chave", amount: "10", payment_method: "cheque" } }
       assert_response :unprocessable_content
     end
   end
 
   test "operator sees only own receipts and cannot cancel" do
-    mine = OtherReceipt.create!(user: @operator, description: "Meu", amount: 5)
-    other = OtherReceipt.create!(user: users(:admin), description: "Do admin", amount: 7)
+    mine = OtherReceipt.create!(user: @operator, description: "Meu", amount: 5, payment_method: "cash")
+    other = OtherReceipt.create!(user: users(:admin), description: "Do admin", amount: 7, payment_method: "cash")
 
     get other_receipts_path
     assert_select "##{dom_id(mine)}"
@@ -44,13 +47,13 @@ class OtherReceiptsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "admin cancels an open receipt but not a closed one" do
-    open_receipt = OtherReceipt.create!(user: @operator, description: "Aberto", amount: 5)
+    open_receipt = OtherReceipt.create!(user: @operator, description: "Aberto", amount: 5, payment_method: "cash")
     sign_in_as users(:admin)
 
     assert_difference("OtherReceipt.count", -1) { delete other_receipt_path(open_receipt) }
     assert_equal "Recebimento de R$ 5,00 (Aberto) cancelado.", flash[:notice]
 
-    closed = OtherReceipt.create!(user: @operator, description: "Fechado", amount: 5)
+    closed = OtherReceipt.create!(user: @operator, description: "Fechado", amount: 5, payment_method: "cash")
     ShiftClosing.create!(user: @operator, counted_cash: 0)
     get history_tickets_path
     assert_select "##{dom_id(closed)}", text: /Turno fechado/
