@@ -1,5 +1,5 @@
-# Fechamento de turno com contagem às cegas: o operador informa o dinheiro
-# contado sem ver o valor esperado, que só aparece depois de fechar.
+# Fechamento de turno: o operador confere os recebimentos do turno, informa
+# o dinheiro contado e o sistema calcula a diferença.
 class ShiftClosingsController < ApplicationController
   include MoneyParams
 
@@ -70,10 +70,9 @@ class ShiftClosingsController < ApplicationController
       end
     end
 
-    # Só a quantidade de recebimentos: os valores ficam ocultos até fechar
     def load_open_shift
       @operators = User.ordered if current_user.admin?
-      receipts = @shift_closing.receipts
+      @receipts = receipts = @shift_closing.receipts
       @counts = { parking: receipts.tickets.count, monthly: receipts.monthly_payments.count,
                  other: receipts.other_receipts.count }
     end

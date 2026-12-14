@@ -26,6 +26,7 @@
     <% @counts.each do |source, count| %>
       <div><span><%= shift_source_label(source) %></span><strong class="shift-count-<%= source %>"><%= pluralize count, "recebimento", plural: "recebimentos" %></strong></div>
     <% end %>
+    <div><span>Dinheiro esperado</span><strong class="shift-expected-cash"><%= number_to_currency @receipts.totals["cash"] %></strong></div>
   </section>
 
   <% confirm = operator == current_user ? "Fechar o turno agora?" : "Fechar o turno de #{operator.name} agora?" %>
@@ -38,7 +39,7 @@
       <%= form.label :counted_cash, "Dinheiro em caixa (sem o fundo de troco)" %>
       <%= form.text_field :counted_cash, value: params.dig(:shift_closing, :counted_cash), required: true,
             inputmode: "decimal", autocomplete: "off", placeholder: "0,00", class: "money-input", autofocus: true %>
-      <small>Conte as notas e moedas recebidas no turno. O valor esperado aparece depois de fechar.</small>
+      <small>Conte as notas e moedas recebidas no turno.</small>
     </div>
     <div class="field">
       <%= form.label :notes, "Observações" %>
@@ -48,4 +49,6 @@
       <%= form.submit "Fechar turno", class: "btn btn-primary" %>
     </div>
   <% end %>
+
+  <%= render "payments", receipts: @receipts %>
 </div>

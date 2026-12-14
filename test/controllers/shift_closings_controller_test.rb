@@ -6,14 +6,19 @@ class ShiftClosingsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as @operator
   end
 
-  test "closing screen hides the expected amounts" do
+  test "closing screen shows the payments of the shift" do
+    OtherReceipt.create!(user: @operator, description: "Chave perdida", amount: 12, payment_method: "pix")
     get new_shift_closing_path
     assert_response :success
     assert_select ".shift-count-parking", text: "1 recebimento"
     assert_select ".shift-count-monthly", text: "0 recebimentos"
-    assert_select ".shift-count-other", text: "0 recebimentos"
+    assert_select ".shift-count-other", text: "1 recebimento"
+    assert_select ".shift-expected-cash", text: "R$ 20,00"
+    assert_select ".shift-totals tr.total-row td", text: "R$ 32,00"
+    assert_select "h2", text: "Saídas de tickets"
+    assert_select "h2", text: "Outros recebimentos"
+    assert_select "td", text: "Chave perdida"
     assert_select "input[name='shift_closing[counted_cash]']"
-    assert_no_match "R$ 20,00", response.body
   end
 
   test "closes the shift and shows the difference" do

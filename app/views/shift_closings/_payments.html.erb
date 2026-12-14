@@ -1,0 +1,98 @@
+<%# Totais por forma e origem e a lista de cada recebimento do turno %>
+<% by_source = receipts.totals_by_source %>
+<% totals = receipts.totals %>
+<table class="table shift-totals">
+  <thead>
+    <tr>
+      <th>Forma</th>
+      <% ShiftReceipts::SOURCES.each do |source| %><th class="num"><%= shift_source_label(source) %></th><% end %>
+      <th class="num">Total</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% Payment.payment_methods.each_key do |method| %>
+      <tr>
+        <td><%= Payment.human_payment_method(method) %></td>
+        <% ShiftReceipts::SOURCES.each do |source| %>
+          <td class="num"><%= number_to_currency by_source[source].fetch(method, 0) %></td>
+        <% end %>
+        <td class="num"><strong><%= number_to_currency totals[method] %></strong></td>
+      </tr>
+    <% end %>
+    <tr class="total-row">
+      <td><strong>Total</strong></td>
+      <% ShiftReceipts::SOURCES.each do |source| %>
+        <td class="num"><strong><%= number_to_currency by_source[source].values.sum %></strong></td>
+      <% end %>
+      <td class="num"><strong><%= number_to_currency totals.values.sum %></strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<% tickets = receipts.tickets.includes(:payments, :monthly_customer).order(:exited_at) %>
+<% monthly_payments = receipts.monthly_payments.includes(:monthly_customer).order(:paid_at) %>
+<% other_receipts = receipts.other_receipts.order(:received_at) %>
+
+<% if tickets.any? %>
+  <div class="list-header"><h2>Saídas de tickets</h2></div>
+  <table class="table compact">
+    <thead>
+      <tr><th>Ticket</th><th>Saída</th><th>Pagamento</th><th class="num">Recebido</th></tr>
+    </thead>
+    <tbody>
+      <% tickets.each do |ticket| %>
+        <tr>
+          <td><%= link_to ticket.number, ticket %></td>
+          <td><%= l ticket.exited_at, format: :short %></td>
+          <td>
+            <% if ticket.monthly? %>
+              Mensalista <small class="muted"><%= ticket.monthly_customer.name %></small>
+            <% else %>
+              <%= ticket.payments.map(&:human_payment_method).join(" + ").presence || "—" %>
+            <% end %>
+          </td>
+          <td class="num"><%= number_to_currency ticket.amount %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<% if monthly_payments.any? %>
+  <div class="list-header"><h2>Mensalidades</h2></div>
+  <table class="table compact">
+    <thead>
+      <tr><th>Mensalista</th><th>Recebida em</th><th>Referência</th><th>Forma</th><th class="num">Valor</th></tr>
+    </thead>
+    <tbody>
+      <% monthly_payments.each do |payment| %>
+        <tr>
+          <td><%= payment.monthly_customer.name %></td>
+          <td><%= l payment.paid_at, format: :short %></td>
+          <td><%= l payment.reference_month, format: :month_year %></td>
+          <td><%= payment.human_payment_method %></td>
+          <td class="num"><%= number_to_currency payment.amount %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<% if other_receipts.any? %>
+  <div class="list-header"><h2>Outros recebimentos</h2></div>
+  <table class="table compact">
+    <thead>
+      <tr><th>Horário</th><th>Descrição</th><th>Forma</th><th class="num">Valor</th></tr>
+    </thead>
+    <tbody>
+      <% other_receipts.each do |receipt| %>
+        <tr>
+          <td><%= l receipt.received_at, format: :short %></td>
+          <td><%= receipt.description %></td>
+          <td><%= receipt.human_payment_method %></td>
+          <td class="num"><%= number_to_currency receipt.amount %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
