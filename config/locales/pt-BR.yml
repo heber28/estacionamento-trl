@@ -93,7 +93,7 @@ pt-BR:
           invalid_payment_amount: "Valor em %{method} não é um número."
           invalid_tendered: "Valor entregue não é um número."
           tendered_without_cash: "Valor entregue informado, mas nada foi recebido em dinheiro."
-          monthly_customer_not_found: "Mensalista com código \"%{code}\" não encontrado. Confira o código e o dígito depois do hífen."
+          monthly_customer_not_found: "Mensalista com código \"%{code}\" não encontrado. Confira o código."
           monthly_customer_inactive: "O mensalista %{name} está inativo."
           monthly_customer_parked: "O mensalista %{name} já está no pátio (ticket %{number})."
           monthly_with_agreement: "Mensalistas não usam convênio."

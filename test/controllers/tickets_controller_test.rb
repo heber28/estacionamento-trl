@@ -102,8 +102,8 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".details dd", text: "Sem cobrança (mensalista)"
   end
 
-  test "mensalista code without hyphen also works" do
-    post tickets_url, params: { monthly_customer_code: monthly_customers(:maria).code.delete("-") }
+  test "mensalista code without leading zeros also works" do
+    post tickets_url, params: { monthly_customer_code: monthly_customers(:maria).id.to_s }
     assert_equal monthly_customers(:maria), Ticket.last.monthly_customer
   end
 
@@ -132,8 +132,7 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "unknown mensalista code does not issue a ticket" do
-    code = monthly_customers(:maria).code
-    wrong = code.sub(/\d\z/) { |d| ((d.to_i + 1) % 10).to_s }
+    wrong = (MonthlyCustomer.maximum(:id) + 1).to_s.rjust(4, "0")
     assert_no_difference("Ticket.count") do
       post tickets_url, params: { monthly_customer_code: wrong }
     end

@@ -31,15 +31,15 @@ class MonthlyCustomer < ApplicationRecord
   scope :active, -> { where(active: true) }
   scope :ordered, -> { order(active: :desc, name: :asc) }
 
-  # Código digitado na entrada: "0007-4", "7-4" ou "00074".
+  # Código digitado na entrada: "0007" ou "7".
   def self.find_by_code(value)
-    id = CheckDigit.parse(value, padding: CODE_PADDING)
-    find_by(id: id) if id
+    value = value.to_s.strip
+    find_by(id: value.to_i) if value.match?(/\A\d{1,9}\z/)
   end
 
-  # Código do mensalista, com dígito verificador: "0007-4".
+  # Código do mensalista, sem dígito verificador: "0007".
   def code
-    CheckDigit.format(id, padding: CODE_PADDING) if id
+    id.to_s.rjust(CODE_PADDING, "0") if id
   end
 
   def parked_ticket
