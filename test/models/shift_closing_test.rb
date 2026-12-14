@@ -4,7 +4,7 @@ class ShiftClosingTest < ActiveSupport::TestCase
   setup do
     @operator = users(:operator)
     # Recebimentos do operador nas fixtures: saída do ticket "discounted"
-    # (R$ 20,00 em dinheiro, há 30 min) e venda "yesterday" (R$ 8,00 no Pix).
+    # (R$ 20,00 em dinheiro, há 30 min).
   end
 
   test "first closing covers everything the operator received" do
@@ -12,30 +12,28 @@ class ShiftClosingTest < ActiveSupport::TestCase
 
     assert_nil closing.opened_at
     assert_equal 20, closing.expected_cash
-    assert_equal 8, closing.expected_pix
+    assert_equal 0, closing.expected_pix
     assert_equal 0, closing.expected_debit
     assert_equal 0, closing.expected_credit
-    assert_equal 28, closing.expected_total
-    assert_equal 2, closing.receipts_count
+    assert_equal 20, closing.expected_total
+    assert_equal 1, closing.receipts_count
     assert_equal(-2, closing.cash_difference)
   end
 
   test "next closing starts where the previous ended" do
     first = ShiftClosing.create!(user: @operator, counted_cash: 20, closed_at: 10.minutes.ago)
-    sale = Sale.build_from({ products(:water).id => "2" }, user: @operator, payment_method: "cash")
-    sale.save!
     MonthlyPayment.create!(monthly_customer: monthly_customers(:maria), user: @operator, amount: 350,
       payment_method: "debit", reference_month: 1.month.from_now.to_date.beginning_of_month, paid_at: Time.current)
 
     closing = ShiftClosing.create!(user: @operator, counted_cash: 10)
 
     assert_equal first.closed_at, closing.opened_at
-    assert_equal 8, closing.expected_cash
+    assert_equal 0, closing.expected_cash
     assert_equal 350, closing.expected_debit
     assert_equal 0, closing.expected_pix
-    assert_equal 2, closing.receipts_count
-    assert_equal 2, closing.cash_difference
-    assert_equal({ parking: {}, monthly: { "debit" => 350 }, sales: { "cash" => 8 } }, closing.receipts.totals_by_source)
+    assert_equal 1, closing.receipts_count
+    assert_equal 10, closing.cash_difference
+    assert_equal({ parking: {}, monthly: { "debit" => 350 } }, closing.receipts.totals_by_source)
   end
 
   test "only counts the operator's own receipts" do

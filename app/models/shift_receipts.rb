@@ -1,8 +1,8 @@
-# Tudo o que um operador recebeu num período: saídas de tickets, mensalidades
-# e vendas de produtos. O período vai de `from` (exclusivo; nulo = desde o
+# Tudo o que um operador recebeu num período: saídas de tickets e
+# mensalidades. O período vai de `from` (exclusivo; nulo = desde o
 # início) até `to` (inclusivo), para que fechamentos seguidos não se sobreponham.
 class ShiftReceipts
-  SOURCES = %i[ parking monthly sales ].freeze
+  SOURCES = %i[ parking monthly ].freeze
 
   attr_reader :user, :from, :to
 
@@ -24,16 +24,11 @@ class ShiftReceipts
     within(MonthlyPayment.where(user: user), :paid_at)
   end
 
-  def sales
-    within(Sale.where(user: user), :sold_at)
-  end
-
-  # { parking: { "cash" => 10.0, ... }, monthly: {...}, sales: {...} }
+  # { parking: { "cash" => 10.0, ... }, monthly: {...} }
   def totals_by_source
     @totals_by_source ||= {
       parking: ticket_payments.group(:payment_method).sum(:amount),
-      monthly: monthly_payments.group(:payment_method).sum(:amount),
-      sales: sales.group(:payment_method).sum(:total)
+      monthly: monthly_payments.group(:payment_method).sum(:amount)
     }
   end
 
@@ -45,7 +40,7 @@ class ShiftReceipts
   end
 
   def count
-    tickets.count + monthly_payments.count + sales.count
+    tickets.count + monthly_payments.count
   end
 
   private

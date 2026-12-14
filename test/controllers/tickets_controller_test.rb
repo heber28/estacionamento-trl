@@ -131,21 +131,6 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
     assert_select "table.monthly-payments", 0
   end
 
-  test "history lists product sales of the day" do
-    Sale.build_from({ products(:coffee).id.to_s => "2" }, user: users(:operator), payment_method: "cash", tendered: 10).save!
-    get history_tickets_url
-    assert_select "table.sales tbody tr", 1
-    assert_select "table.sales td", text: "2× Café"
-    assert_select "table.sales button", text: "Cancelar", count: 0 # operador
-    assert_select ".summary-item", text: /Vendas\s*R\$ 7,00/
-
-    get history_tickets_url, params: { date: 1.day.ago.to_date.iso8601 }
-    assert_select "table.sales tbody tr", 1 # fixture de ontem
-
-    get history_tickets_url, params: { user_id: users(:admin).id }
-    assert_select "table.sales", 0
-  end
-
   test "unknown mensalista code does not issue a ticket" do
     code = monthly_customers(:maria).code
     wrong = code.sub(/\d\z/) { |d| ((d.to_i + 1) % 10).to_s }

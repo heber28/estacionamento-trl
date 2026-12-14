@@ -1,5 +1,5 @@
 module ShiftClosingsHelper
-  SOURCE_LABELS = { parking: "Estacionamento", monthly: "Mensalidades", sales: "Vendas" }.freeze
+  SOURCE_LABELS = { parking: "Estacionamento", monthly: "Mensalidades" }.freeze
 
   # last_closed_at: ShiftClosing.last_closed_at_by_user
   def receipt_closed?(last_closed_at, user_id, time)

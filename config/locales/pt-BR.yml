@@ -70,13 +70,6 @@ pt-BR:
       messages:
         record_invalid: "A validação falhou: %{errors}"
       models:
-        sale:
-          no_items: "Informe a quantidade de pelo menos um produto."
-          invalid_quantity: "Quantidade de %{product} inválida."
-          invalid_tendered: "Valor entregue não é um número."
-          attributes:
-            tendered:
-              less_than_total: "não pode ser menor que o total da venda"
         monthly_customer:
           attributes:
             vehicles:
@@ -125,15 +118,6 @@ pt-BR:
       monthly_vehicle:
         one: "Veículo"
         other: "Veículos"
-      product:
-        one: "Produto"
-        other: "Produtos"
-      sale:
-        one: "Venda"
-        other: "Vendas"
-      sale_item:
-        one: "Item"
-        other: "Itens"
       payment:
         one: "Pagamento"
         other: "Pagamentos"
@@ -177,19 +161,6 @@ pt-BR:
       monthly_vehicle:
         plate: "Placa"
         description: "Modelo / cor"
-      product:
-        name: "Nome"
-        price: "Preço (R$)"
-        active: "Ativo"
-      sale:
-        total: "Total"
-        payment_method: "Forma de pagamento"
-        tendered: "Valor entregue"
-        sold_at: "Horário"
-        user: "Operador"
-      sale_item:
-        quantity: "Quantidade"
-        unit_price: "Preço unitário"
       shift_closing:
         counted_cash: "Dinheiro em caixa"
         notes: "Observações"
@@ -262,17 +233,10 @@ pt-BR:
     created: "Mensalidade de %{month} de %{name} recebida."
     destroyed: "Mensalidade de %{month} estornada."
     not_latest: "Só a última mensalidade recebida pode ser estornada."
-  products:
-    created: "Produto %{name} cadastrado."
-    updated: "Produto %{name} atualizado."
   shift_closings:
     created: "Turno fechado."
     created_for: "Turno de %{name} fechado."
     receipt_closed: "Não é possível: esse recebimento já entrou no fechamento de turno de %{name}."
-  sales:
-    created: "Venda de %{total} registrada."
-    created_with_change: "Venda de %{total} registrada. Troco: %{change}."
-    destroyed: "Venda de %{total} cancelada."
   users:
     created: "Usuário %{name} cadastrado."
     updated: "Usuário %{name} atualizado."

@@ -272,26 +272,6 @@ code { font-family: ui-monospace, monospace; font-size: 13px; background: #f1f5f
 .nowrap { white-space: nowrap; }
 .table .plates strong { white-space: nowrap; }
 
-/* ---------- Venda de produtos ---------- */
-.sale-products { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 20px; }
-.sale-product { display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; }
-.sale-product:focus-within { border-color: var(--primary); background: #eff6ff; }
-.sale-product label { display: flex; flex-direction: column; cursor: pointer; min-width: 0; }
-.sale-product-name { font-weight: 500; }
-.quantity-control { display: flex; align-items: center; gap: 6px; }
-.quantity-control .btn { width: 36px; height: 36px; padding: 0; font-size: 20px; line-height: 1; }
-.quantity-input { width: 64px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; font: inherit;
-  font-size: 18px; text-align: center; font-variant-numeric: tabular-nums; background: #fff; }
-.payment-choice { border: none; padding: 0; margin: 0 0 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.payment-choice legend { font-weight: 500; margin-bottom: 8px; padding: 0; }
-.payment-choice .choice { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--border);
-  border-radius: 8px; cursor: pointer; }
-.payment-choice .choice:has(input:checked) { border-color: var(--primary); background: #eff6ff; font-weight: 600; }
-.sale-screen .change-due { margin: 4px 0 0; font-size: 18px; font-weight: 700; color: var(--success-text); }
-.sale-screen .change-due.error { color: var(--danger); font-size: 14px; }
-.sale-screen .list-header { margin-top: 24px; }
-
 /* ---------- Fechamento de turno ---------- */
 .cash-difference.ok { border-color: #16a34a; }
 .cash-difference.warning { border-color: #f59e0b; }

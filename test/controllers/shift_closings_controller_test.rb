@@ -10,11 +10,9 @@ class ShiftClosingsControllerTest < ActionDispatch::IntegrationTest
     get new_shift_closing_path
     assert_response :success
     assert_select ".shift-count-parking", text: "1 recebimento"
-    assert_select ".shift-count-sales", text: "1 recebimento"
     assert_select ".shift-count-monthly", text: "0 recebimentos"
     assert_select "input[name='shift_closing[counted_cash]']"
     assert_no_match "R$ 20,00", response.body
-    assert_no_match "R$ 8,00", response.body
   end
 
   test "closes the shift and shows the difference" do
@@ -29,14 +27,13 @@ class ShiftClosingsControllerTest < ActionDispatch::IntegrationTest
 
     follow_redirect!
     assert_select ".cash-difference.error", text: /Falta de R\$ 2,50/
-    assert_select ".shift-totals tr.total-row td", text: "R$ 28,00"
+    assert_select ".shift-totals tr.total-row td", text: "R$ 20,00"
     assert_select "h2", text: "Saídas de tickets"
-    assert_select "h2", text: "Vendas de produtos"
 
     # Comprovante para impressora de 80 mm
     assert_select ".shift-receipt.print-only" do
       assert_select ".receipt-lines dd", text: @operator.name
-      assert_select ".receipt-lines dd.receipt-total", text: "R$ 28,00"
+      assert_select ".receipt-lines dd.receipt-total", text: "R$ 20,00"
       assert_select ".receipt-lines dd.receipt-total", text: "Falta de R$ 2,50"
       assert_select ".receipt-notes", text: "Faltou troco"
     end
@@ -94,20 +91,9 @@ class ShiftClosingsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "receipts in a closed shift cannot be cancelled" do
-    sale = sales(:yesterday)
     payment = monthly_customers(:maria).payments.last
-    ShiftClosing.create!(user: @operator, counted_cash: 20)
     ShiftClosing.create!(user: users(:admin), counted_cash: 0)
     sign_in_as users(:admin)
-
-    get history_tickets_path(date: sale.sold_at.to_date)
-    assert_select "##{dom_id(sale)} button", text: "Cancelar", count: 0
-    assert_select "##{dom_id(sale)}", text: /Turno fechado/
-
-    assert_no_difference("Sale.count") do
-      delete sale_path(sale)
-    end
-    assert_equal "Não é possível: esse recebimento já entrou no fechamento de turno de Otávio Operador.", flash[:alert]
 
     get monthly_customer_payments_path(monthly_customers(:maria))
     assert_select "button", text: "Estornar", count: 0
