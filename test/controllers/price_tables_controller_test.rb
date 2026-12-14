@@ -55,7 +55,7 @@ class PriceTablesControllerTest < ActionDispatch::IntegrationTest
   test "should show price_table with simulation" do
     get price_table_url(@price_table)
     assert_response :success
-    assert_select "td.num", text: "R$ 40,00"
+    assert_select "td.num", text: money(40)
   end
 
   test "should get edit" do

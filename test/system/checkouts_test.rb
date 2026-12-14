@@ -33,8 +33,8 @@ class CheckoutsTest < ApplicationSystemTestCase
 
     click_on "Confirmar saída"
     assert_text "Saída do ticket #{@ticket.number} registrada"
-    assert_selector ".payment-list li", text: "Dinheiro: R$ 10,00"
-    assert_selector ".payment-list li", text: "Cartão de débito: R$ 5,00"
+    assert_selector ".payment-list li", text: money_text("Dinheiro: %s", 10)
+    assert_selector ".payment-list li", text: money_text("Cartão de débito: %s", 5)
   end
 
   test "cash tendered fills the cash amount and shows the change" do
@@ -49,7 +49,7 @@ class CheckoutsTest < ApplicationSystemTestCase
 
     click_on "Confirmar saída"
     assert_text "Saída do ticket #{@ticket.number} registrada"
-    assert_text "Dinheiro (entregue R$ 50,00, troco R$ 35,00)"
+    assert_text money_text("Dinheiro (entregue %s, troco %s)", 50, 35)
   end
 
   test "cash tendered less than due leaves the rest for another method" do

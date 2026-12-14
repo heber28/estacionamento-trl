@@ -13,8 +13,8 @@ class ShiftClosingsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".shift-count-parking", text: "1 recebimento"
     assert_select ".shift-count-monthly", text: "0 recebimentos"
     assert_select ".shift-count-other", text: "1 recebimento"
-    assert_select ".shift-expected-cash", text: "R$ 20,00"
-    assert_select ".shift-totals tr.total-row td", text: "R$ 32,00"
+    assert_select ".shift-expected-cash", text: money(20)
+    assert_select ".shift-totals tr.total-row td", text: money(32)
     assert_select "h2", text: "Saídas de tickets"
     assert_select "h2", text: "Outros recebimentos"
     assert_select "td", text: "Chave perdida"
@@ -32,15 +32,15 @@ class ShiftClosingsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Faltou troco", closing.notes
 
     follow_redirect!
-    assert_select ".cash-difference.error", text: /Falta de R\$ 2,50/
-    assert_select ".shift-totals tr.total-row td", text: "R$ 20,00"
+    assert_select ".cash-difference.error", text: money_text("Falta de %s", 2.5)
+    assert_select ".shift-totals tr.total-row td", text: money(20)
     assert_select "h2", text: "Saídas de tickets"
 
     # Comprovante para impressora de 80 mm
     assert_select ".shift-receipt.print-only" do
       assert_select ".receipt-lines dd", text: @operator.name
-      assert_select ".receipt-lines dd.receipt-total", text: "R$ 20,00"
-      assert_select ".receipt-lines dd.receipt-total", text: "Falta de R$ 2,50"
+      assert_select ".receipt-lines dd.receipt-total", text: money(20)
+      assert_select ".receipt-lines dd.receipt-total", text: money_text("Falta de %s", 2.5)
       assert_select ".receipt-notes", text: "Faltou troco"
     end
   end

@@ -17,7 +17,7 @@ class OtherReceiptsControllerTest < ActionDispatch::IntegrationTest
     assert receipt.pix?
 
     follow_redirect!
-    assert_select ".alert-success", text: "Recebimento de R$ 25,50 registrado."
+    assert_select ".alert-success", text: money_text("Recebimento de %s registrado.", 25.5)
     assert_select "table.other-receipts td", text: "Chave perdida"
     assert_select "table.other-receipts button", text: "Cancelar", count: 0
   end
@@ -51,7 +51,7 @@ class OtherReceiptsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:admin)
 
     assert_difference("OtherReceipt.count", -1) { delete other_receipt_path(open_receipt) }
-    assert_equal "Recebimento de R$ 5,00 (Aberto) cancelado.", flash[:notice]
+    assert_match money_text("Recebimento de %s (Aberto) cancelado.", 5), flash[:notice]
 
     closed = OtherReceipt.create!(user: @operator, description: "Fechado", amount: 5, payment_method: "cash")
     ShiftClosing.create!(user: @operator, counted_cash: 0)

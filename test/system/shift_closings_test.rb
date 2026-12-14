@@ -7,14 +7,14 @@ class ShiftClosingsTest < ApplicationSystemTestCase
     within(".user-menu") { click_on "Fechar turno" }
 
     assert_selector "h1", text: "Fechar turno"
-    assert_selector ".shift-expected-cash", text: "R$ 20,00"
+    assert_selector ".shift-expected-cash", text: money(20)
     fill_in "Dinheiro em caixa (sem o fundo de troco)", with: "21,00"
     fill_in "Observações", with: "Cliente deixou o troco"
     take_screenshot
 
     accept_confirm { click_on "Fechar turno", class: "btn-primary" }
     assert_text "Turno fechado."
-    assert_selector ".cash-difference", text: "Sobra de R$ 1,00"
+    assert_selector ".cash-difference", text: money_text("Sobra de %s", 1)
     take_screenshot
   end
 

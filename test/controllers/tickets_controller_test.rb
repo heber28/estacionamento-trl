@@ -125,7 +125,7 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
     monthly_customers(:maria).receive_payment(amount: 350, payment_method: "cash", user: users(:operator))
     get history_tickets_url
     assert_select "table.monthly-payments tbody tr", 1
-    assert_select ".summary-item", text: /Mensalidades\s*R\$ 350,00/
+    assert_select ".summary-item", text: money_text("Mensalidades %s", 350)
 
     get history_tickets_url, params: { user_id: users(:admin).id }
     assert_select "table.monthly-payments", 0
@@ -256,8 +256,8 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
     get history_tickets_url
     assert_response :success
     assert_select "tbody tr", 2
-    assert_select ".summary-item.total strong", text: "R$ 35,00"
-    assert_select ".summary-item.warning strong", text: "R$ 5,00"
+    assert_select ".summary-item.total strong", text: money(35)
+    assert_select ".summary-item.warning strong", text: money(5)
     assert_select "tr.discounted", 1
     assert_select ".discount-note", text: /Cliente sem troco/
   end
@@ -267,15 +267,15 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
     assert ticket.check_out(at: Time.current, user: users(:operator), payments: { "cash" => 5, "credit" => 10 })
 
     get history_tickets_url
-    assert_select ".summary-item.total strong", text: "R$ 50,00"
-    assert_select ".summary-item", text: /Dinheiro\s*R\$ 25,00/  # 20 do fixture + 5
-    assert_select ".summary-item", text: /Cartão de crédito\s*R\$ 10,00/
-    assert_select ".summary-item", text: /Pix\s*R\$ 15,00/
+    assert_select ".summary-item.total strong", text: money(50)
+    assert_select ".summary-item", text: money_text("Dinheiro %s", 25)  # 20 do fixture + 5
+    assert_select ".summary-item", text: money_text("Cartão de crédito %s", 10)
+    assert_select ".summary-item", text: money_text("Pix %s", 15)
     assert_select "tr .payment-list li", 2
 
     get history_tickets_url, params: { user_id: users(:admin).id }
-    assert_select ".summary-item", text: /Dinheiro\s*R\$ 0,00/
-    assert_select ".summary-item", text: /Pix\s*R\$ 15,00/
+    assert_select ".summary-item", text: money_text("Dinheiro %s", 0)
+    assert_select ".summary-item", text: money_text("Pix %s", 15)
   end
 
   test "history filtered by operator" do

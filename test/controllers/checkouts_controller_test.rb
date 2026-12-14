@@ -9,7 +9,7 @@ class CheckoutsControllerTest < ActionDispatch::IntegrationTest
   test "shows checkout with the amount due" do
     get new_ticket_checkout_url(@ticket)
     assert_response :success
-    assert_select ".amount", text: "R$ 15,00"
+    assert_select ".amount", text: money(15)
   end
 
   test "checks out with the time shown to the operator" do
@@ -71,8 +71,8 @@ class CheckoutsControllerTest < ActionDispatch::IntegrationTest
                  @ticket.payments.to_h { |p| [ p.payment_method, p.amount ] })
 
     follow_redirect!
-    assert_select ".payment-list li", text: "Dinheiro: R$ 10,00"
-    assert_select ".payment-list li", text: "Pix: R$ 5,00"
+    assert_select ".payment-list li", text: money_text("Dinheiro: %s", 10)
+    assert_select ".payment-list li", text: money_text("Pix: %s", 5)
   end
 
   test "split above the amount due is rejected and keeps the typed values" do
@@ -92,7 +92,7 @@ class CheckoutsControllerTest < ActionDispatch::IntegrationTest
     assert_equal BigDecimal("50"), @ticket.reload.payments.first.tendered
 
     follow_redirect!
-    assert_select "dd", text: "Dinheiro (entregue R$ 50,00, troco R$ 35,00)"
+    assert_select "dd", text: money_text("Dinheiro (entregue %s, troco %s)", 50, 35)
   end
 
   test "invalid cash tendered is rejected" do
@@ -162,7 +162,7 @@ class CheckoutsControllerTest < ActionDispatch::IntegrationTest
 
   test "shows the amount due with the agreement applied" do
     get new_ticket_checkout_url(@ticket, agreement_id: agreements(:acme).id)
-    assert_select ".amount", text: "R$ 10,00"
+    assert_select ".amount", text: money(10)
     assert_select ".agreement-note", text: /30 min cobrado/
     assert_select "input[type=hidden][name=agreement_id][value=?]", agreements(:acme).id.to_s
     assert_select "[data-controller=payments][data-payments-due-value=?]", "10.0"
@@ -170,7 +170,7 @@ class CheckoutsControllerTest < ActionDispatch::IntegrationTest
 
   test "ignores an inactive agreement on the checkout screen" do
     get new_ticket_checkout_url(@ticket, agreement_id: agreements(:inactive).id)
-    assert_select ".amount", text: "R$ 15,00"
+    assert_select ".amount", text: money(15)
   end
 
   test "checks out with an agreement" do

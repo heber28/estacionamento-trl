@@ -39,7 +39,7 @@ class LostTicketsControllerTest < ActionDispatch::IntegrationTest
 
     follow_redirect!
     assert_select ".badge", text: "Ticket perdido"
-    assert_select ".amount", text: /15,00/
+    assert_select ".amount", text: money(15)
     assert_select "input[name=exited_at][value=?]", exited_at.to_i.to_s
 
     post ticket_checkout_url(ticket), params: { exited_at: exited_at.to_i, payments: { cash: "15" } }
@@ -79,6 +79,6 @@ class LostTicketsControllerTest < ActionDispatch::IntegrationTest
   test "checkout of a regular ticket ignores the informed exit time" do
     ticket = tickets(:parked)
     get new_ticket_checkout_url(ticket, saida: 1.hour.ago.to_i)
-    assert_select ".amount", text: /15,00/
+    assert_select ".amount", text: money(15)
   end
 end
