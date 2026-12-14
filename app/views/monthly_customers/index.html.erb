@@ -2,23 +2,37 @@
 
 <div class="page-header">
   <h1>Mensalistas</h1>
-  <% if current_user.admin? %>
-    <%= link_to "Novo mensalista", new_monthly_customer_path, class: "btn btn-primary" %>
-  <% end %>
+  <div class="header-actions">
+    <%= form_with url: monthly_customers_path, method: :get, class: "search-form", role: "search" do |form| %>
+      <%= form.search_field :nome, value: @name_query, placeholder: "Buscar pelo nome", "aria-label": "Buscar pelo nome",
+            autocomplete: "off" %>
+      <%= form.hidden_field :vencidas, value: 1 if @only_overdue %>
+      <%= form.submit "Buscar", class: "btn", name: nil %>
+    <% end %>
+    <% if current_user.admin? %>
+      <%= link_to "Novo mensalista", new_monthly_customer_path, class: "btn btn-primary" %>
+    <% end %>
+  </div>
 </div>
 
 <p class="list-filter">
   <% if @only_overdue %>
-    Mostrando só mensalidades vencidas · <%= link_to "Ver todos", monthly_customers_path %>
+    Mostrando só mensalidades vencidas · <%= link_to "Ver todos", monthly_customers_path(nome: @name_query.presence) %>
   <% elsif @overdue_count.positive? %>
-    <%= link_to "#{@overdue_count} com mensalidade vencida", monthly_customers_path(vencidas: 1), class: "overdue-link" %>
+    <%= link_to "#{@overdue_count} com mensalidade vencida", monthly_customers_path(vencidas: 1, nome: @name_query.presence),
+          class: "overdue-link" %>
   <% else %>
     Nenhuma mensalidade vencida.
   <% end %>
 </p>
 
 <% if @monthly_customers.empty? %>
-  <p>Nenhum mensalista <%= @only_overdue ? "com mensalidade vencida" : "cadastrado" %>.</p>
+  <% if @name_query.present? %>
+    <p>Nenhum mensalista<%= " com mensalidade vencida" if @only_overdue %> com o nome "<%= @name_query %>".
+      <%= link_to "Limpar busca", monthly_customers_path(vencidas: (1 if @only_overdue)) %></p>
+  <% else %>
+    <p>Nenhum mensalista <%= @only_overdue ? "com mensalidade vencida" : "cadastrado" %>.</p>
+  <% end %>
 <% else %>
   <table class="table">
     <thead>

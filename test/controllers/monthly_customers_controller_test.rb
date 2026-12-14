@@ -32,6 +32,22 @@ class MonthlyCustomersControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "filters by name ignoring case and accents" do
+    sign_in_as(users(:operator))
+    get monthly_customers_path, params: { nome: "  JOAO  " }
+    assert_select "tbody tr", 1
+    assert_select "tbody tr td", text: "João Antigo"
+    assert_select "input[name=nome][value=?]", "JOAO"
+
+    get monthly_customers_path, params: { nome: "mar sou" }
+    assert_select "##{dom_id(@customer)}"
+    assert_select "tbody tr", 1
+
+    get monthly_customers_path, params: { nome: "Ninguém" }
+    assert_select "tbody", 0
+    assert_select "p", text: /Nenhum mensalista com o nome "Ninguém"/
+  end
+
   test "lists monthly customers with their plates" do
     sign_in_as(@admin)
     get monthly_customers_path

@@ -7,6 +7,8 @@ class MonthlyCustomersController < ApplicationController
     @overdue_count = @monthly_customers.count(&:overdue?)
     @only_overdue = params[:vencidas].present?
     @monthly_customers = @monthly_customers.select(&:overdue?) if @only_overdue
+    @name_query = params[:nome].to_s.squish
+    @monthly_customers = @monthly_customers.select { |customer| customer.name_matches?(@name_query) } if @name_query.present?
   end
 
   def new
