@@ -1,4 +1,5 @@
-<%# Totais por forma e origem e a lista de cada recebimento do turno %>
+<%# Totais por forma e origem e a lista de cada recebimento do turno.
+    show_tickets: false omite a lista de saídas de tickets. %>
 <% by_source = receipts.totals_by_source %>
 <% totals = receipts.totals %>
 <table class="table shift-totals">
@@ -33,7 +34,7 @@
 <% monthly_payments = receipts.monthly_payments.includes(:monthly_customer).order(:paid_at) %>
 <% other_receipts = receipts.other_receipts.order(:received_at) %>
 
-<% if tickets.any? %>
+<% if local_assigns.fetch(:show_tickets, true) && tickets.any? %>
   <div class="list-header"><h2>Saídas de tickets</h2></div>
   <table class="table compact">
     <thead>
