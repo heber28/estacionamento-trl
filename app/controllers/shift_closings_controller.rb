@@ -74,7 +74,8 @@ class ShiftClosingsController < ApplicationController
     def load_open_shift
       @operators = User.ordered if current_user.admin?
       receipts = @shift_closing.receipts
-      @counts = { parking: receipts.tickets.count, monthly: receipts.monthly_payments.count }
+      @counts = { parking: receipts.tickets.count, monthly: receipts.monthly_payments.count,
+                 other: receipts.other_receipts.count }
     end
 
     def parse_date(value)

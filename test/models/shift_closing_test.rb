@@ -25,15 +25,17 @@ class ShiftClosingTest < ActiveSupport::TestCase
     MonthlyPayment.create!(monthly_customer: monthly_customers(:maria), user: @operator, amount: 350,
       payment_method: "debit", reference_month: 1.month.from_now.to_date.beginning_of_month, paid_at: Time.current)
 
+    OtherReceipt.create!(user: @operator, description: "Chave perdida", amount: 8)
+
     closing = ShiftClosing.create!(user: @operator, counted_cash: 10)
 
     assert_equal first.closed_at, closing.opened_at
-    assert_equal 0, closing.expected_cash
+    assert_equal 8, closing.expected_cash
     assert_equal 350, closing.expected_debit
     assert_equal 0, closing.expected_pix
-    assert_equal 1, closing.receipts_count
-    assert_equal 10, closing.cash_difference
-    assert_equal({ parking: {}, monthly: { "debit" => 350 } }, closing.receipts.totals_by_source)
+    assert_equal 2, closing.receipts_count
+    assert_equal 2, closing.cash_difference
+    assert_equal({ parking: {}, monthly: { "debit" => 350 }, other: { "cash" => 8 } }, closing.receipts.totals_by_source)
   end
 
   test "only counts the operator's own receipts" do

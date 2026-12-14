@@ -73,6 +73,7 @@
 
 <% tickets = receipts.tickets.includes(:payments, :monthly_customer).order(:exited_at) %>
 <% monthly_payments = receipts.monthly_payments.includes(:monthly_customer).order(:paid_at) %>
+<% other_receipts = receipts.other_receipts.order(:received_at) %>
 
 <% if tickets.any? %>
   <div class="list-header"><h2>Saídas de tickets</h2></div>
@@ -113,6 +114,24 @@
           <td><%= l payment.reference_month, format: :month_year %></td>
           <td><%= payment.human_payment_method %></td>
           <td class="num"><%= number_to_currency payment.amount %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<% if other_receipts.any? %>
+  <div class="list-header"><h2>Outros recebimentos</h2></div>
+  <table class="table compact">
+    <thead>
+      <tr><th>Horário</th><th>Descrição</th><th class="num">Valor</th></tr>
+    </thead>
+    <tbody>
+      <% other_receipts.each do |receipt| %>
+        <tr>
+          <td><%= l receipt.received_at, format: :short %></td>
+          <td><%= receipt.description %></td>
+          <td class="num"><%= number_to_currency receipt.amount %></td>
         </tr>
       <% end %>
     </tbody>

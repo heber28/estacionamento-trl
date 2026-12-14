@@ -118,6 +118,9 @@ pt-BR:
       monthly_vehicle:
         one: "Veículo"
         other: "Veículos"
+      other_receipt:
+        one: "Outro recebimento"
+        other: "Outros recebimentos"
       payment:
         one: "Pagamento"
         other: "Pagamentos"
@@ -161,6 +164,11 @@ pt-BR:
       monthly_vehicle:
         plate: "Placa"
         description: "Modelo / cor"
+      other_receipt:
+        description: "Descrição"
+        amount: "Valor (R$)"
+        received_at: "Horário"
+        user: "Operador"
       shift_closing:
         counted_cash: "Dinheiro em caixa"
         notes: "Observações"
@@ -233,6 +241,9 @@ pt-BR:
     created: "Mensalidade de %{month} de %{name} recebida."
     destroyed: "Mensalidade de %{month} estornada."
     not_latest: "Só a última mensalidade recebida pode ser estornada."
+  other_receipts:
+    created: "Recebimento de %{amount} registrado."
+    destroyed: "Recebimento de %{amount} (%{description}) cancelado."
   shift_closings:
     created: "Turno fechado."
     created_for: "Turno de %{name} fechado."

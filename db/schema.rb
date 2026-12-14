@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_130000) do
   create_table "agreements", force: :cascade do |t|
     t.string "company_name", null: false
     t.integer "free_minutes", null: false
@@ -58,6 +58,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_120000) do
     t.datetime "updated_at", null: false
     t.index ["monthly_customer_id"], name: "index_monthly_vehicles_on_monthly_customer_id"
     t.index ["plate"], name: "index_monthly_vehicles_on_plate", unique: true
+  end
+
+  create_table "other_receipts", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "description", null: false
+    t.decimal "amount", precision: 10, scale: 2, null: false
+    t.datetime "received_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["received_at"], name: "index_other_receipts_on_received_at"
+    t.index ["user_id"], name: "index_other_receipts_on_user_id"
   end
 
   create_table "payments", force: :cascade do |t|
@@ -150,6 +161,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_120000) do
   add_foreign_key "monthly_payments", "monthly_customers"
   add_foreign_key "monthly_payments", "users"
   add_foreign_key "monthly_vehicles", "monthly_customers"
+  add_foreign_key "other_receipts", "users"
   add_foreign_key "payments", "tickets"
   add_foreign_key "sessions", "users"
   add_foreign_key "shift_closings", "users"

@@ -11,6 +11,7 @@ class ShiftClosingsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".shift-count-parking", text: "1 recebimento"
     assert_select ".shift-count-monthly", text: "0 recebimentos"
+    assert_select ".shift-count-other", text: "0 recebimentos"
     assert_select "input[name='shift_closing[counted_cash]']"
     assert_no_match "R$ 20,00", response.body
   end

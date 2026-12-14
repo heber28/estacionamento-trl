@@ -1,8 +1,8 @@
-# Tudo o que um operador recebeu num período: saídas de tickets e
-# mensalidades. O período vai de `from` (exclusivo; nulo = desde o
+# Tudo o que um operador recebeu num período: saídas de tickets, mensalidades
+# e outros recebimentos. O período vai de `from` (exclusivo; nulo = desde o
 # início) até `to` (inclusivo), para que fechamentos seguidos não se sobreponham.
 class ShiftReceipts
-  SOURCES = %i[ parking monthly ].freeze
+  SOURCES = %i[ parking monthly other ].freeze
 
   attr_reader :user, :from, :to
 
@@ -24,11 +24,16 @@ class ShiftReceipts
     within(MonthlyPayment.where(user: user), :paid_at)
   end
 
-  # { parking: { "cash" => 10.0, ... }, monthly: {...} }
+  def other_receipts
+    within(OtherReceipt.where(user: user), :received_at)
+  end
+
+  # { parking: { "cash" => 10.0, ... }, monthly: {...}, other: { "cash" => ... } }
   def totals_by_source
     @totals_by_source ||= {
       parking: ticket_payments.group(:payment_method).sum(:amount),
-      monthly: monthly_payments.group(:payment_method).sum(:amount)
+      monthly: monthly_payments.group(:payment_method).sum(:amount),
+      other: other_receipts_by_method
     }
   end
 
@@ -40,10 +45,16 @@ class ShiftReceipts
   end
 
   def count
-    tickets.count + monthly_payments.count
+    tickets.count + monthly_payments.count + other_receipts.count
   end
 
   private
+    # Outros recebimentos são sempre em dinheiro
+    def other_receipts_by_method
+      total = other_receipts.sum(:amount)
+      total.zero? ? {} : { OtherReceipt::PAYMENT_METHOD => total }
+    end
+
     def within(scope, column)
       scope = scope.where(scope.arel_table[column].gt(from)) if from
       scope.where(column => ..to)

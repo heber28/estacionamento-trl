@@ -134,3 +134,19 @@
     </tbody>
   </table>
 <% end %>
+
+<% if @other_receipts.any? %>
+  <div class="list-header">
+    <h2>Outros recebimentos</h2>
+  </div>
+
+  <div class="summary">
+    <div class="summary-item total">
+      <span>Outros</span>
+      <strong><%= number_to_currency @other_receipts.sum(&:amount) %></strong>
+      <small><%= pluralize @other_receipts.size, "recebimento", plural: "recebimentos" %></small>
+    </div>
+  </div>
+
+  <%= render "other_receipts/table", other_receipts: @other_receipts, last_closed_at: @last_closed_at %>
+<% end %>
