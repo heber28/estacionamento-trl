@@ -28,7 +28,7 @@ pt-BR:
     currency:
       format:
         unit: ""
-        format: "%u %n"
+        format: "%n"
         separator: ","
         delimiter: "."
         precision: 2
