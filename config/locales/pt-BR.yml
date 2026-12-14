@@ -27,7 +27,7 @@ pt-BR:
       precision: 2
     currency:
       format:
-        unit: "R$"
+        unit: ""
         format: "%u %n"
         separator: ","
         delimiter: "."
@@ -148,7 +148,7 @@ pt-BR:
         name: "Nome"
         cpf: "CPF"
         phone: "Telefone"
-        monthly_fee: "Mensalidade (R$)"
+        monthly_fee: "Mensalidade"
         due_day: "Dia do vencimento"
         started_on: "Início"
         notes: "Observações"
@@ -159,7 +159,7 @@ pt-BR:
         description: "Modelo / cor"
       monthly_payment:
         reference_month: "Mês de referência"
-        amount: "Valor (R$)"
+        amount: "Valor"
         payment_method: "Forma de pagamento"
         paid_at: "Recebida em"
         user: "Recebida por"
@@ -168,7 +168,7 @@ pt-BR:
         description: "Modelo / cor"
       other_receipt:
         description: "Descrição"
-        amount: "Valor (R$)"
+        amount: "Valor"
         payment_method: "Forma de pagamento"
         received_at: "Horário"
         user: "Operador"

@@ -80,7 +80,7 @@
         <%= form.hidden_field :agreement_id, value: @agreement&.id if @agreement %>
 
         <fieldset class="payment-split">
-          <legend>Valor recebido (R$)</legend>
+          <legend>Valor recebido</legend>
           <small class="muted">Toque numa forma para preencher o que falta. Para dividir, digite a primeira parte e toque na outra forma. Em dinheiro, informe o valor entregue para ver o troco.</small>
           <% Payment.method_options.each do |label, method| %>
             <div class="payment-row">

@@ -64,15 +64,15 @@ export default class extends Controller {
       status.textContent = "Nada a cobrar."
       status.classList.add("ok")
     } else if (remaining < 0) {
-      status.textContent = `Recebido ${this.formatMoney(total)}: passa ${this.formatMoney(-remaining)} do valor devido.`
+      status.textContent = `Recebido ${this.formatNumber(total)}: passa ${this.formatNumber(-remaining)} do valor devido.`
       status.classList.add("error")
     } else if (missing && total > 0) {
-      status.textContent = `Recebido ${this.formatMoney(total)}. Falta ${this.formatMoney(remaining)}: será registrado como desconto.`
+      status.textContent = `Recebido ${this.formatNumber(total)}. Falta ${this.formatNumber(remaining)}: será registrado como desconto.`
       status.classList.add("warning")
     } else if (missing) {
-      status.textContent = `Falta receber ${this.formatMoney(remaining)}.`
+      status.textContent = `Falta receber ${this.formatNumber(remaining)}.`
     } else {
-      status.textContent = `Total recebido: ${this.formatMoney(total)}.`
+      status.textContent = `Total recebido: ${this.formatNumber(total)}.`
       status.classList.add("ok")
     }
   }
@@ -99,8 +99,8 @@ export default class extends Controller {
     if (change === null) return
 
     target.textContent = change < 0
-      ? `Entregue ${this.formatMoney(tendered)} é menos que os ${this.formatMoney(cash)} em dinheiro.`
-      : `Troco: ${this.formatMoney(change)}`
+      ? `Entregue ${this.formatNumber(tendered)} é menos que os ${this.formatNumber(cash)} em dinheiro.`
+      : `Troco: ${this.formatNumber(change)}`
   }
 
   remaining() {
@@ -118,9 +118,5 @@ export default class extends Controller {
 
   formatNumber(value) {
     return value.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-  }
-
-  formatMoney(value) {
-    return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
   }
 }
