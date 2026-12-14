@@ -20,6 +20,7 @@
         <%= form.submit "Dar saída", class: "btn btn-primary", name: nil %>
       </div>
     <% end %>
+    <p class="muted">Cliente perdeu o ticket? <%= link_to "Cadastrar ticket perdido", new_lost_ticket_path %></p>
 </section>
 
 <div class="list-header">
@@ -45,6 +46,9 @@
             <%= link_to ticket.number, ticket, class: "ticket-number" %>
             <% if ticket.monthly? %>
               <br><small class="muted">Mensalista <%= ticket.monthly_customer.name %></small>
+            <% end %>
+            <% if ticket.lost? %>
+              <br><small class="muted">Ticket perdido</small>
             <% end %>
           </td>
           <td><%= l ticket.entered_at, format: :short %></td>

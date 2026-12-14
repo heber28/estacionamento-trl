@@ -58,6 +58,9 @@
             <% if ticket.monthly? %>
               <br><small class="muted"><%= ticket.monthly_customer.name %></small>
             <% end %>
+            <% if ticket.lost? %>
+              <br><small class="muted">Ticket perdido</small>
+            <% end %>
           </td>
           <td>
             <% if ticket.monthly? %>

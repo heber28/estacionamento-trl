@@ -101,6 +101,8 @@ pt-BR:
           attributes:
             amount:
               above_due: "não pode ser maior que o valor devido"
+            entered_at:
+              in_future: "não pode ser no futuro"
             exited_at:
               before_entry: "não pode ser anterior à entrada"
             agreement:
@@ -207,6 +209,7 @@ pt-BR:
         agreement_free_minutes: "Tempo abonado"
         monthly_customer: "Mensalista"
         payments: "Pagamentos"
+        lost: "Ticket perdido"
       payment:
         amount: "Valor"
         tendered: "Valor entregue"
@@ -259,7 +262,15 @@ pt-BR:
     not_found: "Ticket \"%{number}\" não encontrado."
     invalid_number: "Número \"%{number}\" inválido. Confira o número e o dígito depois do hífen."
     cannot_destroy: "Tickets finalizados não podem ser excluídos."
+  lost_tickets:
+    created: "Ticket perdido %{number} cadastrado. Confira o valor e registre o pagamento."
+    exit_errors:
+      blank: "Informe o horário de saída."
+      in_future: "O horário de saída não pode ser no futuro."
+      before_entry: "O horário de saída não pode ser anterior à entrada."
+      shift_closed: "O horário de saída cai num turno seu que já foi fechado. Use um horário depois do último fechamento."
   checkouts:
     created: "Saída do ticket %{number} registrada."
     expired: "O valor foi atualizado porque a confirmação demorou. Confira e confirme novamente."
     already_checked_out: "Este ticket já foi finalizado."
+    lost_now: "O valor foi recalculado com a saída agora."

@@ -9,6 +9,7 @@ Rails.application.routes.draw do
     end
     resource :checkout, only: %i[ new create ]
   end
+  resources :lost_tickets, only: %i[ new create ]
   resources :price_tables
   resources :other_receipts, only: %i[ index create destroy ]
   resources :shift_closings, only: %i[ index show new create ]

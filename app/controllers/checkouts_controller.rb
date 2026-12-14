@@ -9,14 +9,21 @@ class CheckoutsController < ApplicationController
   before_action :ensure_parked
   before_action :set_agreement
 
+  # Ticket perdido: a saída é o horário informado no cadastro (`saida`)
   def new
-    @exited_at = Time.current
+    @exited_at = (Time.zone.at(params[:saida].to_i) if @ticket.lost? && params[:saida].present?) || Time.current
   end
 
   def create
     @exited_at = Time.zone.at(params[:exited_at].to_i)
 
-    unless confirmation_time_valid?(@exited_at)
+    if @ticket.lost?
+      if (error = @ticket.manual_exit_error(@exited_at, user: current_user))
+        @exited_at = Time.current
+        flash.now[:alert] = "#{t("lost_tickets.exit_errors.#{error}")} #{t("checkouts.lost_now")}"
+        return render :new, status: :unprocessable_content
+      end
+    elsif !confirmation_time_valid?(@exited_at)
       @exited_at = Time.current
       flash.now[:alert] = t("checkouts.expired")
       return render :new, status: :unprocessable_content

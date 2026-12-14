@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_150000) do
   create_table "agreements", force: :cascade do |t|
     t.string "company_name", null: false
     t.integer "free_minutes", null: false
@@ -139,6 +139,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_140000) do
     t.integer "agreement_id"
     t.integer "agreement_free_minutes"
     t.integer "monthly_customer_id"
+    t.boolean "lost", default: false, null: false
     t.index ["agreement_id"], name: "index_tickets_on_agreement_id"
     t.index ["entered_at"], name: "index_tickets_on_entered_at"
     t.index ["entry_user_id"], name: "index_tickets_on_entry_user_id"

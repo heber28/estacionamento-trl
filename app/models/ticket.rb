@@ -14,6 +14,7 @@ class Ticket < ApplicationRecord
   validates :entered_at, presence: true
   validate :price_table_present
   validate :monthly_customer_can_enter, on: :create, if: :monthly?
+  validate :lost_entry_not_in_future, on: :create, if: :lost?
 
   with_options if: :checked_out? do
     validates :exit_user, presence: true
@@ -115,6 +116,21 @@ class Ticket < ApplicationRecord
     save
   end
 
+  # Saída informada à mão (ticket perdido). Retorna o motivo da recusa, ou
+  # nil se o horário serve: não pode ser futuro, anterior à entrada, nem cair
+  # num turno do operador que já foi fechado (o recebimento ficaria de fora).
+  def manual_exit_error(at, user:)
+    if at.nil?
+      :blank
+    elsif at > Time.current
+      :in_future
+    elsif entered_at && at < entered_at
+      :before_entry
+    elsif ShiftClosing.covers?(user, at)
+      :shift_closed
+    end
+  end
+
   def discount
     return 0 unless amount && amount_due
 
@@ -164,6 +180,10 @@ class Ticket < ApplicationRecord
     def monthly_without_charges
       errors.add(:base, :monthly_with_agreement) if agreement
       errors.add(:base, :monthly_with_payments) if payments.any?
+    end
+
+    def lost_entry_not_in_future
+      errors.add(:entered_at, :in_future) if entered_at && entered_at > Time.current
     end
 
     def agreement_active

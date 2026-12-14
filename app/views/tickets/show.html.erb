@@ -11,6 +11,7 @@
     <span class="badge <%= @ticket.parked? ? "badge-info" : "badge-muted" %>">
       <%= @ticket.parked? ? "No pátio" : "Finalizado" %>
     </span>
+    <% if @ticket.lost? %><span class="badge badge-danger">Ticket perdido</span><% end %>
   </h1>
   <div class="header-actions" data-controller="print">
     <%= link_to "Imprimir", "#", class: "btn", data: { action: "print#print" } %>

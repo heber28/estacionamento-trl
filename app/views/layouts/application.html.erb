@@ -29,7 +29,7 @@
         <nav class="main-nav">
           <%= link_to "Entrada", new_ticket_path, class: ("active" if controller_name == "tickets" && (action_name.in?(%w[new create]) || params[:entrada].present?)) %>
           <% if current_user %>
-            <%= link_to "Pátio", tickets_path, class: ("active" if (controller_name == "tickets" && action_name.in?(%w[index lookup show]) && params[:entrada].blank?) || controller_name == "checkouts") %>
+            <%= link_to "Pátio", tickets_path, class: ("active" if (controller_name == "tickets" && action_name.in?(%w[index lookup show]) && params[:entrada].blank?) || controller_name.in?(%w[checkouts lost_tickets])) %>
             <%= link_to "Outros", other_receipts_path, title: "Outros recebimentos", class: ("active" if controller_name == "other_receipts") %>
             <%= link_to "Histórico", history_tickets_path, class: ("active" if action_name == "history") %>
             <%= link_to PriceTable.model_name.human(count: 2), price_tables_path,
