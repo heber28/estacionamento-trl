@@ -222,8 +222,22 @@ td .agreement-note { color: var(--muted); }
   .print-only { display: block; }
   body { background: #fff; }
   main.container { padding: 0; }
-  .ticket-print { border: none; margin: 0 auto; }
+
+  /* Ticket: impressora térmica de 80 mm (72 mm úteis), tudo em preto */
+  .ticket-print { page: ticket; width: 100%; max-width: 72mm; margin: 0 auto; padding: 0; border: none; color: #000;
+    font-size: 11pt; line-height: 1.35; }
+  .ticket-print .ticket-title { letter-spacing: .04em; }
+  .ticket-print .ticket-label { margin-top: 2mm; }
+  .ticket-print .ticket-big-number { margin-bottom: 2mm; font-size: 12mm; line-height: 1.2; letter-spacing: .04em; white-space: nowrap; }
+  .ticket-print .ticket-barcode { margin: 0 0 3mm; padding-bottom: 3mm; border-color: #000; }
+  .ticket-print .ticket-barcode svg { height: 18mm; }
+  .ticket-print .ticket-monthly { text-align: center; }
+  .ticket-print .details { grid-template-columns: auto 1fr; gap: 1mm 3mm; }
+  .ticket-print .details dd { overflow-wrap: anywhere; }
+  .ticket-print .ticket-label, .ticket-print .details dt, .ticket-print .ticket-footer { color: #000; }
+  .ticket-print .ticket-footer { margin-top: 3mm; }
 }
+@page ticket { margin: 3mm 4mm; }
 
 /* ---------- Usuário / login ---------- */
 .user-menu { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 14px; }
