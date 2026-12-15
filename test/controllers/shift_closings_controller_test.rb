@@ -7,7 +7,7 @@ class ShiftClosingsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "closing screen shows the payments of the shift" do
-    OtherReceipt.create!(user: @operator, description: "Chave perdida", amount: 12, payment_method: "pix")
+    OtherReceipt.create!(user: @operator, receipt_type: "bath_fee", description: "Chave perdida", amount: 12, payment_method: "pix")
     get new_shift_closing_path
     assert_response :success
     assert_select ".shift-count-parking", text: "1 recebimento"

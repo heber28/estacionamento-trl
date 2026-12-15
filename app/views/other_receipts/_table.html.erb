@@ -2,6 +2,7 @@
   <thead>
     <tr>
       <th>Horário</th>
+      <th>Tipo</th>
       <th>Descrição</th>
       <th>Forma</th>
       <th>Operador</th>
@@ -13,6 +14,7 @@
     <% other_receipts.each do |receipt| %>
       <tr id="<%= dom_id receipt %>">
         <td><%= l receipt.received_at, format: "%H:%M" %></td>
+        <td><%= receipt.human_receipt_type || "—" %></td>
         <td><%= receipt.description %></td>
         <td><%= receipt.human_payment_method %></td>
         <td><%= receipt.user.name %></td>

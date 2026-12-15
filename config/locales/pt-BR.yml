@@ -167,6 +167,11 @@ pt-BR:
         plate: "Placa"
         description: "Modelo / cor"
       other_receipt:
+        receipt_type: "Tipo de recebimento"
+        receipt_types:
+          bath_fee: "Taxa de banho"
+          debt_statement: "Demonstrativo de débito"
+          collection_document: "Documento de arrecadação"
         description: "Descrição"
         amount: "Valor"
         payment_method: "Forma de pagamento"

@@ -4,6 +4,7 @@ class OtherReceipt < ApplicationRecord
   belongs_to :user # quem recebeu
 
   enum :payment_method, Payment.payment_methods, validate: true
+  enum :receipt_type, { bath_fee: 0, debt_statement: 1, collection_document: 2 }, validate: true
 
   normalizes :description, with: ->(description) { description.squish }
 
@@ -14,6 +15,19 @@ class OtherReceipt < ApplicationRecord
   before_validation { self.received_at ||= Time.current }
 
   scope :received_on, ->(date) { where(received_at: date.in_time_zone.all_day) }
+
+  def self.receipt_type_options
+    receipt_types.keys.map { |key| [ human_receipt_type(key), key ] }
+  end
+
+  def self.human_receipt_type(key)
+    I18n.t("activerecord.attributes.other_receipt.receipt_types.#{key}")
+  end
+
+  # Nulo nos recebimentos lançados antes de existir o tipo
+  def human_receipt_type
+    self.class.human_receipt_type(receipt_type) if receipt_type
+  end
 
   def human_payment_method
     Payment.human_payment_method(payment_method)

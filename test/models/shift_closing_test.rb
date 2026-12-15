@@ -25,8 +25,8 @@ class ShiftClosingTest < ActiveSupport::TestCase
     MonthlyPayment.create!(monthly_customer: monthly_customers(:maria), user: @operator, amount: 350,
       payment_method: "debit", reference_month: 1.month.from_now.to_date.beginning_of_month, paid_at: Time.current)
 
-    OtherReceipt.create!(user: @operator, description: "Chave perdida", amount: 8, payment_method: "cash")
-    OtherReceipt.create!(user: @operator, description: "Aluguel de vaga", amount: 40, payment_method: "credit")
+    OtherReceipt.create!(user: @operator, receipt_type: "bath_fee", description: "Chave perdida", amount: 8, payment_method: "cash")
+    OtherReceipt.create!(user: @operator, receipt_type: "bath_fee", description: "Aluguel de vaga", amount: 40, payment_method: "credit")
 
     closing = ShiftClosing.create!(user: @operator, counted_cash: 10)
 

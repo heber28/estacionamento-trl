@@ -10,7 +10,8 @@ class OtherReceiptsController < ApplicationController
   end
 
   def create
-    @other_receipt = OtherReceipt.new(description: params.dig(:other_receipt, :description),
+    @other_receipt = OtherReceipt.new(receipt_type: params.dig(:other_receipt, :receipt_type),
+      description: params.dig(:other_receipt, :description),
       payment_method: params.dig(:other_receipt, :payment_method), user: current_user)
     amount = parse_money(params.dig(:other_receipt, :amount))
 

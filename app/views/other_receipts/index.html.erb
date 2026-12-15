@@ -10,8 +10,12 @@
   <%= form_with model: @other_receipt, class: "form", data: { turbo_submits_with: "Registrando…" } do |form| %>
     <%= render "shared/errors", record: @other_receipt %>
     <div class="field">
+      <%= form.label :receipt_type %>
+      <%= form.select :receipt_type, OtherReceipt.receipt_type_options, { prompt: true }, required: true, autofocus: true %>
+    </div>
+    <div class="field">
       <%= form.label :description %>
-      <%= form.text_field :description, required: true, maxlength: 200, autocomplete: "off", autofocus: true %>
+      <%= form.text_field :description, required: true, maxlength: 200, autocomplete: "off" %>
     </div>
     <div class="field">
       <%= form.label :amount %>
