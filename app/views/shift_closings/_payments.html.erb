@@ -85,14 +85,15 @@
   <div class="list-header"><h2>Outros recebimentos</h2></div>
   <table class="table compact">
     <thead>
-      <tr><th>Horário</th><th>Tipo</th><th>Descrição</th><th>Forma</th><th class="num">Valor</th></tr>
+      <tr><th>Horário</th><th>Tipo</th><th>Nº do documento</th><th>Descrição</th><th>Forma</th><th class="num">Valor</th></tr>
     </thead>
     <tbody>
       <% other_receipts.each do |receipt| %>
         <tr>
           <td><%= l receipt.received_at, format: :short %></td>
           <td><%= receipt.human_receipt_type || "—" %></td>
-          <td><%= receipt.description %></td>
+          <td><%= receipt.document_number || "—" %></td>
+          <td><%= receipt.description.presence || "—" %></td>
           <td><%= receipt.human_payment_method %></td>
           <td class="num"><%= number_to_currency receipt.amount %></td>
         </tr>

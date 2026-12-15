@@ -8,7 +8,7 @@ class OtherReceiptsControllerTest < ActionDispatch::IntegrationTest
 
   test "operator registers a receipt" do
     assert_difference("OtherReceipt.count") do
-      post other_receipts_path, params: { other_receipt: { receipt_type: "bath_fee", description: "Chave perdida", amount: "R$ 25,50", payment_method: "pix" } }
+      post other_receipts_path, params: { other_receipt: { receipt_type: "bath_fee", document_number: "00123-4", description: "Chave perdida", amount: "R$ 25,50", payment_method: "pix" } }
     end
     assert_redirected_to other_receipts_path
     receipt = OtherReceipt.last
@@ -21,14 +21,22 @@ class OtherReceiptsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".alert-success", text: money_text("Recebimento de %s registrado.", 25.5)
     assert_select "table.other-receipts td", text: "Chave perdida"
     assert_select "table.other-receipts td", text: "Taxa de banho"
+    assert_select "table.other-receipts td", text: "00123-4"
     assert_select "table.other-receipts button", text: "Cancelar", count: 0
   end
 
-  test "invalid amount or missing description is not saved" do
+  test "receipt without description is registered and canceled by its type" do
+    assert_difference("OtherReceipt.count") do
+      post other_receipts_path, params: { other_receipt: { receipt_type: "bath_fee", description: "", amount: "10", payment_method: "cash" } }
+    end
+    sign_in_as users(:admin)
+    delete other_receipt_path(OtherReceipt.last)
+    assert_match money_text("Recebimento de %s (Taxa de banho) cancelado.", 10), flash[:notice]
+  end
+
+  test "invalid amount, payment method or type is not saved" do
     assert_no_difference("OtherReceipt.count") do
       post other_receipts_path, params: { other_receipt: { receipt_type: "bath_fee", description: "Chave", amount: "abc", payment_method: "cash" } }
-      assert_response :unprocessable_content
-      post other_receipts_path, params: { other_receipt: { receipt_type: "bath_fee", description: "", amount: "10", payment_method: "cash" } }
       assert_response :unprocessable_content
       post other_receipts_path, params: { other_receipt: { receipt_type: "bath_fee", description: "Chave", amount: "", payment_method: "cash" } }
       assert_response :unprocessable_content

@@ -3,6 +3,7 @@
     <tr>
       <th>Horário</th>
       <th>Tipo</th>
+      <th>Nº do documento</th>
       <th>Descrição</th>
       <th>Forma</th>
       <th>Operador</th>
@@ -15,7 +16,8 @@
       <tr id="<%= dom_id receipt %>">
         <td><%= l receipt.received_at, format: "%H:%M" %></td>
         <td><%= receipt.human_receipt_type || "—" %></td>
-        <td><%= receipt.description %></td>
+        <td><%= receipt.document_number || "—" %></td>
+        <td><%= receipt.description.presence || "—" %></td>
         <td><%= receipt.human_payment_method %></td>
         <td><%= receipt.user.name %></td>
         <td class="num"><%= number_to_currency receipt.amount %></td>
@@ -25,7 +27,7 @@
               <small class="muted" title="Já entrou num fechamento de turno">Turno fechado</small>
             <% else %>
               <%= button_to "Cancelar", other_receipt_path(receipt), method: :delete, class: "btn btn-sm btn-danger",
-                    form: { data: { turbo_confirm: "Cancelar o recebimento de #{number_to_currency receipt.amount} (#{receipt.description})?" } } %>
+                    form: { data: { turbo_confirm: "Cancelar o recebimento de #{number_to_currency receipt.amount} (#{receipt.label})?" } } %>
             <% end %>
           </td>
         <% end %>

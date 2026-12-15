@@ -7,12 +7,17 @@ class OtherReceipt < ApplicationRecord
   enum :receipt_type, { bath_fee: 0, debt_statement: 1, collection_document: 2 }, validate: true
 
   normalizes :description, with: ->(description) { description.squish }
+  normalizes :document_number, with: ->(number) { number.squish.presence }
 
-  validates :description, presence: true, length: { maximum: 200 }
+  validates :description, length: { maximum: 200 }
+  validates :document_number, length: { maximum: 50 }
   validates :amount, numericality: { greater_than: 0 }
   validates :received_at, presence: true
 
-  before_validation { self.received_at ||= Time.current }
+  before_validation do
+    self.received_at ||= Time.current
+    self.description ||= "" # opcional, mas a coluna não aceita nulo
+  end
 
   scope :received_on, ->(date) { where(received_at: date.in_time_zone.all_day) }
 
@@ -27,6 +32,11 @@ class OtherReceipt < ApplicationRecord
   # Nulo nos recebimentos lançados antes de existir o tipo
   def human_receipt_type
     self.class.human_receipt_type(receipt_type) if receipt_type
+  end
+
+  # Como o recebimento é citado nas mensagens: a descrição ou, sem ela, o tipo
+  def label
+    description.presence || human_receipt_type
   end
 
   def human_payment_method

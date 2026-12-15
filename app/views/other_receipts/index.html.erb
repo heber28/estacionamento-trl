@@ -14,8 +14,14 @@
       <%= form.select :receipt_type, OtherReceipt.receipt_type_options, { prompt: true }, required: true, autofocus: true %>
     </div>
     <div class="field">
+      <%= form.label :document_number %>
+      <%= form.text_field :document_number, maxlength: 50, autocomplete: "off" %>
+      <small>Opcional.</small>
+    </div>
+    <div class="field">
       <%= form.label :description %>
-      <%= form.text_field :description, required: true, maxlength: 200, autocomplete: "off" %>
+      <%= form.text_field :description, maxlength: 200, autocomplete: "off" %>
+      <small>Opcional.</small>
     </div>
     <div class="field">
       <%= form.label :amount %>

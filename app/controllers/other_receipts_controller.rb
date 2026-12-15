@@ -11,6 +11,7 @@ class OtherReceiptsController < ApplicationController
 
   def create
     @other_receipt = OtherReceipt.new(receipt_type: params.dig(:other_receipt, :receipt_type),
+      document_number: params.dig(:other_receipt, :document_number),
       description: params.dig(:other_receipt, :description),
       payment_method: params.dig(:other_receipt, :payment_method), user: current_user)
     amount = parse_money(params.dig(:other_receipt, :amount))
@@ -38,7 +39,7 @@ class OtherReceiptsController < ApplicationController
     else
       receipt.destroy!
       redirect_back_or_to other_receipts_path, status: :see_other,
-        notice: t("other_receipts.destroyed", description: receipt.description,
+        notice: t("other_receipts.destroyed", description: receipt.label,
                                               amount: helpers.number_to_currency(receipt.amount))
     end
   end
