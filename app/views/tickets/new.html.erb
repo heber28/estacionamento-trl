@@ -5,16 +5,16 @@
 
   <%= render "shared/errors", record: @ticket %>
 
-  <%# Um só envio: com o código do mensalista, ticket de mensalista; em branco, ticket comum %>
-  <%= form_with url: tickets_path, class: "entry-form", data: { turbo_submits_with: "Emitindo…" } do |form| %>
-    <div class="monthly-entry">
-      <%= form.label :monthly_customer_code, "Mensalista" %>
-      <%= form.text_field :monthly_customer_code, value: @monthly_customer_code, autocomplete: "off", autofocus: true,
-            inputmode: "numeric", pattern: "[0-9 ]*", maxlength: 12, placeholder: "0000",
-            title: "Código do mensalista", class: "number-input" %>
-      <small class="muted">Código do mensalista. Deixe em branco para um ticket comum.</small>
-    </div>
-    <%= form.button "Emitir ticket", class: "btn btn-emit", name: nil, disabled: @price_table.nil? %>
+  <%= button_to "Emitir ticket", tickets_path, class: "btn btn-emit", disabled: @price_table.nil?,
+        form: { data: { turbo_submits_with: "Emitindo…" } } %>
+
+  <%# Mensalista: botão separado, com o código %>
+  <%= form_with url: tickets_path, class: "monthly-entry", data: { turbo_submits_with: "Emitindo…" } do |form| %>
+    <%= form.label :monthly_customer_code, "Mensalista" %>
+    <%= form.text_field :monthly_customer_code, value: @monthly_customer_code, required: true, autocomplete: "off",
+          autofocus: true, inputmode: "numeric", pattern: "[0-9 ]*", maxlength: 12, placeholder: "Código (0000)",
+          title: "Código do mensalista", class: "number-input" %>
+    <%= form.submit "Entrada de mensalista", class: "btn", name: nil, disabled: @price_table.nil? %>
   <% end %>
 
   <% if @price_table %>
