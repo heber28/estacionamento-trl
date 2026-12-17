@@ -31,6 +31,30 @@ module ShiftClosingsHelper
     end
   end
 
+  # Dados guardados numa correção, antes ou depois
+  def correction_summary(correction, data)
+    return "—" if data.nil?
+
+    correction.ticket? ? correction_ticket_summary(data) : correction_receipt_summary(data)
+  end
+
+  # "20,00 (Dinheiro 15,00 + Pix 5,00)"
+  def correction_ticket_summary(data)
+    return "Mensalista" if data["monthly_customer"]
+
+    text = number_to_currency(data["amount"])
+    payments = data["payments"].map { |p| "#{Payment.human_payment_method(p["method"])} #{number_to_currency p["amount"]}" }
+    payments.any? ? "#{text} (#{payments.join(" + ")})" : text
+  end
+
+  # "Taxa de banho nº 123, Caminhoneiro: 10,00 (Dinheiro)"
+  def correction_receipt_summary(data)
+    text = OtherReceipt.human_receipt_type(data["receipt_type"]) if data["receipt_type"]
+    text = [ text, ("nº #{data["document_number"]}" if data["document_number"]) ].compact.join(" ")
+    text = [ text.presence, data["description"].presence ].compact.join(", ")
+    "#{text.presence || "—"}: #{number_to_currency data["amount"]} (#{Payment.human_payment_method(data["payment_method"])})"
+  end
+
   def shift_period(closing)
     from = closing.opened_at ? l(closing.opened_at, format: :short) : "o início"
     "#{from} a #{l closing.closed_at, format: :short}"

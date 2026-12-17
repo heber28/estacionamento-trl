@@ -6,6 +6,9 @@
   <h1>Fechamento de turno — <%= closing.user.name %></h1>
   <div class="header-actions" data-controller="print">
     <%= link_to "Imprimir", "#", class: "btn", data: { action: "print#print" } %>
+    <% if current_user.admin? %>
+      <%= link_to "Incluir ticket", new_shift_ticket_path(shift_closing_id: closing), class: "btn" %>
+    <% end %>
     <%= link_to "Fechamentos", shift_closings_path(date: closing.closed_at.to_date), class: "btn" %>
   </div>
 </div>
@@ -43,4 +46,5 @@
 <% end %>
 
 <%= render "payments", receipts: receipts %>
+<%= render "corrections", receipts: receipts %>
 </div>

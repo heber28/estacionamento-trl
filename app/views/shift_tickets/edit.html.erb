@@ -1,0 +1,59 @@
+<% content_for :title, "Corrigir ticket #{@ticket.number}" %>
+
+<div class="checkout">
+  <div class="page-header">
+    <h1>Corrigir ticket <span class="ticket-number"><%= @ticket.number %></span></h1>
+    <%= link_to "Ver ticket", ticket_path(@ticket), class: "btn" %>
+  </div>
+
+  <%= render "shared/errors", record: @ticket %>
+
+  <section class="card checkout-facts">
+    <div><span>Operador</span><strong><%= @ticket.exit_user.name %></strong></div>
+    <div><span>Permanência</span><strong><%= format_minutes @ticket.duration_minutes %></strong></div>
+    <div><span>Entrada</span><strong><%= l @ticket.entered_at, format: :short %></strong></div>
+    <div><span>Saída</span><strong><%= l @ticket.exited_at, format: :short %></strong></div>
+  </section>
+
+  <% if ShiftClosing.covers?(@ticket.exit_user, @ticket.exited_at) %>
+    <p class="muted">Este turno já foi fechado: os valores esperados e a diferença de caixa serão recalculados.</p>
+  <% end %>
+
+  <% if @ticket.monthly? %>
+    <p class="muted">Ticket de mensalista: não há pagamento para alterar.</p>
+  <% else %>
+    <%# Depois de um erro mostra o que foi digitado; senão, o pagamento gravado %>
+    <% typed = params[:payments].present? %>
+    <% saved = typed ? [] : @ticket.payments %>
+    <% values = typed ? params[:payments] : saved.to_h { |p| [ p.payment_method, number_to_currency(p.amount) ] } %>
+    <% tendered = saved.find(&:cash?)&.tendered %>
+    <section class="card checkout-card">
+      <h2>Pagamento</h2>
+      <p class="amount-label">Valor devido</p>
+      <p class="amount"><%= number_to_currency @ticket.amount_due %></p>
+
+      <%= form_with url: shift_ticket_path(@ticket), method: :patch,
+            data: { controller: "payments", payments_due_value: @ticket.amount_due.to_f, payments_submitted_value: true } do |form| %>
+        <%= render "shared/payment_fields", form: form, values: values,
+              cash_tendered: typed ? params[:cash_tendered] : (number_to_currency(tendered) if tendered),
+              discount_reason: typed ? params[:discount_reason] : @ticket.discount_reason %>
+        <%= render "reason_field", form: form, id: "change_reason" %>
+        <div class="form-actions">
+          <%= form.submit "Salvar pagamento", class: "btn btn-primary" %>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
+
+  <section class="card checkout-card">
+    <h2>Apagar ticket</h2>
+    <p class="muted">O ticket sai do turno e dos totais. A correção fica registrada no turno.</p>
+    <%= form_with url: shift_ticket_path(@ticket), method: :delete,
+          data: { turbo_confirm: "Apagar o ticket #{@ticket.number}? Não dá para desfazer." } do |form| %>
+      <%= render "reason_field", form: form, id: "remove_reason" %>
+      <div class="form-actions">
+        <%= form.submit "Apagar ticket", class: "btn btn-danger" %>
+      </div>
+    <% end %>
+  </section>
+</div>

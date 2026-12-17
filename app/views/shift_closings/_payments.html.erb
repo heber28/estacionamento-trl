@@ -37,7 +37,7 @@
   <div class="list-header"><h2>Saídas de tickets</h2></div>
   <table class="table compact">
     <thead>
-      <tr><th>Ticket</th><th>Saída</th><th>Pagamento</th><th class="num">Recebido</th></tr>
+      <tr><th>Ticket</th><th>Saída</th><th>Pagamento</th><th class="num">Recebido</th><% if current_user.admin? %><th></th><% end %></tr>
     </thead>
     <tbody>
       <% tickets.each do |ticket| %>
@@ -55,6 +55,9 @@
             <% end %>
           </td>
           <td class="num"><%= number_to_currency ticket.amount %></td>
+          <% if current_user.admin? %>
+            <td class="actions"><%= link_to "Corrigir", edit_shift_ticket_path(ticket) %></td>
+          <% end %>
         </tr>
       <% end %>
     </tbody>
@@ -85,7 +88,7 @@
   <div class="list-header"><h2>Outros recebimentos</h2></div>
   <table class="table compact">
     <thead>
-      <tr><th>Horário</th><th>Tipo</th><th>Nº do documento</th><th>Descrição</th><th>Forma</th><th class="num">Valor</th></tr>
+      <tr><th>Horário</th><th>Tipo</th><th>Nº do documento</th><th>Descrição</th><th>Forma</th><th class="num">Valor</th><% if current_user.admin? %><th></th><% end %></tr>
     </thead>
     <tbody>
       <% other_receipts.each do |receipt| %>
@@ -96,6 +99,9 @@
           <td><%= receipt.description.presence || "—" %></td>
           <td><%= receipt.human_payment_method %></td>
           <td class="num"><%= number_to_currency receipt.amount %></td>
+          <% if current_user.admin? %>
+            <td class="actions"><%= link_to "Corrigir", edit_shift_other_receipt_path(receipt) %></td>
+          <% end %>
         </tr>
       <% end %>
     </tbody>

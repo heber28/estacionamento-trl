@@ -13,6 +13,12 @@ class ApplicationController < ActionController::Base
       Current.user
     end
 
+    # Tela do turno que contém o horário: o fechamento ou o turno em aberto
+    def shift_path_for(operator, time)
+      closing = ShiftClosing.covering(operator, time)
+      closing ? shift_closing_path(closing) : new_shift_closing_path(user_id: operator.id)
+    end
+
     def require_admin
       redirect_to root_path, alert: t("authorization.admin_only") unless current_user&.admin?
     end

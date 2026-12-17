@@ -3,7 +3,12 @@
 <div class="checkout">
   <div class="page-header">
     <h1>Fechar turno</h1>
-    <%= link_to "Fechamentos anteriores", shift_closings_path, class: "btn" %>
+    <div class="header-actions">
+      <% if current_user.admin? %>
+        <%= link_to "Incluir ticket", new_shift_ticket_path(user_id: @shift_closing.user_id), class: "btn" %>
+      <% end %>
+      <%= link_to "Fechamentos anteriores", shift_closings_path, class: "btn" %>
+    </div>
   </div>
 
   <% operator = @shift_closing.user %>
@@ -51,4 +56,5 @@
   <% end %>
 
   <%= render "payments", receipts: @receipts %>
+  <%= render "corrections", receipts: @receipts %>
 </div>

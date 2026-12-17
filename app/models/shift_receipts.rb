@@ -28,6 +28,11 @@ class ShiftReceipts
     within(OtherReceipt.where(user: user), :received_at)
   end
 
+  # Correções de admin em recebimentos deste período
+  def corrections
+    within(ShiftCorrection.where(operator: user), :received_at)
+  end
+
   # { parking: { "cash" => 10.0, ... }, monthly: {...}, other: {...} }
   def totals_by_source
     @totals_by_source ||= {

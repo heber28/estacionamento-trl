@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_120000) do
   create_table "agreements", force: :cascade do |t|
     t.string "company_name", null: false
     t.integer "free_minutes", null: false
@@ -127,6 +127,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_130000) do
     t.index ["user_id"], name: "index_shift_closings_on_user_id"
   end
 
+  create_table "shift_corrections", force: :cascade do |t|
+    t.integer "admin_id", null: false
+    t.integer "operator_id", null: false
+    t.integer "ticket_id"
+    t.integer "kind", null: false
+    t.string "reason", null: false
+    t.datetime "received_at", null: false
+    t.json "before_data"
+    t.json "after_data"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "other_receipt_id"
+    t.index ["admin_id"], name: "index_shift_corrections_on_admin_id"
+    t.index ["operator_id", "received_at"], name: "index_shift_corrections_on_operator_id_and_received_at"
+  end
+
   create_table "tickets", force: :cascade do |t|
     t.integer "price_table_id", null: false
     t.datetime "entered_at", null: false
@@ -170,6 +186,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_130000) do
   add_foreign_key "sessions", "users"
   add_foreign_key "shift_closings", "users"
   add_foreign_key "shift_closings", "users", column: "closed_by_id"
+  add_foreign_key "shift_corrections", "users", column: "admin_id"
+  add_foreign_key "shift_corrections", "users", column: "operator_id"
   add_foreign_key "tickets", "agreements"
   add_foreign_key "tickets", "monthly_customers"
   add_foreign_key "tickets", "price_tables"

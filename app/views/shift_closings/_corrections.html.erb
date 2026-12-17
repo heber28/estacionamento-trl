@@ -1,0 +1,24 @@
+<%# Correções feitas por administradores nos recebimentos do turno %>
+<% corrections = receipts.corrections.includes(:admin).order(:created_at) %>
+<% if corrections.any? %>
+  <div class="list-header"><h2>Correções</h2></div>
+  <table class="table compact shift-corrections">
+    <thead>
+      <tr><th>Recebimento</th><th>Correção</th><th>Antes</th><th>Depois</th><th>Motivo</th></tr>
+    </thead>
+    <tbody>
+      <% corrections.each do |correction| %>
+        <tr>
+          <td><%= correction.subject %></td>
+          <td>
+            <%= correction.human_kind %><br>
+            <small class="muted"><%= correction.admin.name %>, <%= l correction.created_at, format: :short %></small>
+          </td>
+          <td><%= correction_summary correction, correction.before_data %></td>
+          <td><%= correction_summary correction, correction.after_data %></td>
+          <td><%= correction.reason %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

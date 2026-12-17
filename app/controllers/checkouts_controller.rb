@@ -1,6 +1,6 @@
 # Saída de veículo: confirmação do valor e registro do pagamento.
 class CheckoutsController < ApplicationController
-  include MoneyParams
+  include PaymentParams
 
   # Tempo máximo entre mostrar o valor e confirmar a saída
   CONFIRMATION_WINDOW = 10.minutes
@@ -44,8 +44,7 @@ class CheckoutsController < ApplicationController
 
     def check_out_paying
       payments = payments_from_params
-      cash_tendered = parse_money(params[:cash_tendered])
-      @ticket.errors.add(:base, :invalid_tendered) if cash_tendered == :invalid
+      cash_tendered = cash_tendered_from_params
       return false if @ticket.errors.any?
 
       @ticket.check_out(at: @exited_at, payments: payments, cash_tendered: cash_tendered, user: current_user,
@@ -67,20 +66,6 @@ class CheckoutsController < ApplicationController
 
       scope = action_name == "new" ? Agreement.active : Agreement
       @agreement = scope.find_by(id: params[:agreement_id])
-    end
-
-    # Valor recebido em cada forma: { "cash" => 10, "pix" => 5 }. Formas em
-    # branco ficam de fora; um valor ilegível vira erro no ticket.
-    def payments_from_params
-      values = params.fetch(:payments, {}).permit(*Payment.payment_methods.keys).to_h
-      values.each_with_object({}) do |(method, text), payments|
-        value = parse_money(text)
-        if value == :invalid
-          @ticket.errors.add(:base, :invalid_payment_amount, method: Payment.human_payment_method(method))
-        elsif value
-          payments[method] = value
-        end
-      end
     end
 
     def confirmation_time_valid?(at)

@@ -1,0 +1,31 @@
+<%# Campos de pagamento de um ticket; o formulário usa o controller "payments" %>
+<fieldset class="payment-split">
+  <legend>Valor recebido</legend>
+  <small class="muted">Toque numa forma para preencher o que falta. Para dividir, digite a primeira parte e toque na outra forma. Em dinheiro, informe o valor entregue para ver o troco.</small>
+  <% Payment.method_options.each do |label, method| %>
+    <div class="payment-row">
+      <%= form.label "payments[#{method}]", label, for: "payments_#{method}" %>
+      <%= form.text_field "payments[#{method}]", id: "payments_#{method}", inputmode: "decimal", autocomplete: "off",
+            value: values && values[method], placeholder: "0,00", class: "money-input",
+            data: { payments_target: method == "cash" ? "amount cash" : "amount",
+                    action: "focus->payments#fill input->payments#update" } %>
+      <% if method == "cash" %>
+        <div class="cash-change">
+          <%= form.label :cash_tendered, "Valor entregue pelo cliente" %>
+          <%= form.text_field :cash_tendered, inputmode: "decimal", autocomplete: "off",
+                value: cash_tendered, placeholder: "0,00", class: "money-input",
+                data: { payments_target: "tendered", action: "input->payments#tender" } %>
+          <p class="change-due" data-payments-target="change" aria-live="polite" hidden></p>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+  <p class="payment-status" data-payments-target="status" aria-live="polite"></p>
+</fieldset>
+
+<div class="field" data-payments-target="reasonField">
+  <%= form.label :discount_reason, "Motivo do desconto" %>
+  <%= form.text_field :discount_reason, value: discount_reason, maxlength: 255,
+        placeholder: "Ex.: cliente sem troco, convênio, cortesia", data: { payments_target: "reason" } %>
+  <small>Obrigatório quando o valor recebido é menor que o devido.</small>
+</div>

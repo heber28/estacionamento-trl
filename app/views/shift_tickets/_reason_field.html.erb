@@ -1,0 +1,4 @@
+<div class="field">
+  <%= label_tag id, "Motivo da correção" %>
+  <%= text_field_tag :reason, params[:reason], id: id, required: true, maxlength: 255, autocomplete: "off" %>
+</div>

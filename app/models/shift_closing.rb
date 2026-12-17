@@ -23,6 +23,11 @@ class ShiftClosing < ApplicationRecord
     where(user: user).where(closed_at: time..).exists?
   end
 
+  # Fechamento que contém o recebimento feito pelo operador nesse horário
+  def self.covering(user, time)
+    where(user: user).where(closed_at: time..).order(:closed_at).first
+  end
+
   # { user_id => horário do último fechamento }, para checar vários recebimentos
   def self.last_closed_at_by_user
     group(:user_id).maximum(:closed_at)
@@ -35,6 +40,18 @@ class ShiftClosing < ApplicationRecord
 
   def receipts
     ShiftReceipts.new(user, from: opened_at, to: closed_at)
+  end
+
+  # O horário cai dentro deste turno?
+  def covers_time?(time)
+    (opened_at.nil? || time > opened_at) && time <= closed_at
+  end
+
+  # Refaz os valores esperados depois de uma correção nos tickets do turno.
+  # O dinheiro contado continua o que foi informado no fechamento.
+  def recalculate!
+    assign_totals
+    save!
   end
 
   def expected(method)
@@ -61,6 +78,10 @@ class ShiftClosing < ApplicationRecord
       self.opened_at = self.class.last_for(user)&.closed_at if user && opened_at.nil?
       return unless user
 
+      assign_totals
+    end
+
+    def assign_totals
       receipts.totals.each { |method, total| self["expected_#{method}"] = total }
       self.receipts_count = receipts.count
     end

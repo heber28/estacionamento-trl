@@ -77,6 +77,8 @@ pt-BR:
               repeated_plate: "A mesma placa foi informada mais de uma vez."
             started_on:
               locked: "não pode ser alterado depois que há mensalidades pagas"
+        shift_correction:
+          one_record: "A correção deve ser de um ticket ou de um recebimento."
         shift_closing:
           attributes:
             closed_at:
@@ -126,6 +128,9 @@ pt-BR:
       payment:
         one: "Pagamento"
         other: "Pagamentos"
+      shift_correction:
+        one: "Correção de turno"
+        other: "Correções de turno"
       shift_closing:
         one: "Fechamento de turno"
         other: "Fechamentos de turno"
@@ -178,6 +183,14 @@ pt-BR:
         payment_method: "Forma de pagamento"
         received_at: "Horário"
         user: "Operador"
+      shift_correction:
+        reason: "Motivo da correção"
+        kinds:
+          ticket_included: "Ticket incluído"
+          payment_changed: "Pagamento alterado"
+          ticket_removed: "Ticket apagado"
+          receipt_changed: "Recebimento alterado"
+          receipt_removed: "Recebimento excluído"
       shift_closing:
         counted_cash: "Dinheiro em caixa"
         notes: "Observações"
@@ -257,7 +270,22 @@ pt-BR:
   shift_closings:
     created: "Turno fechado."
     created_for: "Turno de %{name} fechado."
-    receipt_closed: "Não é possível: esse recebimento já entrou no fechamento de turno de %{name}."
+    receipt_closed: "Não é possível: esse recebimento já entrou no fechamento de turno de %{name}. Use Corrigir para alterar ou excluir com registro."
+  shift_corrections:
+    invalid_reason: "Informe o motivo da correção (até 255 caracteres)."
+    receipt_updated: "Recebimento de %{amount} corrigido."
+    receipt_removed: "Recebimento de %{amount} excluído do turno."
+  shift_tickets:
+    included: "Ticket %{number} incluído no turno."
+    updated: "Pagamento do ticket %{number} corrigido."
+    removed: "Ticket %{number} apagado do turno."
+    parked: "Este ticket ainda está no pátio. Registre a saída ou cancele o ticket."
+    errors:
+      not_parked: "Não há ticket no pátio com esse número. Confira o número e o dígito."
+      entry_blank: "Informe o horário de entrada."
+      exit_blank: "Informe o horário de saída."
+      before_entry: "O horário de saída não pode ser anterior à entrada."
+      outside_shift: "O horário de saída precisa estar dentro deste turno."
   users:
     created: "Usuário %{name} cadastrado."
     updated: "Usuário %{name} atualizado."

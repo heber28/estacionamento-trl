@@ -42,6 +42,10 @@ class Ticket < ApplicationRecord
     CheckDigit.parse(value, padding: NUMBER_PADDING)
   end
 
+  def self.format_number(id)
+    CheckDigit.format(id, padding: NUMBER_PADDING)
+  end
+
   def self.find_by_number(value)
     id = id_from_number(value)
     find_by(id: id) if id
@@ -62,7 +66,7 @@ class Ticket < ApplicationRecord
 
   # Número impresso no ticket e usado para dar a saída: "000142-7".
   def number
-    CheckDigit.format(id, padding: NUMBER_PADDING) if id
+    self.class.format_number(id) if id
   end
 
   # Número sem o hífen, para o código de barras ("000142-8" -> "0001428").
@@ -103,17 +107,21 @@ class Ticket < ApplicationRecord
     self.agreement = agreement
     self.agreement_free_minutes = agreement&.free_minutes
     self.amount_due = amount_at(at, agreement: agreement)
-    payments.each do |method, value|
-      self.payments.build(payment_method: method.to_s, amount: value) unless value.nil? || value.zero?
-    end
-    self.amount = self.payments.sum { |payment| payment.amount.to_d }
-    if cash_tendered
-      cash = self.payments.find(&:cash?)
-      cash ? cash.tendered = cash_tendered : errors_on_check_out << :tendered_without_cash
-    end
-    self.discount_reason = discounted? ? discount_reason.to_s.strip.presence : nil
+    assign_payments(payments, cash_tendered: cash_tendered, discount_reason: discount_reason)
     self.exit_user = user
     save
+  end
+
+  # Troca o pagamento de um ticket já finalizado; o valor devido não muda.
+  # Use por ShiftCorrection, que registra a alteração e recalcula o turno.
+  def correct_payments(payments: {}, cash_tendered: nil, discount_reason: nil)
+    return false unless checked_out?
+
+    transaction(requires_new: true) do
+      self.payments.destroy_all
+      assign_payments(payments, cash_tendered: cash_tendered, discount_reason: discount_reason)
+      save || raise(ActiveRecord::Rollback)
+    end || false
   end
 
   # Saída informada à mão (ticket perdido). Retorna o motivo da recusa, ou
@@ -142,6 +150,18 @@ class Ticket < ApplicationRecord
   end
 
   private
+    def assign_payments(values, cash_tendered:, discount_reason:)
+      values.each do |method, value|
+        payments.build(payment_method: method.to_s, amount: value) unless value.nil? || value.zero?
+      end
+      self.amount = payments.sum { |payment| payment.amount.to_d }
+      if cash_tendered
+        cash = payments.find(&:cash?)
+        cash ? cash.tendered = cash_tendered : errors_on_check_out << :tendered_without_cash
+      end
+      self.discount_reason = discounted? ? discount_reason.to_s.strip.presence : nil
+    end
+
     def set_entry_defaults
       self.entered_at ||= Time.current
       self.price_table ||= PriceTable.current
