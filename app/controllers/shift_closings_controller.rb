@@ -4,6 +4,7 @@ class ShiftClosingsController < ApplicationController
   include MoneyParams
 
   before_action :set_shift_closing, only: :show
+  before_action :require_admin, only: :report
 
   # Fechamentos de um dia. Operadores veem só os próprios.
   def index
@@ -20,6 +21,11 @@ class ShiftClosingsController < ApplicationController
   end
 
   def show
+  end
+
+  # Resumo de todos os turnos fechados num dia (admin)
+  def report
+    @report = DayShiftsReport.new(parse_date(params[:date]) || Date.current)
   end
 
   # Admin pode fechar o turno de outro operador (?user_id=)

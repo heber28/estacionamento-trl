@@ -13,7 +13,14 @@ module ShiftClosingsHelper
 
   # "Confere", "Sobra de R$ 2,00" ou "Falta de R$ 5,00"
   def cash_difference_label(closing)
-    difference = closing.cash_difference
+    money_difference_label(closing.cash_difference)
+  end
+
+  def cash_difference_class(closing)
+    money_difference_class(closing.cash_difference)
+  end
+
+  def money_difference_label(difference)
     if difference.zero?
       "Confere"
     elsif difference.positive?
@@ -23,8 +30,7 @@ module ShiftClosingsHelper
     end
   end
 
-  def cash_difference_class(closing)
-    difference = closing.cash_difference
+  def money_difference_class(difference)
     if difference.zero? then "ok"
     elsif difference.positive? then "warning"
     else "error"

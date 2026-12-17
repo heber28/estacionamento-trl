@@ -300,6 +300,8 @@ code { font-family: ui-monospace, monospace; font-size: 13px; background: #f1f5f
 .shift-totals { margin-bottom: 8px; }
 .shift-totals .total-row td { background: #fafbfc; }
 .header-actions .search-form { margin: 0; }
+.day-report tfoot td { border-top: 2px solid var(--border); background: #fafbfc; }
+.day-report-note { margin: -8px 0 16px; }
 
 /* Comprovante do fechamento: impressora térmica de 80 mm (72 mm úteis) */
 @page shift-receipt { margin: 3mm 4mm; }

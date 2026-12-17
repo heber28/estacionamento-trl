@@ -11,6 +11,9 @@
       <% end %>
       <%= form.submit "Ver", class: "btn", name: nil %>
     <% end %>
+    <% if current_user.admin? %>
+      <%= link_to "Resumo do dia", report_shift_closings_path(date: @date), class: "btn" %>
+    <% end %>
     <%= link_to (@operator && @operator != current_user ? "Fechar turno de #{@operator.name}" : "Fechar turno"),
           new_shift_closing_path(user_id: (@operator.id if @operator && @operator != current_user)), class: "btn btn-primary" %>
   </div>

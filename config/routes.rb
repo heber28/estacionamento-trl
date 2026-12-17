@@ -12,7 +12,9 @@ Rails.application.routes.draw do
   resources :lost_tickets, only: %i[ new create ]
   resources :price_tables
   resources :other_receipts, only: %i[ index create destroy ]
-  resources :shift_closings, only: %i[ index show new create ]
+  resources :shift_closings, only: %i[ index show new create ] do
+    get :report, on: :collection
+  end
   resources :shift_other_receipts, only: %i[ edit update destroy ]
   resources :shift_tickets, only: %i[ new create edit update destroy ]
   resources :agreements, only: %i[ index new create edit update ]
