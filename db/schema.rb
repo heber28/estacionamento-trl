@@ -10,13 +10,14 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_160000) do
   create_table "convenios", force: :cascade do |t|
     t.string "empresa", null: false
-    t.integer "minutos_abonados", null: false
+    t.integer "minutos_abonados"
     t.boolean "ativo", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "sem_limite", default: false, null: false
     t.index ["empresa"], name: "index_convenios_on_empresa", unique: true
   end
 

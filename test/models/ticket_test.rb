@@ -261,6 +261,21 @@ class TicketTest < ActiveSupport::TestCase
     assert_empty ticket.payments
   end
 
+  test "unlimited agreement covers any stay" do
+    tabelas_de_preco(:current).update!(tolerance_minutes: 0)
+    ticket = Ticket.create!(entry_user: usuarios(:operator), entered_at: 5.days.ago)
+    agreement = Convenio.create!(company_name: "Hotel Central", unlimited: true)
+    assert_operator ticket.amount_at, :>, 0
+    assert ticket.check_out(at: Time.current, user: usuarios(:operator), agreement: agreement)
+
+    agreement.update!(unlimited: false, free_minutes: 60) # não altera quem já saiu
+    ticket = Ticket.find(ticket.id)
+    assert ticket.agreement_unlimited?
+    assert_equal 0, ticket.billable_minutes
+    assert_equal 0, ticket.amount_due
+    assert_empty ticket.payments
+  end
+
   test "keeps the free time even if the agreement changes later" do
     ticket = tickets(:parked)
     ticket.check_out(at: Time.current, payments: { "cash" => 10 }, user: usuarios(:operator), agreement: convenios(:acme))

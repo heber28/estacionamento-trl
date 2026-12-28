@@ -56,7 +56,7 @@
           <td>
             <%= format_minutes ticket.duration_minutes %>
             <% if ticket.agreement %>
-              <br><small class="agreement-note">Convênio <%= ticket.agreement.company_name %>: −<%= format_minutes ticket.agreement_free_minutes %></small>
+              <br><small class="agreement-note">Convênio <%= ticket.agreement.company_name %>: <%= ticket.agreement_unlimited? ? "sem limite" : "−#{format_minutes ticket.agreement_free_minutes}" %></small>
             <% end %>
             <% if ticket.monthly? %>
               <br><small class="muted"><%= ticket.monthly_customer.name %></small>

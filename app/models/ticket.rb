@@ -85,6 +85,12 @@ class Ticket < ApplicationRecord
     monthly_customer_id.present?
   end
 
+  # Saiu com um convênio sem limite: não há minutos abonados gravados, porque
+  # toda a permanência foi abonada.
+  def agreement_unlimited?
+    agreement_id.present? && agreement_free_minutes.nil?
+  end
+
   # Número impresso no ticket e usado para dar a saída: "000142-7".
   def number
     self.class.format_number(id) if id
@@ -104,11 +110,13 @@ class Ticket < ApplicationRecord
   # Minutos cobrados: a permanência menos o tempo abonado pelo convênio.
   # A tabela (tolerância inclusive) é aplicada sobre o que sobra.
   def billable_minutes(at = exited_at || Time.current, free_minutes: agreement_free_minutes)
+    return 0 if agreement_unlimited?
+
     [ duration_minutes(at) - free_minutes.to_i, 0 ].max
   end
 
   def amount_at(at = Time.current, agreement: nil)
-    return 0.to_d if monthly?
+    return 0.to_d if monthly? || agreement&.unlimited?
 
     price_table.price_for(billable_minutes(at, free_minutes: agreement&.free_minutes))
   end
@@ -119,7 +127,7 @@ class Ticket < ApplicationRecord
   # valor são ignoradas. `cash_tendered` é o valor entregue em dinheiro pelo
   # cliente, para registrar o troco. Receber menos que o devido exige
   # `discount_reason`. Com `agreement`, o tempo abonado pelo convênio é
-  # descontado antes de calcular o valor. Mensalistas saem sem cobrança:
+  # descontado antes de calcular o valor (sem limite, nada é cobrado). Mensalistas saem sem cobrança:
   # não aceitam convênio nem pagamentos.
   def check_out(at:, user:, payments: {}, cash_tendered: nil, discount_reason: nil, agreement: nil)
     return false if checked_out?

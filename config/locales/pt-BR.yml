@@ -147,6 +147,7 @@ pt-BR:
       convenio:
         company_name: "Empresa"
         free_minutes: "Tempo abonado (min)"
+        unlimited: "Sem limite de horas"
         active: "Ativo"
       mensalista:
         code: "Código"

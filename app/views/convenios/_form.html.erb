@@ -1,7 +1,7 @@
 <%= form_with model: agreement, class: "form" do |form| %>
   <%= render "shared/errors", record: agreement %>
 
-  <fieldset>
+  <fieldset data-controller="unlimited">
     <legend>Dados</legend>
     <div class="grid grid-wide-narrow">
       <div class="field">
@@ -10,9 +10,15 @@
       </div>
       <div class="field">
         <%= form.label :free_minutes %>
-        <%= form.number_field :free_minutes, min: 1, step: 1, required: true %>
+        <%= form.number_field :free_minutes, min: 1, step: 1, required: true,
+              disabled: agreement.unlimited?, data: { unlimited_target: "minutes" } %>
         <small>Tempo descontado da permanência dos clientes da empresa. Ex.: 60 = 1h, 120 = 2h.</small>
       </div>
+    </div>
+    <div class="field checkbox">
+      <%= form.check_box :unlimited, data: { unlimited_target: "checkbox", action: "unlimited#toggle" } %>
+      <%= form.label :unlimited %>
+      <small>Toda a permanência é abonada: o cliente sai sem pagar, não importa o tempo.</small>
     </div>
     <div class="field checkbox">
       <%= form.check_box :active %>

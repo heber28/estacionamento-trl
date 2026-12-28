@@ -37,6 +37,6 @@ class ConveniosController < ApplicationController
     end
 
     def agreement_params
-      params.expect(convenio: [ :company_name, :free_minutes, :active ])
+      params.expect(convenio: [ :company_name, :free_minutes, :unlimited, :active ])
     end
 end

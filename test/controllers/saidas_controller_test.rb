@@ -185,6 +185,22 @@ class SaidasControllerTest < ActionDispatch::IntegrationTest
     assert_select "dd", text: /Acme Ltda — 1h abonado/
   end
 
+  test "checks out with an unlimited agreement" do
+    agreement = Convenio.create!(company_name: "Hotel Central", unlimited: true)
+    get new_ticket_saida_url(@ticket, agreement_id: agreement.id)
+    assert_select "select[name=agreement_id] option", text: "Hotel Central (sem limite)"
+    assert_select ".agreement-note", text: /toda abonada/
+    assert_select ".amount", text: /0,00/
+
+    post ticket_saida_url(@ticket), params: { exited_at: 1.minute.ago.to_i, agreement_id: agreement.id }
+    assert_redirected_to ticket_url(@ticket)
+    assert_equal 0, @ticket.reload.amount_due
+    follow_redirect!
+    assert_select "dd", text: /Hotel Central — sem limite/
+    get history_tickets_url
+    assert_select ".agreement-note", text: /Hotel Central: sem limite/
+  end
+
   test "rejects checkout with an inactive agreement" do
     post ticket_saida_url(@ticket), params: { exited_at: Time.current.to_i, payments: { pix: "15" },
                                                  agreement_id: convenios(:inactive).id }

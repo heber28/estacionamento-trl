@@ -36,6 +36,19 @@ class ConveniosControllerTest < ActionDispatch::IntegrationTest
     assert agreement.active?
   end
 
+  test "creates an unlimited agreement" do
+    sign_in_as(@admin)
+    assert_difference("Convenio.count") do
+      post convenios_path, params: { convenio: { company_name: "Hotel Central", unlimited: "1" } }
+    end
+    agreement = Convenio.last
+    assert agreement.unlimited?
+    get convenios_path
+    assert_select "##{dom_id(agreement)} td", text: "Sem limite"
+    get edit_convenio_path(agreement)
+    assert_select "input[name='convenio[free_minutes]'][disabled]"
+  end
+
   test "rejects an invalid agreement" do
     sign_in_as(@admin)
     assert_no_difference("Convenio.count") do

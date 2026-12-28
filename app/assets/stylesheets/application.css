@@ -106,6 +106,7 @@ main.container { padding-top: 24px; padding-bottom: 48px; }
 .field input[type=text], .field input[type=number], .field input[type=tel], .field select, .field textarea {
   padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font: inherit; background: #fff;
 }
+.field input:disabled { background: #f3f4f6; color: var(--muted); cursor: not-allowed; }
 .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid #93c5fd; border-color: var(--primary); }
 .field.checkbox { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 8px; }
 .field.checkbox small { flex-basis: 100%; }

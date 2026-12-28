@@ -54,7 +54,7 @@
           <div class="field">
             <%= form.label :agreement_id, "Convênio" %>
             <%= form.select :agreement_id,
-                  agreements.map { |a| [ "#{a.company_name} (#{format_minutes a.free_minutes} abonado)", a.id ] },
+                  agreements.map { |a| [ "#{a.company_name} (#{a.unlimited? ? "sem limite" : "#{format_minutes a.free_minutes} abonado"})", a.id ] },
                   { include_blank: "Sem convênio", selected: @agreement&.id },
                   data: { action: "auto-submit#submit" } %>
             <noscript><%= form.submit "Aplicar", class: "btn" %></noscript>
@@ -65,8 +65,12 @@
       <% if @agreement %>
         <p class="agreement-note">
           Permanência de <%= format_minutes @ticket.duration_minutes(@exited_at) %>
-          − <%= format_minutes @agreement.free_minutes %> abonado =
-          <strong><%= format_minutes @ticket.billable_minutes(@exited_at, free_minutes: @agreement.free_minutes) %> cobrado</strong>
+          <% if @agreement.unlimited? %>
+            — <strong>toda abonada</strong> (convênio sem limite)
+          <% else %>
+            − <%= format_minutes @agreement.free_minutes %> abonado =
+            <strong><%= format_minutes @ticket.billable_minutes(@exited_at, free_minutes: @agreement.free_minutes) %> cobrado</strong>
+          <% end %>
         </p>
       <% end %>
 

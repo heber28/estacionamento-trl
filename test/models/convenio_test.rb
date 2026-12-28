@@ -28,4 +28,17 @@ class ConvenioTest < ActiveSupport::TestCase
     assert_not build_agreement(free_minutes: 0).valid?
     assert_not build_agreement(free_minutes: 1.5).valid?
   end
+
+  test "unlimited agreement has no free minutes" do
+    agreement = build_agreement(unlimited: true, free_minutes: 30)
+    assert agreement.save
+    assert_nil agreement.reload.free_minutes
+  end
+
+  test "turning off unlimited requires free minutes again" do
+    agreement = build_agreement(unlimited: true, free_minutes: nil)
+    agreement.save!
+    assert_not agreement.update(unlimited: false)
+    assert agreement.update(unlimited: false, free_minutes: 60)
+  end
 end

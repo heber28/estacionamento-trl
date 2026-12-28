@@ -21,7 +21,7 @@
       <% @agreements.each do |agreement| %>
         <tr id="<%= dom_id agreement %>" class="<%= "inactive" unless agreement.active? %>">
           <td><%= agreement.company_name %></td>
-          <td><%= format_minutes(agreement.free_minutes) %></td>
+          <td><%= agreement.unlimited? ? "Sem limite" : format_minutes(agreement.free_minutes) %></td>
           <td>
             <span class="badge <%= agreement.active? ? "badge-success" : "badge-muted" %>">
               <%= agreement.active? ? "Ativo" : "Inativo" %>

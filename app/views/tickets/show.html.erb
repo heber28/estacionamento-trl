@@ -63,7 +63,7 @@
 
       <% if @ticket.agreement %>
         <dt>Convênio</dt>
-        <dd><%= @ticket.agreement.company_name %> — <%= format_minutes @ticket.agreement_free_minutes %> abonado</dd>
+        <dd><%= @ticket.agreement.company_name %> — <%= @ticket.agreement_unlimited? ? "sem limite, permanência abonada" : "#{format_minutes @ticket.agreement_free_minutes} abonado" %></dd>
       <% end %>
 
       <% if @ticket.monthly? %>
