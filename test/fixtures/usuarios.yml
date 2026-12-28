@@ -1,0 +1,20 @@
+<% password_digest = BCrypt::Password.create("password", cost: BCrypt::Engine::MIN_COST) %>
+
+admin:
+  nome: Ana Admin
+  login: ana
+  password_digest: <%= password_digest %>
+  perfil: <%= Usuario.roles[:admin] %>
+
+operator:
+  nome: Otávio Operador
+  login: otavio
+  password_digest: <%= password_digest %>
+  perfil: <%= Usuario.roles[:operator] %>
+
+inactive:
+  nome: Inácio Inativo
+  login: inacio
+  password_digest: <%= password_digest %>
+  perfil: <%= Usuario.roles[:operator] %>
+  ativo: false

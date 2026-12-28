@@ -189,7 +189,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_120000) do
   add_foreign_key "sessoes", "usuarios"
   add_foreign_key "tickets", "convenios"
   add_foreign_key "tickets", "mensalistas"
-  add_foreign_key "tickets", "tabelas_de_preco", column: "tabela_de_preco_id"
+  add_foreign_key "tickets", "tabelas_de_preco"
   add_foreign_key "tickets", "usuarios", column: "usuario_entrada_id"
   add_foreign_key "tickets", "usuarios", column: "usuario_saida_id"
   add_foreign_key "veiculos_mensalistas", "mensalistas"

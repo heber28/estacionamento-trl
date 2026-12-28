@@ -1,9 +1,0 @@
-finished_pix:
-  ticket: finished
-  forma_pagamento: <%= Payment.payment_methods[:pix] %>
-  valor: 15.00
-
-discounted_cash:
-  ticket: discounted
-  forma_pagamento: <%= Payment.payment_methods[:cash] %>
-  valor: 20.00

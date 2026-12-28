@@ -27,13 +27,13 @@ module Authentication
 
     def find_session_by_cookie
       if cookies.signed[:session_id]
-        Session.joins(:user).merge(User.active).find_by(id: cookies.signed[:session_id])
+        Sessao.joins(:user).merge(Usuario.active).find_by(id: cookies.signed[:session_id])
       end
     end
 
     def request_authentication
       session[:return_to_after_authenticating] = request.url
-      redirect_to new_session_path
+      redirect_to new_sessao_path
     end
 
     def after_authentication_url

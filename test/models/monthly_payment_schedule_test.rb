@@ -3,12 +3,12 @@ require "test_helper"
 class MonthlyPaymentScheduleTest < ActiveSupport::TestCase
   setup do
     travel_to Time.zone.local(2026, 12, 13, 10)
-    @customer = MonthlyCustomer.create!(name: "Ana Lima", monthly_fee: 280, due_day: 10,
+    @customer = Mensalista.create!(name: "Ana Lima", monthly_fee: 280, due_day: 10,
       started_on: Date.new(2026, 10, 20), vehicles_attributes: [ { plate: "DEF5678" } ])
   end
 
   def pay(customer = @customer)
-    customer.receive_payment(amount: customer.monthly_fee, payment_method: "pix", user: users(:operator))
+    customer.receive_payment(amount: customer.monthly_fee, payment_method: "pix", user: usuarios(:operator))
   end
 
   test "first month to pay is the start month" do
@@ -26,7 +26,7 @@ class MonthlyPaymentScheduleTest < ActiveSupport::TestCase
     payment = pay
     assert payment.persisted?
     assert_equal Date.new(2026, 10, 1), payment.reference_month
-    assert_equal users(:operator), payment.user
+    assert_equal usuarios(:operator), payment.user
     assert_equal Time.current, payment.paid_at
 
     pay
@@ -60,18 +60,18 @@ class MonthlyPaymentScheduleTest < ActiveSupport::TestCase
   end
 
   test "payment needs a positive amount and a known method" do
-    payment = @customer.receive_payment(amount: 0, payment_method: "pix", user: users(:operator))
+    payment = @customer.receive_payment(amount: 0, payment_method: "pix", user: usuarios(:operator))
     assert_not payment.persisted?
     assert payment.errors.of_kind?(:amount, :greater_than)
 
-    payment = @customer.receive_payment(amount: 10, payment_method: "cheque", user: users(:operator))
+    payment = @customer.receive_payment(amount: 10, payment_method: "cheque", user: usuarios(:operator))
     assert_not payment.persisted?
     assert payment.errors.of_kind?(:payment_method, :inclusion)
   end
 
   test "the same month cannot be paid twice" do
     pay
-    duplicate = MonthlyPayment.new(monthly_customer: @customer, user: users(:operator), reference_month: Date.new(2026, 10, 1),
+    duplicate = PagamentoMensalista.new(monthly_customer: @customer, user: usuarios(:operator), reference_month: Date.new(2026, 10, 1),
       amount: 10, payment_method: "cash", paid_at: Time.current)
     assert_not duplicate.valid?
     assert duplicate.errors.of_kind?(:reference_month, :taken)

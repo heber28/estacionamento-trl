@@ -1,0 +1,131 @@
+<% report = @report %>
+<% methods = ResumoDeTurnosDoDia::METHODS %>
+<% content_for :title, "Resumo dos turnos de #{l report.date}" %>
+
+<div class="page-header">
+  <h1>Resumo dos turnos de <%= l report.date %></h1>
+  <div class="header-actions" data-controller="print">
+    <%= form_with url: report_fechamentos_de_turno_path, method: :get, class: "search-form" do |form| %>
+      <%= form.date_field :date, value: report.date, max: Date.current %>
+      <%= form.submit "Ver", class: "btn", name: nil %>
+    <% end %>
+    <%= link_to "Imprimir", "#", class: "btn", data: { action: "print#print" } %>
+    <%= link_to "Fechamentos", fechamentos_de_turno_path(date: report.date), class: "btn" %>
+  </div>
+</div>
+
+<% if report.closings.empty? %>
+  <div class="empty"><p>Nenhum turno fechado nesse dia.</p></div>
+<% else %>
+  <div class="summary">
+    <div class="summary-item total">
+      <span>Recebido no dia</span>
+      <strong class="report-total"><%= number_to_currency report.total %></strong>
+      <small><%= pluralize report.closings.size, "turno", plural: "turnos" %>, <%= pluralize report.receipts_count, "recebimento", plural: "recebimentos" %></small>
+    </div>
+    <% methods.each do |method| %>
+      <div class="summary-item">
+        <span><%= Pagamento.human_payment_method(method) %></span>
+        <strong><%= number_to_currency report.totals[method] %></strong>
+      </div>
+    <% end %>
+    <div class="summary-item cash-difference <%= money_difference_class(report.cash_difference) %>">
+      <span>Diferença de caixa</span>
+      <strong class="report-difference"><%= money_difference_label(report.cash_difference) %></strong>
+    </div>
+  </div>
+
+  <% if (corrections = report.corrections_count).positive? %>
+    <p class="muted day-report-note"><%= pluralize corrections, "correção", plural: "correções" %> de administrador nos turnos do dia (veja em cada turno).</p>
+  <% end %>
+
+  <div class="list-header"><h2>Turnos</h2></div>
+  <table class="table compact day-report day-report-shifts">
+    <thead>
+      <tr>
+        <th>Operador</th>
+        <th>Período</th>
+        <% methods.each do |method| %><th class="num"><%= Pagamento.human_payment_method(method) %></th><% end %>
+        <th class="num">Total</th>
+        <th class="num">Contado</th>
+        <th>Diferença</th>
+        <th class="screen-only"></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% report.closings.each do |closing| %>
+        <tr id="<%= dom_id closing %>">
+          <td>
+            <%= closing.user.name %>
+            <% if closing.closed_by_other? %><br><small class="muted">fechado por <%= closing.closed_by.name %></small><% end %>
+          </td>
+          <td><%= shift_period(closing) %></td>
+          <% methods.each do |method| %><td class="num"><%= number_to_currency closing.expected(method) %></td><% end %>
+          <td class="num"><strong><%= number_to_currency closing.expected_total %></strong></td>
+          <td class="num"><%= number_to_currency closing.counted_cash %></td>
+          <td><span class="cash-difference-text <%= cash_difference_class(closing) %>"><%= cash_difference_label(closing) %></span></td>
+          <td class="actions screen-only"><%= link_to "Ver", closing %></td>
+        </tr>
+      <% end %>
+    </tbody>
+    <tfoot>
+      <tr class="total-row">
+        <td colspan="2"><strong>Total do dia</strong></td>
+        <% methods.each do |method| %><td class="num"><strong><%= number_to_currency report.totals[method] %></strong></td><% end %>
+        <td class="num"><strong><%= number_to_currency report.total %></strong></td>
+        <td class="num"><strong><%= number_to_currency report.counted_cash %></strong></td>
+        <td><span class="cash-difference-text <%= money_difference_class(report.cash_difference) %>"><%= money_difference_label(report.cash_difference) %></span></td>
+        <td class="screen-only"></td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <% by_source = report.totals_by_source %>
+  <div class="list-header"><h2>Por origem</h2></div>
+  <table class="table compact day-report day-report-sources">
+    <thead>
+      <tr>
+        <th>Origem</th>
+        <% methods.each do |method| %><th class="num"><%= Pagamento.human_payment_method(method) %></th><% end %>
+        <th class="num">Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% by_source.each do |source, totals| %>
+        <tr>
+          <td><%= shift_source_label(source) %></td>
+          <% methods.each do |method| %><td class="num"><%= number_to_currency totals[method] %></td><% end %>
+          <td class="num"><strong><%= number_to_currency totals.values.sum %></strong></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<% if report.open_shifts.any? %>
+  <div class="list-header"><h2>Turnos em aberto</h2></div>
+  <p class="muted day-report-note">Recebimentos ainda sem fechamento; não entram nos totais acima.</p>
+  <table class="table compact day-report day-report-open">
+    <thead>
+      <tr>
+        <th>Operador</th>
+        <th>Desde</th>
+        <% methods.each do |method| %><th class="num"><%= Pagamento.human_payment_method(method) %></th><% end %>
+        <th class="num">Total</th>
+        <th class="screen-only"></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% report.open_shifts.each do |shift| %>
+        <% totals = shift.receipts.totals %>
+        <tr>
+          <td><%= shift.user.name %></td>
+          <td><%= shift.opened_at ? l(shift.opened_at, format: :short) : "o primeiro recebimento" %></td>
+          <% methods.each do |method| %><td class="num"><%= number_to_currency totals[method] %></td><% end %>
+          <td class="num"><strong><%= number_to_currency totals.values.sum %></strong></td>
+          <td class="actions screen-only"><%= link_to "Fechar turno", new_fechamento_de_turno_path(user_id: shift.user_id) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

@@ -1,0 +1,73 @@
+<% content_for :title, "Incluir ticket no turno" %>
+<% shift_params = @shift.persisted? ? { shift_closing_id: @shift.id } : { user_id: @shift.user_id } %>
+<% back_path = @shift.persisted? ? fechamento_de_turno_path(@shift) : new_fechamento_de_turno_path(user_id: @shift.user_id) %>
+
+<div class="checkout">
+  <div class="page-header">
+    <h1>Incluir ticket no turno</h1>
+  </div>
+
+  <%= render "shared/errors", record: @ticket %>
+
+  <section class="card checkout-facts">
+    <div><span>Operador</span><strong><%= @shift.user.name %></strong></div>
+    <div><span>Turno</span><strong><%= @shift.persisted? ? shift_period(@shift) : "Em aberto" %></strong></div>
+  </section>
+
+  <section class="card checkout-card">
+    <h2>Horários</h2>
+    <%= form_with url: new_ticket_do_turno_path, method: :get, class: "form" do |form| %>
+      <% shift_params.each do |name, value| %><%= hidden_field_tag name, value, id: nil %><% end %>
+      <div class="field">
+        <%= form.label :number, "Número do ticket" %>
+        <%= form.text_field :number, value: params[:number], autocomplete: "off", placeholder: "000142-8" %>
+        <small>Só se o ticket ainda aparece no pátio. Em branco, é criado um novo.</small>
+      </div>
+      <div class="grid">
+        <div class="field">
+          <%= form.label :entered_at, "Horário de entrada" %>
+          <%= form.datetime_local_field :entered_at, value: params[:entered_at] %>
+          <small>Dispensado quando há número.</small>
+        </div>
+        <div class="field">
+          <%= form.label :exited_at, "Horário de saída" %>
+          <%= form.datetime_local_field :exited_at, value: params[:exited_at], required: true %>
+          <small>Dentro do turno.</small>
+        </div>
+      </div>
+      <div class="form-actions">
+        <%= form.submit "Calcular valor", class: @ready ? "btn" : "btn btn-primary", name: nil %>
+        <%= link_to "Voltar", back_path, class: "btn" %>
+      </div>
+    <% end %>
+  </section>
+
+  <% if @ready %>
+    <% amount_due = @ticket.amount_at(@exited_at) %>
+    <section class="card checkout-card">
+      <h2>Pagamento</h2>
+      <p class="muted">
+        Entrada <%= l @ticket.entered_at, format: :short %>, saída <%= l @exited_at, format: :short %>
+        (<%= format_minutes @ticket.duration_minutes(@exited_at) %>)
+      </p>
+      <p class="amount-label">Valor devido</p>
+      <p class="amount"><%= @ticket.monthly? ? "Sem cobrança" : number_to_currency(amount_due) %></p>
+
+      <%= form_with url: tickets_do_turno_path, method: :post,
+            data: ({ controller: "payments", payments_due_value: amount_due.to_f,
+                     payments_submitted_value: params[:payments].present? } unless @ticket.monthly?) do |form| %>
+        <% shift_params.merge(params.permit(:number, :entered_at, :exited_at).to_h).each do |name, value| %>
+          <%= hidden_field_tag name, value, id: nil %>
+        <% end %>
+        <% unless @ticket.monthly? %>
+          <%= render "shared/payment_fields", form: form, values: params[:payments],
+                cash_tendered: params[:cash_tendered], discount_reason: params[:discount_reason] %>
+        <% end %>
+        <%= render "reason_field", form: form, id: "reason" %>
+        <div class="form-actions">
+          <%= form.submit "Incluir no turno", class: "btn btn-primary" %>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
+</div>

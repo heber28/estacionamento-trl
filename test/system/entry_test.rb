@@ -1,7 +1,7 @@
 require "application_system_test_case"
 
 class EntryTest < ApplicationSystemTestCase
-  setup { sign_in_as users(:operator) unless name.include?("without_login") }
+  setup { sign_in_as usuarios(:operator) unless name.include?("without_login") }
 
   test "the big button issues a common ticket" do
     visit new_ticket_path
@@ -14,7 +14,7 @@ class EntryTest < ApplicationSystemTestCase
   end
 
   test "a separate button issues a mensalista ticket with the code" do
-    maria = monthly_customers(:maria)
+    maria = mensalistas(:maria)
     visit new_ticket_path
     fill_in "Mensalista", with: maria.code
     assert_difference("Ticket.count") do

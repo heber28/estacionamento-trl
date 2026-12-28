@@ -1,0 +1,54 @@
+<% content_for :title, "Fechamentos de turno" %>
+
+<div class="page-header">
+  <h1>Fechamentos de <%= l @date %><%= " — #{@operator.name}" if @operator && current_user.admin? %></h1>
+  <div class="header-actions">
+    <%= form_with url: fechamentos_de_turno_path, method: :get, class: "search-form" do |form| %>
+      <%= form.date_field :date, value: @date, max: Date.current %>
+      <% if current_user.admin? %>
+        <%= form.select :user_id, options_from_collection_for_select(@operators, :id, :name, @operator&.id),
+              { include_blank: "Todos os operadores" } %>
+      <% end %>
+      <%= form.submit "Ver", class: "btn", name: nil %>
+    <% end %>
+    <% if current_user.admin? %>
+      <%= link_to "Resumo do dia", report_fechamentos_de_turno_path(date: @date), class: "btn" %>
+    <% end %>
+    <%= link_to (@operator && @operator != current_user ? "Fechar turno de #{@operator.name}" : "Fechar turno"),
+          new_fechamento_de_turno_path(user_id: (@operator.id if @operator && @operator != current_user)), class: "btn btn-primary" %>
+  </div>
+</div>
+
+<% if @shift_closings.any? %>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Operador</th>
+        <th>Período</th>
+        <th class="num">Recebido</th>
+        <th class="num">Dinheiro esperado</th>
+        <th class="num">Dinheiro contado</th>
+        <th>Diferença</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @shift_closings.each do |closing| %>
+        <tr id="<%= dom_id closing %>">
+          <td>
+            <%= closing.user.name %>
+            <% if closing.closed_by_other? %><br><small class="muted">fechado por <%= closing.closed_by.name %></small><% end %>
+          </td>
+          <td><%= shift_period(closing) %></td>
+          <td class="num"><%= number_to_currency closing.expected_total %></td>
+          <td class="num"><%= number_to_currency closing.expected_cash %></td>
+          <td class="num"><%= number_to_currency closing.counted_cash %></td>
+          <td><span class="cash-difference-text <%= cash_difference_class(closing) %>"><%= cash_difference_label(closing) %></span></td>
+          <td class="actions"><%= link_to "Ver", closing %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <div class="empty"><p>Nenhum fechamento de turno nesse dia.</p></div>
+<% end %>

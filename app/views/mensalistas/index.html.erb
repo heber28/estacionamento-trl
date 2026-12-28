@@ -1,0 +1,76 @@
+<% content_for :title, "Mensalistas" %>
+
+<div class="page-header">
+  <h1>Mensalistas</h1>
+  <div class="header-actions">
+    <%= form_with url: mensalistas_path, method: :get, class: "search-form", role: "search" do |form| %>
+      <%= form.search_field :nome, value: @name_query, placeholder: "Buscar pelo nome", "aria-label": "Buscar pelo nome",
+            autocomplete: "off" %>
+      <%= form.hidden_field :vencidas, value: 1 if @only_overdue %>
+      <%= form.submit "Buscar", class: "btn", name: nil %>
+    <% end %>
+    <% if current_user.admin? %>
+      <%= link_to "Novo mensalista", new_mensalista_path, class: "btn btn-primary" %>
+    <% end %>
+  </div>
+</div>
+
+<p class="list-filter">
+  <% if @only_overdue %>
+    Mostrando só mensalidades vencidas · <%= link_to "Ver todos", mensalistas_path(nome: @name_query.presence) %>
+  <% elsif @overdue_count.positive? %>
+    <%= link_to "#{@overdue_count} com mensalidade vencida", mensalistas_path(vencidas: 1, nome: @name_query.presence),
+          class: "overdue-link" %>
+  <% else %>
+    Nenhuma mensalidade vencida.
+  <% end %>
+</p>
+
+<% if @monthly_customers.empty? %>
+  <% if @name_query.present? %>
+    <p>Nenhum mensalista<%= " com mensalidade vencida" if @only_overdue %> com o nome "<%= @name_query %>".
+      <%= link_to "Limpar busca", mensalistas_path(vencidas: (1 if @only_overdue)) %></p>
+  <% else %>
+    <p>Nenhum mensalista <%= @only_overdue ? "com mensalidade vencida" : "cadastrado" %>.</p>
+  <% end %>
+<% else %>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Código</th>
+        <th>Nome</th>
+        <th>Veículos</th>
+        <th>Telefone</th>
+        <th class="num">Mensalidade</th>
+        <th>Vencimento</th>
+        <th>Pago até</th>
+        <th>Situação</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @monthly_customers.each do |customer| %>
+        <tr id="<%= dom_id customer %>" class="<%= "inactive" unless customer.active? %>">
+          <td class="ticket-number nowrap"><%= customer.code %></td>
+          <td><%= customer.name %></td>
+          <td class="plates">
+            <% customer.vehicles.each do |vehicle| %>
+              <div><strong><%= format_plate(vehicle.plate) %></strong> <%= vehicle.description %></div>
+            <% end %>
+          </td>
+          <td class="nowrap"><%= customer.phone %></td>
+          <td class="num"><%= number_to_currency customer.monthly_fee %></td>
+          <td>Dia <%= customer.due_day %></td>
+          <td><%= customer.last_paid_month ? l(customer.last_paid_month, format: :month_year) : "—" %></td>
+          <td><%= render "status", customer: customer %></td>
+          <td class="actions nowrap">
+            <%= link_to "Mensalidades", mensalista_pagamentos_path(customer) %>
+            <% if current_user.admin? %>
+              · <%= link_to "Editar", edit_mensalista_path(customer) %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

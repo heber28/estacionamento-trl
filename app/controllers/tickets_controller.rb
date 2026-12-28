@@ -31,7 +31,7 @@ class TicketsController < ApplicationController
     @monthly_customer_code = params[:monthly_customer_code].to_s.strip
 
     if @monthly_customer_code.present?
-      @ticket.monthly_customer = MonthlyCustomer.find_by_code(@monthly_customer_code)
+      @ticket.monthly_customer = Mensalista.find_by_code(@monthly_customer_code)
       @ticket.errors.add(:base, :monthly_customer_not_found, code: @monthly_customer_code) unless @ticket.monthly?
     end
 
@@ -56,9 +56,9 @@ class TicketsController < ApplicationController
     elsif ticket.nil?
       redirect_to tickets_path, alert: t("tickets.not_found", number: params[:number])
     elsif ticket.checked_out?
-      redirect_to ticket, alert: t("checkouts.already_checked_out")
+      redirect_to ticket, alert: t("saidas.already_checked_out")
     else
-      redirect_to new_ticket_checkout_path(ticket)
+      redirect_to new_ticket_saida_path(ticket)
     end
   end
 
@@ -75,26 +75,26 @@ class TicketsController < ApplicationController
   # Saídas de um dia
   def history
     @date = parse_date(params[:date]) || Date.current
-    @operators = User.ordered
+    @operators = Usuario.ordered
     @operator = @operators.find { |user| user.id.to_s == params[:user_id].to_s }
     exits = Ticket.exited_on(@date)
     exits = exits.where(exit_user: @operator) if @operator
     @tickets = exits.includes(:price_table, :entry_user, :exit_user, :agreement, :payments, :monthly_customer).order(exited_at: :desc)
     # Totais sobre `exits`, sem includes: com eles o Rails faria JOIN com
     # payments e contaria duas vezes os tickets pagos em mais de uma forma.
-    @totals_by_payment = Payment.where(ticket: exits.select(:id)).group(:payment_method).sum(:amount)
+    @totals_by_payment = Pagamento.where(ticket: exits.select(:id)).group(:payment_method).sum(:amount)
     @total_received = exits.sum(:amount)
     @total_due = exits.sum(:amount_due)
     @discounted_count = exits.discounted.count
 
-    monthly_payments = MonthlyPayment.paid_on(@date)
+    monthly_payments = PagamentoMensalista.paid_on(@date)
     monthly_payments = monthly_payments.where(user: @operator) if @operator
     @monthly_payments = monthly_payments.includes(:monthly_customer, :user).order(paid_at: :desc)
 
-    other_receipts = OtherReceipt.received_on(@date)
+    other_receipts = OutroRecebimento.received_on(@date)
     other_receipts = other_receipts.where(user: @operator) if @operator
     @other_receipts = other_receipts.includes(:user).order(received_at: :desc)
-    @last_closed_at = ShiftClosing.last_closed_at_by_user
+    @last_closed_at = FechamentoDeTurno.last_closed_at_by_user
   end
 
   private
@@ -117,12 +117,12 @@ class TicketsController < ApplicationController
     end
 
     def overdue_alert(customer)
-      t("monthly_customers.overdue_alert", name: customer.name, date: l(customer.next_due_date),
+      t("mensalistas.overdue_alert", name: customer.name, date: l(customer.next_due_date),
         count: customer.overdue_months.size)
     end
 
     def load_entry_info
-      @price_table = PriceTable.current
+      @price_table = TabelaDePreco.current
       @parked_count = Ticket.parked.count
       @last_ticket = if current_user
         current_user.entry_tickets.order(id: :desc).first

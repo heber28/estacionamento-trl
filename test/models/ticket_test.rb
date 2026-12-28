@@ -3,24 +3,24 @@ require "test_helper"
 class TicketTest < ActiveSupport::TestCase
   test "entry uses the active price table" do
     travel_to Time.zone.local(2026, 12, 12, 10, 0) do
-      ticket = Ticket.create!(entry_user: users(:operator))
-      assert_equal price_tables(:current), ticket.price_table
+      ticket = Ticket.create!(entry_user: usuarios(:operator))
+      assert_equal tabelas_de_preco(:current), ticket.price_table
       assert_equal Time.current, ticket.entered_at
       assert ticket.parked?
     end
   end
 
   test "entry fails without an active price table" do
-    price_tables(:current).update!(active: false)
-    ticket = Ticket.new(entry_user: users(:operator))
+    tabelas_de_preco(:current).update!(active: false)
+    ticket = Ticket.new(entry_user: usuarios(:operator))
     assert_not ticket.valid?
     assert ticket.errors.of_kind?(:base, :no_active_price_table)
   end
 
   test "parked tickets keep their price table when another is activated" do
     ticket = tickets(:parked)
-    price_tables(:alternative).update!(active: true)
-    assert_equal price_tables(:current), ticket.reload.price_table
+    tabelas_de_preco(:alternative).update!(active: true)
+    assert_equal tabelas_de_preco(:current), ticket.reload.price_table
   end
 
   test "number is zero-padded id plus check digit" do
@@ -30,7 +30,7 @@ class TicketTest < ActiveSupport::TestCase
 
   test "finds by number in any accepted format" do
     ticket = tickets(:parked)
-    check = CheckDigit.compute(ticket.id)
+    check = DigitoVerificador.compute(ticket.id)
     [ ticket.number, ticket.number.delete("-"), "#{ticket.id}-#{check}", " #{ticket.id} - #{check} " ].each do |typed|
       assert_equal ticket, Ticket.find_by_number(typed), typed
     end
@@ -51,16 +51,16 @@ class TicketTest < ActiveSupport::TestCase
   end
 
   test "numbers are not reused after cancelling the last ticket" do
-    last = Ticket.create!(entry_user: users(:operator))
+    last = Ticket.create!(entry_user: usuarios(:operator))
     last.destroy!
-    assert_operator Ticket.create!(entry_user: users(:operator)).id, :>, last.id
+    assert_operator Ticket.create!(entry_user: usuarios(:operator)).id, :>, last.id
   end
 
   test "check out charges according to the price table" do
     ticket = tickets(:parked) # tolerância 15, R$10 1ª hora, R$5/h
     exit_time = ticket.entered_at + 2.hours + 1.minute
 
-    assert ticket.check_out(at: exit_time, payments: { "cash" => 20 }, user: users(:operator))
+    assert ticket.check_out(at: exit_time, payments: { "cash" => 20 }, user: usuarios(:operator))
     ticket.reload
     assert ticket.checked_out?
     assert_equal exit_time.to_i, ticket.exited_at.to_i
@@ -71,27 +71,27 @@ class TicketTest < ActiveSupport::TestCase
 
   test "check out within tolerance is free" do
     ticket = tickets(:parked_recent)
-    assert ticket.check_out(at: ticket.entered_at + 10.minutes, user: users(:operator))
+    assert ticket.check_out(at: ticket.entered_at + 10.minutes, user: usuarios(:operator))
     assert_equal 0, ticket.reload.amount
     assert_empty ticket.payments
   end
 
   test "check out without payments needs a discount reason" do
     ticket = tickets(:parked)
-    assert_not ticket.check_out(at: Time.current, payments: {}, user: users(:operator))
+    assert_not ticket.check_out(at: Time.current, payments: {}, user: usuarios(:operator))
     assert ticket.errors.of_kind?(:discount_reason, :blank)
   end
 
   test "check out rejects invalid payment method" do
     ticket = tickets(:parked)
-    assert_not ticket.check_out(at: Time.current, payments: { "bitcoin" => 15 }, user: users(:operator))
+    assert_not ticket.check_out(at: Time.current, payments: { "bitcoin" => 15 }, user: usuarios(:operator))
     assert_includes ticket.errors[:base], "Forma de pagamento: Forma de pagamento não está incluído na lista"
     assert tickets(:parked).reload.parked?
   end
 
   test "check out cannot happen twice" do
     ticket = tickets(:finished)
-    assert_not ticket.check_out(at: Time.current, payments: { "cash" => 15 }, user: users(:operator))
+    assert_not ticket.check_out(at: Time.current, payments: { "cash" => 15 }, user: usuarios(:operator))
     assert_equal BigDecimal("15"), ticket.reload.amount
     assert_equal 1, ticket.payments.count
   end
@@ -103,8 +103,8 @@ class TicketTest < ActiveSupport::TestCase
 
   test "check out records the operator" do
     ticket = tickets(:parked)
-    assert ticket.check_out(at: Time.current, payments: { "cash" => 15 }, user: users(:admin))
-    assert_equal users(:admin), ticket.reload.exit_user
+    assert ticket.check_out(at: Time.current, payments: { "cash" => 15 }, user: usuarios(:admin))
+    assert_equal usuarios(:admin), ticket.reload.exit_user
   end
 
   test "check out requires the operator" do
@@ -115,7 +115,7 @@ class TicketTest < ActiveSupport::TestCase
 
   test "full payment in one method" do
     ticket = tickets(:parked) # 90 min → R$ 15
-    assert ticket.check_out(at: Time.current, payments: { "pix" => BigDecimal("15") }, user: users(:operator))
+    assert ticket.check_out(at: Time.current, payments: { "pix" => BigDecimal("15") }, user: usuarios(:operator))
     ticket.reload
     assert_equal BigDecimal("15"), ticket.amount_due
     assert_equal BigDecimal("15"), ticket.amount
@@ -125,7 +125,7 @@ class TicketTest < ActiveSupport::TestCase
 
   test "payment split between methods" do
     ticket = tickets(:parked) # R$ 15
-    assert ticket.check_out(at: Time.current, user: users(:operator),
+    assert ticket.check_out(at: Time.current, user: usuarios(:operator),
                             payments: { "cash" => BigDecimal("10"), "pix" => BigDecimal("5"), "debit" => nil, "credit" => 0 })
     ticket.reload
     assert_equal BigDecimal("15"), ticket.amount
@@ -136,22 +136,22 @@ class TicketTest < ActiveSupport::TestCase
 
   test "split payments above due are rejected" do
     ticket = tickets(:parked)
-    assert_not ticket.check_out(at: Time.current, user: users(:operator),
+    assert_not ticket.check_out(at: Time.current, user: usuarios(:operator),
                                 payments: { "cash" => BigDecimal("10"), "credit" => BigDecimal("10") })
     assert ticket.errors.of_kind?(:amount, :above_due)
-    assert_equal 0, Payment.where(ticket: ticket).count
+    assert_equal 0, Pagamento.where(ticket: ticket).count
   end
 
   test "split payments below due need a reason" do
     ticket = tickets(:parked)
-    assert_not ticket.check_out(at: Time.current, user: users(:operator),
+    assert_not ticket.check_out(at: Time.current, user: usuarios(:operator),
                                 payments: { "cash" => BigDecimal("5"), "pix" => BigDecimal("5") })
     assert ticket.errors.of_kind?(:discount_reason, :blank)
   end
 
   test "records cash tendered and change" do
     ticket = tickets(:parked) # R$ 15
-    assert ticket.check_out(at: Time.current, user: users(:operator),
+    assert ticket.check_out(at: Time.current, user: usuarios(:operator),
                             payments: { "cash" => BigDecimal("15") }, cash_tendered: BigDecimal("50"))
     cash = ticket.reload.payments.first
     assert_equal BigDecimal("50"), cash.tendered
@@ -161,7 +161,7 @@ class TicketTest < ActiveSupport::TestCase
 
   test "cash tendered with a split payment" do
     ticket = tickets(:parked)
-    assert ticket.check_out(at: Time.current, user: users(:operator), cash_tendered: BigDecimal("20"),
+    assert ticket.check_out(at: Time.current, user: usuarios(:operator), cash_tendered: BigDecimal("20"),
                             payments: { "cash" => BigDecimal("5"), "pix" => BigDecimal("10") })
     payments = ticket.reload.payments.index_by(&:payment_method)
     assert_equal BigDecimal("15"), payments["cash"].change_due
@@ -170,33 +170,33 @@ class TicketTest < ActiveSupport::TestCase
 
   test "cash tendered cannot be less than the cash amount" do
     ticket = tickets(:parked)
-    assert_not ticket.check_out(at: Time.current, user: users(:operator),
+    assert_not ticket.check_out(at: Time.current, user: usuarios(:operator),
                                 payments: { "cash" => BigDecimal("15") }, cash_tendered: BigDecimal("10"))
     assert_includes ticket.errors[:base], "Dinheiro: Valor entregue não pode ser menor que o valor recebido em dinheiro"
   end
 
   test "cash tendered requires a cash payment" do
     ticket = tickets(:parked)
-    assert_not ticket.check_out(at: Time.current, user: users(:operator),
+    assert_not ticket.check_out(at: Time.current, user: usuarios(:operator),
                                 payments: { "pix" => BigDecimal("15") }, cash_tendered: BigDecimal("20"))
     assert ticket.errors.of_kind?(:base, :tendered_without_cash)
   end
 
   test "only cash payments have tendered" do
-    payment = Payment.new(ticket: tickets(:finished), payment_method: "pix", amount: 15, tendered: 20)
+    payment = Pagamento.new(ticket: tickets(:finished), payment_method: "pix", amount: 15, tendered: 20)
     assert_not payment.valid?
     assert payment.errors.of_kind?(:tendered, :present)
   end
 
   test "paying less requires a reason" do
     ticket = tickets(:parked)
-    assert_not ticket.check_out(at: Time.current, payments: { "cash" => BigDecimal("12") }, user: users(:operator))
+    assert_not ticket.check_out(at: Time.current, payments: { "cash" => BigDecimal("12") }, user: usuarios(:operator))
     assert ticket.errors.of_kind?(:discount_reason, :blank)
   end
 
   test "paying less with a reason records the discount" do
     ticket = tickets(:parked)
-    assert ticket.check_out(at: Time.current, payments: { "cash" => BigDecimal("12") }, user: users(:operator),
+    assert ticket.check_out(at: Time.current, payments: { "cash" => BigDecimal("12") }, user: usuarios(:operator),
                             discount_reason: "  Cliente sem troco ")
     ticket.reload
     assert_equal BigDecimal("15"), ticket.amount_due
@@ -208,20 +208,20 @@ class TicketTest < ActiveSupport::TestCase
 
   test "cannot pay more than due" do
     ticket = tickets(:parked)
-    assert_not ticket.check_out(at: Time.current, payments: { "cash" => BigDecimal("16") }, user: users(:operator))
+    assert_not ticket.check_out(at: Time.current, payments: { "cash" => BigDecimal("16") }, user: usuarios(:operator))
     assert ticket.errors.of_kind?(:amount, :above_due)
   end
 
   test "cannot pay a negative amount" do
     ticket = tickets(:parked)
-    assert_not ticket.check_out(at: Time.current, payments: { "cash" => BigDecimal("-1") }, user: users(:operator),
+    assert_not ticket.check_out(at: Time.current, payments: { "cash" => BigDecimal("-1") }, user: usuarios(:operator),
                                 discount_reason: "x")
     assert_includes ticket.errors[:base], "Dinheiro: Valor deve ser maior que 0"
   end
 
   test "full waiver needs a reason but no payment" do
     ticket = tickets(:parked)
-    assert ticket.check_out(at: Time.current, payments: {}, user: users(:operator), discount_reason: "Cortesia")
+    assert ticket.check_out(at: Time.current, payments: {}, user: usuarios(:operator), discount_reason: "Cortesia")
     ticket.reload
     assert_equal 0, ticket.amount
     assert_empty ticket.payments
@@ -229,17 +229,17 @@ class TicketTest < ActiveSupport::TestCase
 
   test "reason is dropped when paying in full" do
     ticket = tickets(:parked)
-    assert ticket.check_out(at: Time.current, payments: { "pix" => BigDecimal("15") }, user: users(:operator),
+    assert ticket.check_out(at: Time.current, payments: { "pix" => BigDecimal("15") }, user: usuarios(:operator),
                             discount_reason: "sem motivo")
     assert_nil ticket.reload.discount_reason
   end
 
   test "agreement free time is subtracted before pricing" do
     ticket = tickets(:parked) # 90 min; tabela: 10 até 1h, +5 por hora, tolerância 15 min
-    assert ticket.check_out(at: Time.current, payments: { "cash" => 10 }, user: users(:operator),
-                            agreement: agreements(:acme)) # 1h abonada → 30 min cobrados
+    assert ticket.check_out(at: Time.current, payments: { "cash" => 10 }, user: usuarios(:operator),
+                            agreement: convenios(:acme)) # 1h abonada → 30 min cobrados
     ticket.reload
-    assert_equal agreements(:acme), ticket.agreement
+    assert_equal convenios(:acme), ticket.agreement
     assert_equal 60, ticket.agreement_free_minutes
     assert_equal BigDecimal("10"), ticket.amount_due
     assert_equal BigDecimal("10"), ticket.amount
@@ -247,32 +247,32 @@ class TicketTest < ActiveSupport::TestCase
   end
 
   test "tolerance applies to the time left after the agreement" do
-    ticket = Ticket.create!(entry_user: users(:operator), entered_at: 70.minutes.ago)
-    assert ticket.check_out(at: Time.current, user: users(:operator),
-                            agreement: agreements(:acme)) # sobram 10 min, dentro da tolerância
+    ticket = Ticket.create!(entry_user: usuarios(:operator), entered_at: 70.minutes.ago)
+    assert ticket.check_out(at: Time.current, user: usuarios(:operator),
+                            agreement: convenios(:acme)) # sobram 10 min, dentro da tolerância
     assert_equal 0, ticket.reload.amount_due
   end
 
   test "agreement covering the whole stay is free" do
     ticket = tickets(:parked)
-    agreement = Agreement.create!(company_name: "Generosa", free_minutes: 180)
-    assert ticket.check_out(at: Time.current, user: users(:operator), agreement: agreement)
+    agreement = Convenio.create!(company_name: "Generosa", free_minutes: 180)
+    assert ticket.check_out(at: Time.current, user: usuarios(:operator), agreement: agreement)
     assert_equal 0, ticket.reload.amount
     assert_empty ticket.payments
   end
 
   test "keeps the free time even if the agreement changes later" do
     ticket = tickets(:parked)
-    ticket.check_out(at: Time.current, payments: { "cash" => 10 }, user: users(:operator), agreement: agreements(:acme))
-    agreements(:acme).update!(free_minutes: 120)
+    ticket.check_out(at: Time.current, payments: { "cash" => 10 }, user: usuarios(:operator), agreement: convenios(:acme))
+    convenios(:acme).update!(free_minutes: 120)
     assert_equal 60, ticket.reload.agreement_free_minutes
     assert_equal BigDecimal("10"), ticket.amount_due
   end
 
   test "inactive agreement is rejected" do
     ticket = tickets(:parked)
-    assert_not ticket.check_out(at: Time.current, payments: { "cash" => 15 }, user: users(:operator),
-                                agreement: agreements(:inactive))
+    assert_not ticket.check_out(at: Time.current, payments: { "cash" => 15 }, user: usuarios(:operator),
+                                agreement: convenios(:inactive))
     assert ticket.errors.of_kind?(:agreement, :inactive)
   end
 end

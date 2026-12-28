@@ -70,24 +70,24 @@ pt-BR:
       messages:
         record_invalid: "A validação falhou: %{errors}"
       models:
-        monthly_customer:
+        mensalista:
           attributes:
             vehicles:
               blank_vehicles: "Cadastre pelo menos um veículo."
               repeated_plate: "A mesma placa foi informada mais de uma vez."
             started_on:
               locked: "não pode ser alterado depois que há mensalidades pagas"
-        shift_correction:
+        correcao_de_turno:
           one_record: "A correção deve ser de um ticket ou de um recebimento."
-        shift_closing:
+        fechamento_de_turno:
           attributes:
             closed_at:
               before_previous: "deve ser posterior ao fechamento anterior"
-        payment:
+        pagamento:
           attributes:
             tendered:
               less_than_amount: "não pode ser menor que o valor recebido em dinheiro"
-        user:
+        usuario:
           wrong_current_password: "A senha atual está incorreta."
           self_lockout: "Você não pode desativar o próprio usuário nem remover seu perfil de administrador."
         ticket:
@@ -110,45 +110,45 @@ pt-BR:
             agreement:
               inactive: "está inativo"
     models:
-      agreement:
+      convenio:
         one: "Convênio"
         other: "Convênios"
-      monthly_customer:
+      mensalista:
         one: "Mensalista"
         other: "Mensalistas"
-      monthly_payment:
+      pagamento_mensalista:
         one: "Mensalidade"
         other: "Mensalidades"
-      monthly_vehicle:
+      veiculo_mensalista:
         one: "Veículo"
         other: "Veículos"
-      other_receipt:
+      outro_recebimento:
         one: "Outro recebimento"
         other: "Outros recebimentos"
-      payment:
+      pagamento:
         one: "Pagamento"
         other: "Pagamentos"
-      shift_correction:
+      correcao_de_turno:
         one: "Correção de turno"
         other: "Correções de turno"
-      shift_closing:
+      fechamento_de_turno:
         one: "Fechamento de turno"
         other: "Fechamentos de turno"
-      price_table:
+      tabela_de_preco:
         one: "Tabela de preços"
         other: "Tabelas de preços"
       ticket:
         one: "Ticket"
         other: "Tickets"
-      user:
+      usuario:
         one: "Usuário"
         other: "Usuários"
     attributes:
-      agreement:
+      convenio:
         company_name: "Empresa"
         free_minutes: "Tempo abonado (min)"
         active: "Ativo"
-      monthly_customer:
+      mensalista:
         code: "Código"
         name: "Nome"
         cpf: "CPF"
@@ -159,19 +159,19 @@ pt-BR:
         notes: "Observações"
         active: "Ativo"
         vehicles: "Veículos"
-      monthly_customer/vehicles:
+      mensalista/vehicles:
         plate: "Placa"
         description: "Modelo / cor"
-      monthly_payment:
+      pagamento_mensalista:
         reference_month: "Mês de referência"
         amount: "Valor"
         payment_method: "Forma de pagamento"
         paid_at: "Recebida em"
         user: "Recebida por"
-      monthly_vehicle:
+      veiculo_mensalista:
         plate: "Placa"
         description: "Modelo / cor"
-      other_receipt:
+      outro_recebimento:
         receipt_type: "Tipo de recebimento"
         receipt_types:
           bath_fee: "Taxa de banho"
@@ -183,7 +183,7 @@ pt-BR:
         payment_method: "Forma de pagamento"
         received_at: "Horário"
         user: "Operador"
-      shift_correction:
+      correcao_de_turno:
         reason: "Motivo da correção"
         kinds:
           ticket_included: "Ticket incluído"
@@ -191,12 +191,12 @@ pt-BR:
           ticket_removed: "Ticket apagado"
           receipt_changed: "Recebimento alterado"
           receipt_removed: "Recebimento excluído"
-      shift_closing:
+      fechamento_de_turno:
         counted_cash: "Dinheiro em caixa"
         notes: "Observações"
         closed_at: "Fechamento"
         closed_by: "Fechado por"
-      price_table:
+      tabela_de_preco:
         name: "Nome"
         tolerance_minutes: "Tolerância (min)"
         first_period_minutes: "Primeiro período (min)"
@@ -205,7 +205,7 @@ pt-BR:
         additional_period_price: "Valor do período adicional"
         daily_price: "Diária (teto a cada 24h)"
         active: "Ativa"
-      user:
+      usuario:
         name: "Nome"
         username: "Usuário"
         password: "Senha"
@@ -229,7 +229,7 @@ pt-BR:
         monthly_customer: "Mensalista"
         payments: "Pagamentos"
         lost: "Ticket perdido"
-      payment:
+      pagamento:
         amount: "Valor"
         tendered: "Valor entregue"
         payment_method: "Forma de pagamento"
@@ -238,44 +238,44 @@ pt-BR:
           debit: "Cartão de débito"
           credit: "Cartão de crédito"
           pix: "Pix"
-  price_tables:
+  tabelas_de_preco:
     created: "Tabela de preços cadastrada com sucesso."
     updated: "Tabela de preços atualizada com sucesso."
     destroyed: "Tabela de preços excluída."
     in_use: "Esta tabela já foi usada em tickets e não pode ser excluída. Desative-a em vez disso."
   authorization:
     admin_only: "Apenas administradores podem fazer isso."
-  sessions:
+  sessoes:
     invalid: "Usuário ou senha inválidos."
     rate_limited: "Muitas tentativas. Aguarde alguns minutos e tente novamente."
     signed_out: "Você saiu do sistema."
-  passwords:
+  senhas:
     updated: "Senha alterada com sucesso."
-  agreements:
+  convenios:
     created: "Convênio %{name} cadastrado."
     updated: "Convênio %{name} atualizado."
-  monthly_customers:
+  mensalistas:
     created: "Mensalista %{name} cadastrado."
     updated: "Mensalista %{name} atualizado."
     overdue_alert:
       one: "Atenção: a mensalidade de %{name} venceu em %{date} e não foi paga."
       other: "Atenção: %{name} tem %{count} mensalidades em atraso (a primeira venceu em %{date})."
-  monthly_payments:
+  pagamentos_mensalistas:
     created: "Mensalidade de %{month} de %{name} recebida."
     destroyed: "Mensalidade de %{month} estornada."
     not_latest: "Só a última mensalidade recebida pode ser estornada."
-  other_receipts:
+  outros_recebimentos:
     created: "Recebimento de %{amount} registrado."
     destroyed: "Recebimento de %{amount} (%{description}) cancelado."
-  shift_closings:
+  fechamentos_de_turno:
     created: "Turno fechado."
     created_for: "Turno de %{name} fechado."
     receipt_closed: "Não é possível: esse recebimento já entrou no fechamento de turno de %{name}. Use Corrigir para alterar ou excluir com registro."
-  shift_corrections:
+  correcoes_de_turno:
     invalid_reason: "Informe o motivo da correção (até 255 caracteres)."
     receipt_updated: "Recebimento de %{amount} corrigido."
     receipt_removed: "Recebimento de %{amount} excluído do turno."
-  shift_tickets:
+  tickets_do_turno:
     included: "Ticket %{number} incluído no turno."
     updated: "Pagamento do ticket %{number} corrigido."
     removed: "Ticket %{number} apagado do turno."
@@ -286,7 +286,7 @@ pt-BR:
       exit_blank: "Informe o horário de saída."
       before_entry: "O horário de saída não pode ser anterior à entrada."
       outside_shift: "O horário de saída precisa estar dentro deste turno."
-  users:
+  usuarios:
     created: "Usuário %{name} cadastrado."
     updated: "Usuário %{name} atualizado."
   tickets:
@@ -296,14 +296,14 @@ pt-BR:
     not_found: "Ticket \"%{number}\" não encontrado."
     invalid_number: "Número \"%{number}\" inválido. Confira o número e o dígito depois do hífen."
     cannot_destroy: "Tickets finalizados não podem ser excluídos."
-  lost_tickets:
+  tickets_perdidos:
     created: "Ticket perdido %{number} cadastrado. Confira o valor e registre o pagamento."
     exit_errors:
       blank: "Informe o horário de saída."
       in_future: "O horário de saída não pode ser no futuro."
       before_entry: "O horário de saída não pode ser anterior à entrada."
       shift_closed: "O horário de saída cai num turno seu que já foi fechado. Use um horário depois do último fechamento."
-  checkouts:
+  saidas:
     created: "Saída do ticket %{number} registrada."
     expired: "O valor foi atualizado porque a confirmação demorou. Confira e confirme novamente."
     already_checked_out: "Este ticket já foi finalizado."

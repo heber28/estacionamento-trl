@@ -1,0 +1,49 @@
+<% content_for :title, "Outros recebimentos" %>
+
+<div class="page-header">
+  <h1>Outros recebimentos</h1>
+</div>
+
+<section class="card checkout-card">
+  <h2>Novo recebimento</h2>
+
+  <%= form_with model: @other_receipt, class: "form", data: { turbo_submits_with: "Registrando…" } do |form| %>
+    <%= render "shared/errors", record: @other_receipt %>
+    <div class="field">
+      <%= form.label :receipt_type %>
+      <%= form.select :receipt_type, OutroRecebimento.receipt_type_options, { prompt: true }, required: true, autofocus: true %>
+    </div>
+    <div class="field">
+      <%= form.label :document_number %>
+      <%= form.text_field :document_number, maxlength: 50, autocomplete: "off" %>
+      <small>Opcional.</small>
+    </div>
+    <div class="field">
+      <%= form.label :description %>
+      <%= form.text_field :description, maxlength: 200, autocomplete: "off" %>
+      <small>Opcional.</small>
+    </div>
+    <div class="field">
+      <%= form.label :amount %>
+      <%= form.text_field :amount, value: params.dig(:outro_recebimento, :amount), required: true,
+            inputmode: "decimal", autocomplete: "off", placeholder: "0,00", class: "money-input" %>
+    </div>
+    <div class="field">
+      <%= form.label :payment_method %>
+      <%= form.select :payment_method, Pagamento.method_options, { prompt: true }, required: true %>
+    </div>
+    <div class="form-actions">
+      <%= form.submit "Registrar", class: "btn btn-primary" %>
+    </div>
+  <% end %>
+</section>
+
+<div class="list-header">
+  <h2><%= current_user.admin? ? "Recebimentos de hoje" : "Seus recebimentos de hoje" %></h2>
+</div>
+
+<% if @other_receipts.empty? %>
+  <div class="empty"><p>Nenhum recebimento hoje.</p></div>
+<% else %>
+  <%= render "outros_recebimentos/table", other_receipts: @other_receipts, last_closed_at: @last_closed_at %>
+<% end %>

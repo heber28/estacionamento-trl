@@ -14,12 +14,12 @@ class Ticket < ApplicationRecord
 
   NUMBER_PADDING = 6
 
-  belongs_to :price_table, foreign_key: :tabela_de_preco_id, optional: true # presença validada em price_table_present
-  belongs_to :entry_user, foreign_key: :usuario_entrada_id, class_name: "User", optional: true # nulo: emitido na entrada sem login
-  belongs_to :exit_user, foreign_key: :usuario_saida_id, class_name: "User", optional: true
-  belongs_to :agreement, foreign_key: :convenio_id, optional: true
-  belongs_to :monthly_customer, foreign_key: :mensalista_id, optional: true
-  has_many :payments, -> { order(:payment_method) }, dependent: :destroy, inverse_of: :ticket,
+  belongs_to :price_table, class_name: "TabelaDePreco", foreign_key: :tabela_de_preco_id, optional: true # presença validada em price_table_present
+  belongs_to :entry_user, foreign_key: :usuario_entrada_id, class_name: "Usuario", optional: true # nulo: emitido na entrada sem login
+  belongs_to :exit_user, foreign_key: :usuario_saida_id, class_name: "Usuario", optional: true
+  belongs_to :agreement, class_name: "Convenio", foreign_key: :convenio_id, optional: true
+  belongs_to :monthly_customer, class_name: "Mensalista", foreign_key: :mensalista_id, optional: true
+  has_many :payments, -> { order(:payment_method) }, class_name: "Pagamento", dependent: :destroy, inverse_of: :ticket,
                       validate: false # validados em payments_valid, com mensagens melhores
 
   before_validation :set_entry_defaults, on: :create
@@ -52,11 +52,11 @@ class Ticket < ApplicationRecord
   # digitado sem o dígito ("000142") não seja lido como outro ticket.
   # Retorna nil se o formato ou o dígito estiverem errados.
   def self.id_from_number(value)
-    CheckDigit.parse(value, padding: NUMBER_PADDING)
+    DigitoVerificador.parse(value, padding: NUMBER_PADDING)
   end
 
   def self.format_number(id)
-    CheckDigit.format(id, padding: NUMBER_PADDING)
+    DigitoVerificador.format(id, padding: NUMBER_PADDING)
   end
 
   def self.find_by_number(value)
@@ -126,7 +126,7 @@ class Ticket < ApplicationRecord
   end
 
   # Troca o pagamento de um ticket já finalizado; o valor devido não muda.
-  # Use por ShiftCorrection, que registra a alteração e recalcula o turno.
+  # Use por CorrecaoDeTurno, que registra a alteração e recalcula o turno.
   def correct_payments(payments: {}, cash_tendered: nil, discount_reason: nil)
     return false unless checked_out?
 
@@ -147,7 +147,7 @@ class Ticket < ApplicationRecord
       :in_future
     elsif entered_at && at < entered_at
       :before_entry
-    elsif ShiftClosing.covers?(user, at)
+    elsif FechamentoDeTurno.covers?(user, at)
       :shift_closed
     end
   end
@@ -177,7 +177,7 @@ class Ticket < ApplicationRecord
 
     def set_entry_defaults
       self.entered_at ||= Time.current
-      self.price_table ||= PriceTable.current
+      self.price_table ||= TabelaDePreco.current
     end
 
     def price_table_present
@@ -197,7 +197,7 @@ class Ticket < ApplicationRecord
       payments.each do |payment|
         next if payment.valid?
 
-        label = Payment.payment_methods.key?(payment.payment_method) ? payment.human_payment_method : Payment.human_attribute_name(:payment_method)
+        label = Pagamento.payment_methods.key?(payment.payment_method) ? payment.human_payment_method : Pagamento.human_attribute_name(:payment_method)
         payment.errors.full_messages.each { |message| errors.add(:base, "#{label}: #{message}") }
       end
     end

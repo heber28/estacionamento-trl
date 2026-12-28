@@ -2,7 +2,7 @@
 <fieldset class="payment-split">
   <legend>Valor recebido</legend>
   <small class="muted">Toque numa forma para preencher o que falta. Para dividir, digite a primeira parte e toque na outra forma. Em dinheiro, informe o valor entregue para ver o troco.</small>
-  <% Payment.method_options.each do |label, method| %>
+  <% Pagamento.method_options.each do |label, method| %>
     <div class="payment-row">
       <%= form.label "payments[#{method}]", label, for: "payments_#{method}" %>
       <%= form.text_field "payments[#{method}]", id: "payments_#{method}", inputmode: "decimal", autocomplete: "off",

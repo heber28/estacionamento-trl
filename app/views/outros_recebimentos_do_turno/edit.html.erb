@@ -1,0 +1,64 @@
+<% receipt = @other_receipt %>
+<% content_for :title, "Corrigir recebimento" %>
+
+<div class="checkout">
+  <div class="page-header">
+    <h1>Corrigir recebimento</h1>
+  </div>
+
+  <%= render "shared/errors", record: receipt %>
+
+  <section class="card checkout-facts">
+    <div><span>Operador</span><strong><%= receipt.user.name %></strong></div>
+    <div><span>Horário</span><strong><%= l receipt.received_at, format: :short %></strong></div>
+  </section>
+
+  <% if FechamentoDeTurno.covers?(receipt.user, receipt.received_at) %>
+    <p class="muted">Este turno já foi fechado: os valores esperados e a diferença de caixa serão recalculados.</p>
+  <% end %>
+
+  <section class="card checkout-card">
+    <h2>Recebimento</h2>
+    <%= form_with model: receipt, url: outro_recebimento_do_turno_path(receipt), method: :patch, class: "form" do |form| %>
+      <div class="field">
+        <%= form.label :receipt_type %>
+        <%= form.select :receipt_type, OutroRecebimento.receipt_type_options, { prompt: true }, required: true %>
+      </div>
+      <div class="field">
+        <%= form.label :document_number %>
+        <%= form.text_field :document_number, maxlength: 50, autocomplete: "off" %>
+        <small>Opcional.</small>
+      </div>
+      <div class="field">
+        <%= form.label :description %>
+        <%= form.text_field :description, maxlength: 200, autocomplete: "off" %>
+        <small>Opcional.</small>
+      </div>
+      <div class="field">
+        <%= form.label :amount %>
+        <%= form.text_field :amount, value: params.dig(:outro_recebimento, :amount) || number_to_currency(receipt.amount_in_database),
+              required: true, inputmode: "decimal", autocomplete: "off", placeholder: "0,00", class: "money-input" %>
+      </div>
+      <div class="field">
+        <%= form.label :payment_method %>
+        <%= form.select :payment_method, Pagamento.method_options, { prompt: true }, required: true %>
+      </div>
+      <%= render "tickets_do_turno/reason_field", form: form, id: "change_reason" %>
+      <div class="form-actions">
+        <%= form.submit "Salvar recebimento", class: "btn btn-primary" %>
+      </div>
+    <% end %>
+  </section>
+
+  <section class="card checkout-card">
+    <h2>Excluir recebimento</h2>
+    <p class="muted">O recebimento sai do turno e dos totais. A correção fica registrada no turno.</p>
+    <%= form_with url: outro_recebimento_do_turno_path(receipt), method: :delete,
+          data: { turbo_confirm: "Excluir o recebimento de #{number_to_currency receipt.amount_in_database}? Não dá para desfazer." } do |form| %>
+      <%= render "tickets_do_turno/reason_field", form: form, id: "remove_reason" %>
+      <div class="form-actions">
+        <%= form.submit "Excluir recebimento", class: "btn btn-danger" %>
+      </div>
+    <% end %>
+  </section>
+</div>

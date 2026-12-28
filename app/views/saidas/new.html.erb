@@ -1,0 +1,92 @@
+<% content_for :title, "Saída do ticket #{@ticket.number}" %>
+
+<div class="checkout">
+  <div class="page-header">
+    <h1>
+      Saída — ticket <span class="ticket-number"><%= @ticket.number %></span>
+      <% if @ticket.lost? %><span class="badge badge-danger">Ticket perdido</span><% end %>
+    </h1>
+  </div>
+
+  <%= render "shared/errors", record: @ticket %>
+
+  <section class="card checkout-facts">
+    <div><span>Entrada</span><strong><%= l @ticket.entered_at, format: :short %></strong></div>
+    <div><span>Saída</span><strong><%= l @exited_at, format: :short %></strong></div>
+    <div><span>Permanência</span><strong><%= format_minutes @ticket.duration_minutes(@exited_at) %></strong></div>
+    <div><span>Tabela</span><strong><%= link_to @ticket.price_table.name, @ticket.price_table %></strong></div>
+  </section>
+
+  <% if @ticket.monthly? %>
+    <section class="card checkout-card">
+      <h2>Mensalista</h2>
+      <p class="monthly-note">
+        <strong><%= @ticket.monthly_customer.name %></strong> (<%= @ticket.monthly_customer.code %>)
+        <%= render "mensalistas/status", customer: @ticket.monthly_customer %>
+      </p>
+      <% if @ticket.monthly_customer.overdue? %>
+        <p class="alert alert-error">
+          Mensalidade vencida em <%= l @ticket.monthly_customer.next_due_date %>.
+          <%= link_to "Receber mensalidade", mensalista_pagamentos_path(@ticket.monthly_customer) %>
+        </p>
+      <% end %>
+      <p class="amount-label">Valor devido</p>
+      <p class="amount">Sem cobrança</p>
+
+      <%= form_with url: ticket_saida_path(@ticket), method: :post do |form| %>
+        <%= form.hidden_field :exited_at, value: @exited_at.to_i %>
+        <div class="form-actions">
+          <%= form.submit "Confirmar saída", class: "btn btn-primary" %>
+          <%= link_to "Voltar", tickets_path, class: "btn" %>
+        </div>
+      <% end %>
+    </section>
+  <% else %>
+    <% amount_due = @ticket.amount_at(@exited_at, agreement: @agreement) %>
+    <section class="card checkout-card">
+      <h2>Pagamento</h2>
+
+      <% agreements = Convenio.active.order(:company_name) %>
+      <% if agreements.any? %>
+        <%= form_with url: new_ticket_saida_path(@ticket), method: :get, class: "agreement-form",
+              data: { controller: "auto-submit", turbo_action: "replace" } do |form| %>
+          <%= form.hidden_field :saida, value: @exited_at.to_i if @ticket.lost? %>
+          <div class="field">
+            <%= form.label :agreement_id, "Convênio" %>
+            <%= form.select :agreement_id,
+                  agreements.map { |a| [ "#{a.company_name} (#{format_minutes a.free_minutes} abonado)", a.id ] },
+                  { include_blank: "Sem convênio", selected: @agreement&.id },
+                  data: { action: "auto-submit#submit" } %>
+            <noscript><%= form.submit "Aplicar", class: "btn" %></noscript>
+          </div>
+        <% end %>
+      <% end %>
+
+      <% if @agreement %>
+        <p class="agreement-note">
+          Permanência de <%= format_minutes @ticket.duration_minutes(@exited_at) %>
+          − <%= format_minutes @agreement.free_minutes %> abonado =
+          <strong><%= format_minutes @ticket.billable_minutes(@exited_at, free_minutes: @agreement.free_minutes) %> cobrado</strong>
+        </p>
+      <% end %>
+
+      <p class="amount-label">Valor devido</p>
+      <p class="amount"><%= number_to_currency amount_due %></p>
+
+      <%= form_with url: ticket_saida_path(@ticket), method: :post,
+            data: { controller: "payments", payments_due_value: amount_due.to_f,
+                    payments_submitted_value: params[:payments].present? || params[:discount_reason].present? } do |form| %>
+        <%= form.hidden_field :exited_at, value: @exited_at.to_i %>
+        <%= form.hidden_field :agreement_id, value: @agreement&.id if @agreement %>
+
+        <%= render "shared/payment_fields", form: form, values: params[:payments],
+              cash_tendered: params[:cash_tendered], discount_reason: params[:discount_reason] %>
+
+        <div class="form-actions">
+          <%= form.submit "Confirmar saída", class: "btn btn-primary" %>
+          <%= link_to "Voltar", tickets_path, class: "btn" %>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
+</div>

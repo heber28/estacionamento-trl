@@ -1,0 +1,50 @@
+<% closing = @shift_closing %>
+<% receipts = closing.receipts %>
+<% content_for :title, "Fechamento de turno" %>
+
+<div class="page-header">
+  <h1>Fechamento de turno — <%= closing.user.name %></h1>
+  <div class="header-actions" data-controller="print">
+    <%= link_to "Imprimir", "#", class: "btn", data: { action: "print#print" } %>
+    <% if current_user.admin? %>
+      <%= link_to "Incluir ticket", new_ticket_do_turno_path(shift_closing_id: closing), class: "btn" %>
+    <% end %>
+    <%= link_to "Fechamentos", fechamentos_de_turno_path(date: closing.closed_at.to_date), class: "btn" %>
+  </div>
+</div>
+
+<%# Na impressão sai só o comprovante (papel de 80 mm); o restante é da tela %>
+<%= render "receipt", closing: closing %>
+
+<div class="screen-only">
+<div class="summary">
+  <div class="summary-item">
+    <span>Período</span>
+    <strong class="shift-period"><%= shift_period(closing) %></strong>
+    <small><%= pluralize closing.receipts_count, "recebimento", plural: "recebimentos" %></small>
+  </div>
+  <div class="summary-item">
+    <span>Dinheiro esperado</span>
+    <strong><%= number_to_currency closing.expected_cash %></strong>
+  </div>
+  <div class="summary-item">
+    <span>Dinheiro contado</span>
+    <strong><%= number_to_currency closing.counted_cash %></strong>
+  </div>
+  <div class="summary-item total cash-difference <%= cash_difference_class(closing) %>">
+    <span>Diferença</span>
+    <strong><%= cash_difference_label(closing) %></strong>
+  </div>
+</div>
+
+<% if closing.closed_by_other? %>
+  <p class="shift-closed-by">Fechado por <strong><%= closing.closed_by.name %></strong>.</p>
+<% end %>
+
+<% if closing.notes.present? %>
+  <p class="shift-notes"><strong>Observações:</strong> <%= closing.notes %></p>
+<% end %>
+
+<%= render "payments", receipts: receipts %>
+<%= render "corrections", receipts: receipts %>
+</div>

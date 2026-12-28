@@ -15,8 +15,8 @@ class ApplicationController < ActionController::Base
 
     # Tela do turno que contém o horário: o fechamento ou o turno em aberto
     def shift_path_for(operator, time)
-      closing = ShiftClosing.covering(operator, time)
-      closing ? shift_closing_path(closing) : new_shift_closing_path(user_id: operator.id)
+      closing = FechamentoDeTurno.covering(operator, time)
+      closing ? fechamento_de_turno_path(closing) : new_fechamento_de_turno_path(user_id: operator.id)
     end
 
     def require_admin

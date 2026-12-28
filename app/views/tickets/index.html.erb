@@ -20,7 +20,7 @@
         <%= form.submit "Dar saída", class: "btn btn-primary", name: nil %>
       </div>
     <% end %>
-    <p class="muted">Cliente perdeu o ticket? <%= link_to "Cadastrar ticket perdido", new_lost_ticket_path %></p>
+    <p class="muted">Cliente perdeu o ticket? <%= link_to "Cadastrar ticket perdido", new_ticket_perdido_path %></p>
 </section>
 
 <div class="list-header">
@@ -54,7 +54,7 @@
           <td><%= l ticket.entered_at, format: :short %></td>
           <td><%= format_minutes ticket.duration_minutes(now) %></td>
           <td class="num"><%= ticket.monthly? ? "Mensalista" : number_to_currency(ticket.amount_at(now)) %></td>
-          <td class="actions"><%= link_to "Saída", new_ticket_checkout_path(ticket), class: "btn btn-primary btn-sm" %></td>
+          <td class="actions"><%= link_to "Saída", new_ticket_saida_path(ticket), class: "btn btn-primary btn-sm" %></td>
         </tr>
       <% end %>
     </tbody>

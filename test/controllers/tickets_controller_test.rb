@@ -1,7 +1,7 @@
 require "test_helper"
 
 class TicketsControllerTest < ActionDispatch::IntegrationTest
-  setup { sign_in_as users(:operator) }
+  setup { sign_in_as usuarios(:operator) }
 
   test "root shows the parking lot" do
     get root_url
@@ -29,7 +29,7 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "entry screen without an active price table disables the button" do
-    price_tables(:current).update!(active: false)
+    tabelas_de_preco(:current).update!(active: false)
     get new_ticket_url
     assert_select "button.btn-emit[disabled]"
     assert_select "form.monthly-entry input[type=submit][disabled]"
@@ -49,8 +49,8 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
     end
     ticket = Ticket.last
     assert_redirected_to ticket_url(ticket, entrada: 1)
-    assert_equal price_tables(:current), ticket.price_table
-    assert_equal users(:operator), ticket.entry_user
+    assert_equal tabelas_de_preco(:current), ticket.price_table
+    assert_equal usuarios(:operator), ticket.entry_user
 
     follow_redirect!
     assert_select ".ticket-big-number", text: ticket.number
@@ -84,13 +84,13 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "entry screen without tickets from the operator" do
-    sign_in_as users(:admin)
+    sign_in_as usuarios(:admin)
     get new_ticket_url
     assert_select ".entry-last", 0
   end
 
   test "issues a mensalista ticket from the code" do
-    maria = monthly_customers(:maria)
+    maria = mensalistas(:maria)
     assert_difference("Ticket.parked.count") do
       post tickets_url, params: { monthly_customer_code: maria.code }
     end
@@ -106,12 +106,12 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "mensalista code without leading zeros also works" do
-    post tickets_url, params: { monthly_customer_code: monthly_customers(:maria).id.to_s }
-    assert_equal monthly_customers(:maria), Ticket.last.monthly_customer
+    post tickets_url, params: { monthly_customer_code: mensalistas(:maria).id.to_s }
+    assert_equal mensalistas(:maria), Ticket.last.monthly_customer
   end
 
   test "overdue mensalista enters with a warning" do
-    late = MonthlyCustomer.create!(name: "Pedro Atrasado", monthly_fee: 200, due_day: 1,
+    late = Mensalista.create!(name: "Pedro Atrasado", monthly_fee: 200, due_day: 1,
       started_on: 1.month.ago.to_date, vehicles_attributes: [ { plate: "LAT1234" } ])
     assert_difference("Ticket.parked.count") do
       post tickets_url, params: { monthly_customer_code: late.code }
@@ -120,22 +120,22 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "mensalista in good standing enters without warning" do
-    post tickets_url, params: { monthly_customer_code: monthly_customers(:maria).code }
+    post tickets_url, params: { monthly_customer_code: mensalistas(:maria).code }
     assert_nil flash[:alert]
   end
 
   test "history lists monthly payments received that day" do
-    monthly_customers(:maria).receive_payment(amount: 350, payment_method: "cash", user: users(:operator))
+    mensalistas(:maria).receive_payment(amount: 350, payment_method: "cash", user: usuarios(:operator))
     get history_tickets_url
     assert_select "table.monthly-payments tbody tr", 1
     assert_select ".summary-item", text: money_text("Mensalidades %s", 350)
 
-    get history_tickets_url, params: { user_id: users(:admin).id }
+    get history_tickets_url, params: { user_id: usuarios(:admin).id }
     assert_select "table.monthly-payments", 0
   end
 
   test "unknown mensalista code does not issue a ticket" do
-    wrong = (MonthlyCustomer.maximum(:id) + 1).to_s.rjust(4, "0")
+    wrong = (Mensalista.maximum(:id) + 1).to_s.rjust(4, "0")
     assert_no_difference("Ticket.count") do
       post tickets_url, params: { monthly_customer_code: wrong }
     end
@@ -146,30 +146,30 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
 
   test "inactive mensalista does not enter" do
     assert_no_difference("Ticket.count") do
-      post tickets_url, params: { monthly_customer_code: monthly_customers(:former).code }
+      post tickets_url, params: { monthly_customer_code: mensalistas(:former).code }
     end
     assert_response :unprocessable_content
     assert_select ".alert-error", text: /está inativo/
   end
 
   test "mensalista already parked does not enter twice" do
-    post tickets_url, params: { monthly_customer_code: monthly_customers(:maria).code }
+    post tickets_url, params: { monthly_customer_code: mensalistas(:maria).code }
     first = Ticket.last
     assert_no_difference("Ticket.count") do
-      post tickets_url, params: { monthly_customer_code: monthly_customers(:maria).code }
+      post tickets_url, params: { monthly_customer_code: mensalistas(:maria).code }
     end
     assert_select ".alert-error", text: /já está no pátio \(ticket #{first.number}\)/
   end
 
   test "pátio shows mensalista tickets without partial amount" do
-    ticket = Ticket.create!(entry_user: users(:operator), monthly_customer: monthly_customers(:maria))
+    ticket = Ticket.create!(entry_user: usuarios(:operator), monthly_customer: mensalistas(:maria))
     get tickets_url
     assert_select "##{dom_id(ticket)}", text: /Mensalista Maria Souza/
     assert_select "##{dom_id(ticket)} td.num", text: "Mensalista"
   end
 
   test "does not issue a ticket without an active price table" do
-    price_tables(:current).update!(active: false)
+    tabelas_de_preco(:current).update!(active: false)
     assert_no_difference("Ticket.count") do
       post tickets_url
     end
@@ -180,10 +180,10 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
   test "lookup by number goes to checkout" do
     ticket = tickets(:parked)
     get lookup_tickets_url, params: { number: ticket.number }
-    assert_redirected_to new_ticket_checkout_url(ticket)
+    assert_redirected_to new_ticket_saida_url(ticket)
 
-    get lookup_tickets_url, params: { number: "#{ticket.id}-#{CheckDigit.compute(ticket.id)}" }
-    assert_redirected_to new_ticket_checkout_url(ticket)
+    get lookup_tickets_url, params: { number: "#{ticket.id}-#{DigitoVerificador.compute(ticket.id)}" }
+    assert_redirected_to new_ticket_saida_url(ticket)
   end
 
   test "lookup of finished ticket shows it" do
@@ -223,7 +223,7 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
 
     # O leitor "digita" o número sem hífen, como está no código de barras
     get lookup_tickets_url(number: ticket.barcode_digits)
-    assert_redirected_to new_ticket_checkout_path(ticket)
+    assert_redirected_to new_ticket_saida_path(ticket)
   end
 
   test "shows a finished ticket" do
@@ -240,7 +240,7 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "admin cancels a parked ticket" do
-    sign_in_as users(:admin)
+    sign_in_as usuarios(:admin)
     assert_difference("Ticket.count", -1) do
       delete ticket_url(tickets(:parked))
     end
@@ -248,7 +248,7 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "does not delete a finished ticket" do
-    sign_in_as users(:admin)
+    sign_in_as usuarios(:admin)
     assert_no_difference("Ticket.count") do
       delete ticket_url(tickets(:finished))
     end
@@ -267,7 +267,7 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
 
   test "history splits totals by payment method" do
     ticket = tickets(:parked) # R$ 15
-    assert ticket.check_out(at: Time.current, user: users(:operator), payments: { "cash" => 5, "credit" => 10 })
+    assert ticket.check_out(at: Time.current, user: usuarios(:operator), payments: { "cash" => 5, "credit" => 10 })
 
     get history_tickets_url
     assert_select ".summary-item.total strong", text: money(50)
@@ -276,17 +276,17 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".summary-item", text: money_text("Pix %s", 15)
     assert_select "tr .payment-list li", 2
 
-    get history_tickets_url, params: { user_id: users(:admin).id }
+    get history_tickets_url, params: { user_id: usuarios(:admin).id }
     assert_select ".summary-item", text: money_text("Dinheiro %s", 0)
     assert_select ".summary-item", text: money_text("Pix %s", 15)
   end
 
   test "history filtered by operator" do
-    get history_tickets_url, params: { user_id: users(:operator).id }
+    get history_tickets_url, params: { user_id: usuarios(:operator).id }
     assert_select "tbody tr", 1
     assert_select "tr.discounted", 1
 
-    get history_tickets_url, params: { user_id: users(:admin).id }
+    get history_tickets_url, params: { user_id: usuarios(:admin).id }
     assert_select "tbody tr", 1
   end
 
@@ -328,7 +328,7 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
 
   test "mensalista entry works without login" do
     sign_out
-    maria = monthly_customers(:maria)
+    maria = mensalistas(:maria)
     post tickets_url, params: { monthly_customer_code: maria.code }
     assert_equal maria, Ticket.last.monthly_customer
     assert_nil Ticket.last.entry_user
@@ -340,10 +340,10 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
     issued = Ticket.last
 
     get ticket_url(issued) # fora do modo de entrada
-    assert_redirected_to new_session_path
+    assert_redirected_to new_sessao_path
 
     get ticket_url(tickets(:parked), entrada: 1)
-    assert_redirected_to new_session_path
+    assert_redirected_to new_sessao_path
 
     get ticket_url(issued, entrada: 1)
     assert_response :success
@@ -352,19 +352,19 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
   test "the rest still requires login" do
     sign_out
     get tickets_url
-    assert_redirected_to new_session_path
+    assert_redirected_to new_sessao_path
     get history_tickets_url
-    assert_redirected_to new_session_path
+    assert_redirected_to new_sessao_path
     get lookup_tickets_url(number: tickets(:parked).number)
-    assert_redirected_to new_session_path
+    assert_redirected_to new_sessao_path
     delete ticket_url(tickets(:parked))
-    assert_redirected_to new_session_path
-    get new_ticket_checkout_url(tickets(:parked))
-    assert_redirected_to new_session_path
+    assert_redirected_to new_sessao_path
+    get new_ticket_saida_url(tickets(:parked))
+    assert_redirected_to new_sessao_path
   end
 
   test "signed-in entry still records the operator" do
     post tickets_url
-    assert_equal users(:operator), Ticket.last.entry_user
+    assert_equal usuarios(:operator), Ticket.last.entry_user
   end
 end

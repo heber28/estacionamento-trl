@@ -1,25 +1,25 @@
 Rails.application.routes.draw do
-  resource :session, only: %i[ new create destroy ]
-  resource :password, only: %i[ edit update ]
-  resources :users, only: %i[ index new create edit update ]
+  resource :sessao, only: %i[ new create destroy ]
+  resource :senha, only: %i[ edit update ]
+  resources :usuarios, only: %i[ index new create edit update ]
   resources :tickets, only: %i[ index show new create destroy ] do
     collection do
       get :history
       get :lookup
     end
-    resource :checkout, only: %i[ new create ]
+    resource :saida, only: %i[ new create ]
   end
-  resources :lost_tickets, only: %i[ new create ]
-  resources :price_tables
-  resources :other_receipts, only: %i[ index create destroy ]
-  resources :shift_closings, only: %i[ index show new create ] do
+  resources :tickets_perdidos, only: %i[ new create ]
+  resources :tabelas_de_preco
+  resources :outros_recebimentos, only: %i[ index create destroy ]
+  resources :fechamentos_de_turno, only: %i[ index show new create ] do
     get :report, on: :collection
   end
-  resources :shift_other_receipts, only: %i[ edit update destroy ]
-  resources :shift_tickets, only: %i[ new create edit update destroy ]
-  resources :agreements, only: %i[ index new create edit update ]
-  resources :monthly_customers, only: %i[ index new create edit update ] do
-    resources :payments, controller: "monthly_payments", only: %i[ index create destroy ]
+  resources :outros_recebimentos_do_turno, only: %i[ edit update destroy ]
+  resources :tickets_do_turno, only: %i[ new create edit update destroy ]
+  resources :convenios, only: %i[ index new create edit update ]
+  resources :mensalistas, only: %i[ index new create edit update ] do
+    resources :pagamentos, controller: "pagamentos_mensalistas", only: %i[ index create destroy ]
   end
 
   root "tickets#index"

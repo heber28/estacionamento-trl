@@ -22,9 +22,9 @@
     <strong><%= number_to_currency @total_due - total_received %></strong>
     <small><%= pluralize @discounted_count, "ticket", plural: "tickets" %></small>
   </div>
-  <% Payment.payment_methods.each_key do |method| %>
+  <% Pagamento.payment_methods.each_key do |method| %>
     <div class="summary-item">
-      <span><%= Payment.human_payment_method(method) %></span>
+      <span><%= Pagamento.human_payment_method(method) %></span>
       <strong><%= number_to_currency @totals_by_payment.fetch(method, 0) %></strong>
     </div>
   <% end %>
@@ -106,7 +106,7 @@
     </div>
     <% @monthly_payments.group_by(&:payment_method).each do |method, payments| %>
       <div class="summary-item">
-        <span><%= Payment.human_payment_method(method) %></span>
+        <span><%= Pagamento.human_payment_method(method) %></span>
         <strong><%= number_to_currency payments.sum(&:amount) %></strong>
       </div>
     <% end %>
@@ -127,7 +127,7 @@
       <% @monthly_payments.each do |payment| %>
         <tr id="<%= dom_id payment %>">
           <td><%= l payment.paid_at, format: "%H:%M" %></td>
-          <td><%= link_to payment.monthly_customer.name, monthly_customer_payments_path(payment.monthly_customer) %></td>
+          <td><%= link_to payment.monthly_customer.name, mensalista_pagamentos_path(payment.monthly_customer) %></td>
           <td><%= l payment.reference_month, format: :month_year %></td>
           <td><%= payment.human_payment_method %></td>
           <td><%= payment.user.name %></td>
@@ -151,11 +151,11 @@
     </div>
     <% @other_receipts.group_by(&:payment_method).each do |method, receipts| %>
       <div class="summary-item">
-        <span><%= Payment.human_payment_method(method) %></span>
+        <span><%= Pagamento.human_payment_method(method) %></span>
         <strong><%= number_to_currency receipts.sum(&:amount) %></strong>
       </div>
     <% end %>
   </div>
 
-  <%= render "other_receipts/table", other_receipts: @other_receipts, last_closed_at: @last_closed_at %>
+  <%= render "outros_recebimentos/table", other_receipts: @other_receipts, last_closed_at: @last_closed_at %>
 <% end %>

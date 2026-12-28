@@ -19,10 +19,10 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   driven_by :selenium, using: :headless_chrome, screen_size: [ 1280, 900 ]
 
   def sign_in_as(user, password: "password")
-    visit new_session_path
+    visit new_sessao_path
     fill_in "Usuário", with: user.username
     fill_in "Senha", with: password
     click_on "Entrar"
-    assert_no_current_path new_session_path
+    assert_no_current_path new_sessao_path
   end
 end

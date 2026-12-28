@@ -18,7 +18,7 @@
     <% if @entry_mode %>
       <%= link_to "Emitir próximo ticket", new_ticket_path, class: "btn btn-primary" %>
     <% elsif @ticket.parked? && current_user %>
-      <%= link_to "Registrar saída", new_ticket_checkout_path(@ticket), class: "btn btn-primary" %>
+      <%= link_to "Registrar saída", new_ticket_saida_path(@ticket), class: "btn btn-primary" %>
     <% end %>
     <% if @ticket.parked? && current_user&.admin? %>
       <%= button_to "Cancelar ticket", @ticket, method: :delete, class: "btn btn-danger",

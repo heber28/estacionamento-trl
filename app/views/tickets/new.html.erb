@@ -30,7 +30,7 @@
     </p>
   <% else %>
     <div class="alert alert-error">
-      Não há tabela de preços ativa. <%= current_user&.admin? ? link_to("Cadastre ou ative uma tabela", price_tables_path) : "Peça a um administrador para ativar uma tabela" %> antes de emitir tickets.
+      Não há tabela de preços ativa. <%= current_user&.admin? ? link_to("Cadastre ou ative uma tabela", tabelas_de_preco_path) : "Peça a um administrador para ativar uma tabela" %> antes de emitir tickets.
     </div>
   <% end %>
 

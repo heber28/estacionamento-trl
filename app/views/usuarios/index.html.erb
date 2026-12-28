@@ -1,0 +1,33 @@
+<% content_for :title, "Usuários" %>
+
+<div class="page-header">
+  <h1>Usuários</h1>
+  <%= link_to "Novo usuário", new_usuario_path, class: "btn btn-primary" %>
+</div>
+
+<table class="table">
+  <thead>
+    <tr>
+      <th>Nome</th>
+      <th>Usuário</th>
+      <th>Perfil</th>
+      <th>Situação</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @users.each do |user| %>
+      <tr id="<%= dom_id user %>" class="<%= "inactive" unless user.active? %>">
+        <td><%= user.name %><%= " (você)" if user == current_user %></td>
+        <td><code><%= user.username %></code></td>
+        <td><%= user.human_role %></td>
+        <td>
+          <span class="badge <%= user.active? ? "badge-success" : "badge-muted" %>">
+            <%= user.active? ? "Ativo" : "Inativo" %>
+          </span>
+        </td>
+        <td class="actions"><%= link_to "Editar", edit_usuario_path(user) %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
