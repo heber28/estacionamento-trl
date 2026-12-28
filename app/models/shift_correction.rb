@@ -3,8 +3,19 @@
 # excluir). Guarda quem corrigiu, o motivo e os dados antes e depois; continua
 # existindo mesmo quando o ticket ou o recebimento é apagado.
 class ShiftCorrection < ApplicationRecord
-  belongs_to :admin, class_name: "User"
-  belongs_to :operator, class_name: "User" # dono do turno
+  self.table_name = "correcoes_de_turno"
+
+  alias_attribute :admin_id, :administrador_id
+  alias_attribute :operator_id, :operador_id
+  alias_attribute :kind, :tipo
+  alias_attribute :reason, :motivo
+  alias_attribute :received_at, :recebido_em
+  alias_attribute :before_data, :dados_antes
+  alias_attribute :after_data, :dados_depois
+  alias_attribute :other_receipt_id, :outro_recebimento_id
+
+  belongs_to :admin, foreign_key: :administrador_id, class_name: "User"
+  belongs_to :operator, foreign_key: :operador_id, class_name: "User" # dono do turno
 
   enum :kind, { ticket_included: 0, payment_changed: 1, ticket_removed: 2,
                 receipt_changed: 3, receipt_removed: 4 }, validate: true
@@ -90,8 +101,13 @@ class ShiftCorrection < ApplicationRecord
       end
 
       def receipt_snapshot(receipt)
-        receipt.attributes.slice("receipt_type", "document_number", "description", "payment_method")
-          .merge("amount" => receipt.amount.to_s)
+        {
+          "receipt_type" => receipt.receipt_type,
+          "document_number" => receipt.document_number,
+          "description" => receipt.description,
+          "payment_method" => receipt.payment_method,
+          "amount" => receipt.amount.to_s
+        }
       end
   end
 

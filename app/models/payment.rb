@@ -1,5 +1,11 @@
 # Parte do valor recebido na saída de um ticket, numa forma de pagamento.
 class Payment < ApplicationRecord
+  self.table_name = "pagamentos"
+
+  alias_attribute :payment_method, :forma_pagamento
+  alias_attribute :amount, :valor
+  alias_attribute :tendered, :valor_entregue
+
   belongs_to :ticket
 
   enum :payment_method, { cash: 0, debit: 1, credit: 2, pix: 3 }, validate: true

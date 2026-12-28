@@ -1,8 +1,22 @@
 # Fechamento de turno: o operador informa o dinheiro contado e o sistema
 # guarda o que ele recebeu desde o fechamento anterior, por forma de pagamento.
 class ShiftClosing < ApplicationRecord
-  belongs_to :user # operador dono do turno
-  belongs_to :closed_by, class_name: "User" # quem fechou: o operador ou um admin
+  self.table_name = "fechamentos_de_turno"
+
+  alias_attribute :user_id, :usuario_id
+  alias_attribute :opened_at, :aberto_em
+  alias_attribute :closed_at, :fechado_em
+  alias_attribute :expected_cash, :dinheiro_esperado
+  alias_attribute :expected_debit, :debito_esperado
+  alias_attribute :expected_credit, :credito_esperado
+  alias_attribute :expected_pix, :pix_esperado
+  alias_attribute :counted_cash, :dinheiro_contado
+  alias_attribute :receipts_count, :quantidade_recebimentos
+  alias_attribute :notes, :observacoes
+  alias_attribute :closed_by_id, :fechado_por_id
+
+  belongs_to :user, foreign_key: :usuario_id # operador dono do turno
+  belongs_to :closed_by, foreign_key: :fechado_por_id, class_name: "User" # quem fechou: o operador ou um admin
 
   validates :closed_at, presence: true
   validates :counted_cash, numericality: { greater_than_or_equal_to: 0 }

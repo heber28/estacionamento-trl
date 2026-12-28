@@ -1,6 +1,12 @@
 # Convênio: empresa parceira cujos clientes têm parte da permanência abonada.
 class Agreement < ApplicationRecord
-  has_many :tickets, dependent: :restrict_with_error
+  self.table_name = "convenios"
+
+  alias_attribute :company_name, :empresa
+  alias_attribute :free_minutes, :minutos_abonados
+  alias_attribute :active, :ativo
+
+  has_many :tickets, foreign_key: :convenio_id, dependent: :restrict_with_error
 
   normalizes :company_name, with: ->(name) { name.squish }
 

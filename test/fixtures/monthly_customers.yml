@@ -1,16 +1,16 @@
 maria:
   id: 7
-  name: Maria Souza
+  nome: Maria Souza
   cpf: "52998224725"
-  phone: (11) 98765-4321
-  monthly_fee: 350.00
-  due_day: 10
-  started_on: <%= 2.months.ago.to_date.beginning_of_month %>
+  telefone: (11) 98765-4321
+  valor_mensalidade: 350.00
+  dia_vencimento: 10
+  data_inicio: <%= 2.months.ago.to_date.beginning_of_month %>
 
 former:
   id: 8
-  name: João Antigo
-  monthly_fee: 300.00
-  due_day: 5
-  started_on: 2026-01-01
-  active: false
+  nome: João Antigo
+  valor_mensalidade: 300.00
+  dia_vencimento: 5
+  data_inicio: 2026-01-01
+  ativo: false

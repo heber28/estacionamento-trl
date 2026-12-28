@@ -1,11 +1,21 @@
 # Mensalista: cliente que paga um valor fixo por mês para estacionar.
 class MonthlyCustomer < ApplicationRecord
+  self.table_name = "mensalistas"
+
+  alias_attribute :name, :nome
+  alias_attribute :phone, :telefone
+  alias_attribute :monthly_fee, :valor_mensalidade
+  alias_attribute :due_day, :dia_vencimento
+  alias_attribute :notes, :observacoes
+  alias_attribute :active, :ativo
+  alias_attribute :started_on, :data_inicio
+
   CODE_PADDING = 4
 
-  has_many :tickets, dependent: :restrict_with_error
-  has_many :payments, -> { order(:reference_month) }, class_name: "MonthlyPayment",
+  has_many :tickets, foreign_key: :mensalista_id, dependent: :restrict_with_error
+  has_many :payments, -> { order(:reference_month) }, class_name: "MonthlyPayment", foreign_key: :mensalista_id,
     dependent: :restrict_with_error, inverse_of: :monthly_customer
-  has_many :vehicles, -> { order(:plate) }, class_name: "MonthlyVehicle",
+  has_many :vehicles, -> { order(:plate) }, class_name: "MonthlyVehicle", foreign_key: :mensalista_id,
     dependent: :destroy, inverse_of: :monthly_customer
   accepts_nested_attributes_for :vehicles, allow_destroy: true,
     reject_if: ->(attrs) { attrs[:plate].blank? && attrs[:description].blank? }

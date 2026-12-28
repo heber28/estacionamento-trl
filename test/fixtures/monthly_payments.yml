@@ -1,10 +1,10 @@
 # Maria pagou do mês de início até o mês atual: está em dia.
 <% 3.times do |i| %>
 maria_<%= i %>:
-  monthly_customer_id: 7
+  mensalista_id: 7
   user: admin
-  reference_month: <%= (2 - i).months.ago.to_date.beginning_of_month %>
-  amount: 350.00
-  payment_method: pix
-  paid_at: <%= (2 - i).months.ago.beginning_of_month.change(day: 5, hour: 9).to_fs(:db) %>
+  mes_referencia: <%= (2 - i).months.ago.to_date.beginning_of_month %>
+  valor: 350.00
+  forma_pagamento: <%= Payment.payment_methods[:pix] %>
+  pago_em: <%= (2 - i).months.ago.beginning_of_month.change(day: 5, hour: 9).to_fs(:db) %>
 <% end %>

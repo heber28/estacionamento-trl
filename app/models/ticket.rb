@@ -1,11 +1,24 @@
 class Ticket < ApplicationRecord
+  alias_attribute :price_table_id, :tabela_de_preco_id
+  alias_attribute :entered_at, :entrada_em
+  alias_attribute :exited_at, :saida_em
+  alias_attribute :amount, :valor
+  alias_attribute :amount_due, :valor_devido
+  alias_attribute :entry_user_id, :usuario_entrada_id
+  alias_attribute :exit_user_id, :usuario_saida_id
+  alias_attribute :discount_reason, :motivo_desconto
+  alias_attribute :agreement_id, :convenio_id
+  alias_attribute :agreement_free_minutes, :minutos_abonados
+  alias_attribute :monthly_customer_id, :mensalista_id
+  alias_attribute :lost, :perdido
+
   NUMBER_PADDING = 6
 
-  belongs_to :price_table, optional: true # presença validada em price_table_present
-  belongs_to :entry_user, class_name: "User", optional: true # nulo: emitido na entrada sem login
-  belongs_to :exit_user, class_name: "User", optional: true
-  belongs_to :agreement, optional: true
-  belongs_to :monthly_customer, optional: true
+  belongs_to :price_table, foreign_key: :tabela_de_preco_id, optional: true # presença validada em price_table_present
+  belongs_to :entry_user, foreign_key: :usuario_entrada_id, class_name: "User", optional: true # nulo: emitido na entrada sem login
+  belongs_to :exit_user, foreign_key: :usuario_saida_id, class_name: "User", optional: true
+  belongs_to :agreement, foreign_key: :convenio_id, optional: true
+  belongs_to :monthly_customer, foreign_key: :mensalista_id, optional: true
   has_many :payments, -> { order(:payment_method) }, dependent: :destroy, inverse_of: :ticket,
                       validate: false # validados em payments_valid, com mensagens melhores
 
@@ -31,7 +44,7 @@ class Ticket < ApplicationRecord
   scope :parked, -> { where(exited_at: nil) }
   scope :checked_out, -> { where.not(exited_at: nil) }
   scope :exited_on, ->(date) { checked_out.where(exited_at: date.in_time_zone.all_day) }
-  scope :discounted, -> { where("amount < amount_due") }
+  scope :discounted, -> { where(arel_table[:amount].lt(arel_table[:amount_due])) }
 
   # Converte o número digitado em id, conferindo o dígito verificador.
   # Aceita "000142-8", "142-8" (com hífen) ou "0001428" (sem hífen, mas

@@ -1,7 +1,16 @@
 # Mensalidade paga por um mensalista, referente a um mês.
 class MonthlyPayment < ApplicationRecord
-  belongs_to :monthly_customer
-  belongs_to :user # quem recebeu
+  self.table_name = "pagamentos_mensalistas"
+
+  alias_attribute :monthly_customer_id, :mensalista_id
+  alias_attribute :user_id, :usuario_id
+  alias_attribute :reference_month, :mes_referencia
+  alias_attribute :amount, :valor
+  alias_attribute :payment_method, :forma_pagamento
+  alias_attribute :paid_at, :pago_em
+
+  belongs_to :monthly_customer, foreign_key: :mensalista_id
+  belongs_to :user, foreign_key: :usuario_id # quem recebeu
 
   enum :payment_method, Payment.payment_methods, validate: true
 

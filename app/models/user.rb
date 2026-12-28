@@ -1,12 +1,19 @@
 class User < ApplicationRecord
+  self.table_name = "usuarios"
+
+  alias_attribute :name, :nome
+  alias_attribute :username, :login
+  alias_attribute :role, :perfil
+  alias_attribute :active, :ativo
+
   USERNAME_FORMAT = /\A[a-z0-9._-]{3,30}\z/
 
   has_secure_password
-  has_many :sessions, dependent: :destroy
-  has_many :entry_tickets, class_name: "Ticket", foreign_key: :entry_user_id, inverse_of: :entry_user
-  has_many :exit_tickets, class_name: "Ticket", foreign_key: :exit_user_id, inverse_of: :exit_user
-  has_many :other_receipts, dependent: :restrict_with_error
-  has_many :shift_closings, dependent: :restrict_with_error
+  has_many :sessions, foreign_key: :usuario_id, dependent: :destroy
+  has_many :entry_tickets, class_name: "Ticket", foreign_key: :usuario_entrada_id, inverse_of: :entry_user
+  has_many :exit_tickets, class_name: "Ticket", foreign_key: :usuario_saida_id, inverse_of: :exit_user
+  has_many :other_receipts, foreign_key: :usuario_id, dependent: :restrict_with_error
+  has_many :shift_closings, foreign_key: :usuario_id, dependent: :restrict_with_error
 
   enum :role, { operator: 0, admin: 1 }, validate: true
 

@@ -10,187 +10,187 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_120000) do
-  create_table "agreements", force: :cascade do |t|
-    t.string "company_name", null: false
-    t.integer "free_minutes", null: false
-    t.boolean "active", default: true, null: false
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_120000) do
+  create_table "convenios", force: :cascade do |t|
+    t.string "empresa", null: false
+    t.integer "minutos_abonados", null: false
+    t.boolean "ativo", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["company_name"], name: "index_agreements_on_company_name", unique: true
+    t.index ["empresa"], name: "index_convenios_on_empresa", unique: true
   end
 
-  create_table "monthly_customers", force: :cascade do |t|
-    t.string "name", null: false
-    t.string "cpf"
-    t.string "phone"
-    t.decimal "monthly_fee", precision: 10, scale: 2, null: false
-    t.integer "due_day", null: false
-    t.text "notes"
-    t.boolean "active", default: true, null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.date "started_on", null: false
-    t.index ["cpf"], name: "index_monthly_customers_on_cpf", unique: true
-    t.index ["name"], name: "index_monthly_customers_on_name"
-  end
-
-  create_table "monthly_payments", force: :cascade do |t|
-    t.integer "monthly_customer_id", null: false
-    t.integer "user_id", null: false
-    t.date "reference_month", null: false
-    t.decimal "amount", precision: 10, scale: 2, null: false
-    t.integer "payment_method", null: false
-    t.datetime "paid_at", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["monthly_customer_id", "reference_month"], name: "idx_on_monthly_customer_id_reference_month_c458c9d5a6", unique: true
-    t.index ["monthly_customer_id"], name: "index_monthly_payments_on_monthly_customer_id"
-    t.index ["paid_at"], name: "index_monthly_payments_on_paid_at"
-    t.index ["user_id"], name: "index_monthly_payments_on_user_id"
-  end
-
-  create_table "monthly_vehicles", force: :cascade do |t|
-    t.integer "monthly_customer_id", null: false
-    t.string "plate", null: false
-    t.string "description"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["monthly_customer_id"], name: "index_monthly_vehicles_on_monthly_customer_id"
-    t.index ["plate"], name: "index_monthly_vehicles_on_plate", unique: true
-  end
-
-  create_table "other_receipts", force: :cascade do |t|
-    t.integer "user_id", null: false
-    t.string "description", null: false
-    t.decimal "amount", precision: 10, scale: 2, null: false
-    t.datetime "received_at", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.integer "payment_method", null: false
-    t.integer "receipt_type"
-    t.string "document_number"
-    t.index ["received_at"], name: "index_other_receipts_on_received_at"
-    t.index ["user_id"], name: "index_other_receipts_on_user_id"
-  end
-
-  create_table "payments", force: :cascade do |t|
-    t.integer "ticket_id", null: false
-    t.integer "payment_method", null: false
-    t.decimal "amount", precision: 10, scale: 2, null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.decimal "tendered", precision: 10, scale: 2
-    t.index ["ticket_id", "payment_method"], name: "index_payments_on_ticket_id_and_payment_method", unique: true
-  end
-
-  create_table "price_tables", force: :cascade do |t|
-    t.string "name", null: false
-    t.integer "tolerance_minutes", default: 0, null: false
-    t.integer "first_period_minutes", default: 60, null: false
-    t.decimal "first_period_price", precision: 10, scale: 2, default: "0.0", null: false
-    t.integer "additional_period_minutes", default: 60, null: false
-    t.decimal "additional_period_price", precision: 10, scale: 2, default: "0.0", null: false
-    t.decimal "daily_price", precision: 10, scale: 2
-    t.boolean "active", default: true, null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["active"], name: "index_price_tables_on_single_active", unique: true, where: "active = 1"
-  end
-
-  create_table "sessions", force: :cascade do |t|
-    t.integer "user_id", null: false
-    t.string "ip_address"
-    t.string "user_agent"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["user_id"], name: "index_sessions_on_user_id"
-  end
-
-  create_table "shift_closings", force: :cascade do |t|
-    t.integer "user_id", null: false
-    t.datetime "opened_at"
-    t.datetime "closed_at", null: false
-    t.decimal "expected_cash", precision: 10, scale: 2, null: false
-    t.decimal "expected_debit", precision: 10, scale: 2, null: false
-    t.decimal "expected_credit", precision: 10, scale: 2, null: false
-    t.decimal "expected_pix", precision: 10, scale: 2, null: false
-    t.decimal "counted_cash", precision: 10, scale: 2, null: false
-    t.integer "receipts_count", null: false
-    t.text "notes"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.integer "closed_by_id", null: false
-    t.index ["closed_at"], name: "index_shift_closings_on_closed_at"
-    t.index ["closed_by_id"], name: "index_shift_closings_on_closed_by_id"
-    t.index ["user_id", "closed_at"], name: "index_shift_closings_on_user_id_and_closed_at", unique: true
-    t.index ["user_id"], name: "index_shift_closings_on_user_id"
-  end
-
-  create_table "shift_corrections", force: :cascade do |t|
-    t.integer "admin_id", null: false
-    t.integer "operator_id", null: false
+  create_table "correcoes_de_turno", force: :cascade do |t|
+    t.integer "administrador_id", null: false
+    t.integer "operador_id", null: false
     t.integer "ticket_id"
-    t.integer "kind", null: false
-    t.string "reason", null: false
-    t.datetime "received_at", null: false
-    t.json "before_data"
-    t.json "after_data"
+    t.integer "tipo", null: false
+    t.string "motivo", null: false
+    t.datetime "recebido_em", null: false
+    t.json "dados_antes"
+    t.json "dados_depois"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "other_receipt_id"
-    t.index ["admin_id"], name: "index_shift_corrections_on_admin_id"
-    t.index ["operator_id", "received_at"], name: "index_shift_corrections_on_operator_id_and_received_at"
+    t.integer "outro_recebimento_id"
+    t.index ["administrador_id"], name: "index_correcoes_de_turno_on_administrador_id"
+    t.index ["operador_id", "recebido_em"], name: "index_correcoes_de_turno_on_operador_id_and_recebido_em"
+  end
+
+  create_table "fechamentos_de_turno", force: :cascade do |t|
+    t.integer "usuario_id", null: false
+    t.datetime "aberto_em"
+    t.datetime "fechado_em", null: false
+    t.decimal "dinheiro_esperado", precision: 10, scale: 2, null: false
+    t.decimal "debito_esperado", precision: 10, scale: 2, null: false
+    t.decimal "credito_esperado", precision: 10, scale: 2, null: false
+    t.decimal "pix_esperado", precision: 10, scale: 2, null: false
+    t.decimal "dinheiro_contado", precision: 10, scale: 2, null: false
+    t.integer "quantidade_recebimentos", null: false
+    t.text "observacoes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "fechado_por_id", null: false
+    t.index ["fechado_em"], name: "index_fechamentos_de_turno_on_fechado_em"
+    t.index ["fechado_por_id"], name: "index_fechamentos_de_turno_on_fechado_por_id"
+    t.index ["usuario_id", "fechado_em"], name: "index_fechamentos_de_turno_on_usuario_id_and_fechado_em", unique: true
+    t.index ["usuario_id"], name: "index_fechamentos_de_turno_on_usuario_id"
+  end
+
+  create_table "mensalistas", force: :cascade do |t|
+    t.string "nome", null: false
+    t.string "cpf"
+    t.string "telefone"
+    t.decimal "valor_mensalidade", precision: 10, scale: 2, null: false
+    t.integer "dia_vencimento", null: false
+    t.text "observacoes"
+    t.boolean "ativo", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.date "data_inicio", null: false
+    t.index ["cpf"], name: "index_mensalistas_on_cpf", unique: true
+    t.index ["nome"], name: "index_mensalistas_on_nome"
+  end
+
+  create_table "outros_recebimentos", force: :cascade do |t|
+    t.integer "usuario_id", null: false
+    t.string "descricao", null: false
+    t.decimal "valor", precision: 10, scale: 2, null: false
+    t.datetime "recebido_em", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "forma_pagamento", null: false
+    t.integer "tipo"
+    t.string "numero_documento"
+    t.index ["recebido_em"], name: "index_outros_recebimentos_on_recebido_em"
+    t.index ["usuario_id"], name: "index_outros_recebimentos_on_usuario_id"
+  end
+
+  create_table "pagamentos", force: :cascade do |t|
+    t.integer "ticket_id", null: false
+    t.integer "forma_pagamento", null: false
+    t.decimal "valor", precision: 10, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.decimal "valor_entregue", precision: 10, scale: 2
+    t.index ["ticket_id", "forma_pagamento"], name: "index_pagamentos_on_ticket_id_and_forma_pagamento", unique: true
+  end
+
+  create_table "pagamentos_mensalistas", force: :cascade do |t|
+    t.integer "mensalista_id", null: false
+    t.integer "usuario_id", null: false
+    t.date "mes_referencia", null: false
+    t.decimal "valor", precision: 10, scale: 2, null: false
+    t.integer "forma_pagamento", null: false
+    t.datetime "pago_em", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["mensalista_id", "mes_referencia"], name: "idx_on_mensalista_id_mes_referencia_cf572e1dff", unique: true
+    t.index ["mensalista_id"], name: "index_pagamentos_mensalistas_on_mensalista_id"
+    t.index ["pago_em"], name: "index_pagamentos_mensalistas_on_pago_em"
+    t.index ["usuario_id"], name: "index_pagamentos_mensalistas_on_usuario_id"
+  end
+
+  create_table "sessoes", force: :cascade do |t|
+    t.integer "usuario_id", null: false
+    t.string "endereco_ip"
+    t.string "navegador"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["usuario_id"], name: "index_sessoes_on_usuario_id"
+  end
+
+  create_table "tabelas_de_preco", force: :cascade do |t|
+    t.string "nome", null: false
+    t.integer "minutos_tolerancia", default: 0, null: false
+    t.integer "minutos_primeiro_periodo", default: 60, null: false
+    t.decimal "valor_primeiro_periodo", precision: 10, scale: 2, default: "0.0", null: false
+    t.integer "minutos_periodo_adicional", default: 60, null: false
+    t.decimal "valor_periodo_adicional", precision: 10, scale: 2, default: "0.0", null: false
+    t.decimal "valor_diaria", precision: 10, scale: 2
+    t.boolean "ativo", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["ativo"], name: "index_tabelas_de_preco_on_unica_ativa", unique: true, where: "ativo = 1"
   end
 
   create_table "tickets", force: :cascade do |t|
-    t.integer "price_table_id", null: false
-    t.datetime "entered_at", null: false
-    t.datetime "exited_at"
-    t.decimal "amount", precision: 10, scale: 2
+    t.integer "tabela_de_preco_id", null: false
+    t.datetime "entrada_em", null: false
+    t.datetime "saida_em"
+    t.decimal "valor", precision: 10, scale: 2
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "entry_user_id"
-    t.integer "exit_user_id"
-    t.decimal "amount_due", precision: 10, scale: 2
-    t.string "discount_reason"
-    t.integer "agreement_id"
-    t.integer "agreement_free_minutes"
-    t.integer "monthly_customer_id"
-    t.boolean "lost", default: false, null: false
-    t.index ["agreement_id"], name: "index_tickets_on_agreement_id"
-    t.index ["entered_at"], name: "index_tickets_on_entered_at"
-    t.index ["entry_user_id"], name: "index_tickets_on_entry_user_id"
-    t.index ["exit_user_id"], name: "index_tickets_on_exit_user_id"
-    t.index ["exited_at"], name: "index_tickets_on_exited_at"
-    t.index ["monthly_customer_id"], name: "index_tickets_on_monthly_customer_id"
-    t.index ["price_table_id"], name: "index_tickets_on_price_table_id"
+    t.integer "usuario_entrada_id"
+    t.integer "usuario_saida_id"
+    t.decimal "valor_devido", precision: 10, scale: 2
+    t.string "motivo_desconto"
+    t.integer "convenio_id"
+    t.integer "minutos_abonados"
+    t.integer "mensalista_id"
+    t.boolean "perdido", default: false, null: false
+    t.index ["convenio_id"], name: "index_tickets_on_convenio_id"
+    t.index ["entrada_em"], name: "index_tickets_on_entrada_em"
+    t.index ["mensalista_id"], name: "index_tickets_on_mensalista_id"
+    t.index ["saida_em"], name: "index_tickets_on_saida_em"
+    t.index ["tabela_de_preco_id"], name: "index_tickets_on_tabela_de_preco_id"
+    t.index ["usuario_entrada_id"], name: "index_tickets_on_usuario_entrada_id"
+    t.index ["usuario_saida_id"], name: "index_tickets_on_usuario_saida_id"
   end
 
-  create_table "users", force: :cascade do |t|
-    t.string "name", null: false
-    t.string "username", null: false
+  create_table "usuarios", force: :cascade do |t|
+    t.string "nome", null: false
+    t.string "login", null: false
     t.string "password_digest", null: false
-    t.integer "role", default: 0, null: false
-    t.boolean "active", default: true, null: false
+    t.integer "perfil", default: 0, null: false
+    t.boolean "ativo", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["username"], name: "index_users_on_username", unique: true
+    t.index ["login"], name: "index_usuarios_on_login", unique: true
   end
 
-  add_foreign_key "monthly_payments", "monthly_customers"
-  add_foreign_key "monthly_payments", "users"
-  add_foreign_key "monthly_vehicles", "monthly_customers"
-  add_foreign_key "other_receipts", "users"
-  add_foreign_key "payments", "tickets"
-  add_foreign_key "sessions", "users"
-  add_foreign_key "shift_closings", "users"
-  add_foreign_key "shift_closings", "users", column: "closed_by_id"
-  add_foreign_key "shift_corrections", "users", column: "admin_id"
-  add_foreign_key "shift_corrections", "users", column: "operator_id"
-  add_foreign_key "tickets", "agreements"
-  add_foreign_key "tickets", "monthly_customers"
-  add_foreign_key "tickets", "price_tables"
-  add_foreign_key "tickets", "users", column: "entry_user_id"
-  add_foreign_key "tickets", "users", column: "exit_user_id"
+  create_table "veiculos_mensalistas", force: :cascade do |t|
+    t.integer "mensalista_id", null: false
+    t.string "placa", null: false
+    t.string "descricao"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["mensalista_id"], name: "index_veiculos_mensalistas_on_mensalista_id"
+    t.index ["placa"], name: "index_veiculos_mensalistas_on_placa", unique: true
+  end
+
+  add_foreign_key "correcoes_de_turno", "usuarios", column: "administrador_id"
+  add_foreign_key "correcoes_de_turno", "usuarios", column: "operador_id"
+  add_foreign_key "fechamentos_de_turno", "usuarios"
+  add_foreign_key "fechamentos_de_turno", "usuarios", column: "fechado_por_id"
+  add_foreign_key "outros_recebimentos", "usuarios"
+  add_foreign_key "pagamentos", "tickets"
+  add_foreign_key "pagamentos_mensalistas", "mensalistas"
+  add_foreign_key "pagamentos_mensalistas", "usuarios"
+  add_foreign_key "sessoes", "usuarios"
+  add_foreign_key "tickets", "convenios"
+  add_foreign_key "tickets", "mensalistas"
+  add_foreign_key "tickets", "tabelas_de_preco", column: "tabela_de_preco_id"
+  add_foreign_key "tickets", "usuarios", column: "usuario_entrada_id"
+  add_foreign_key "tickets", "usuarios", column: "usuario_saida_id"
+  add_foreign_key "veiculos_mensalistas", "mensalistas"
 end

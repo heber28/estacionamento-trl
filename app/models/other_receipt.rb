@@ -1,7 +1,17 @@
 # Recebimento avulso no caixa, fora de tickets e mensalidades (ex.: chave
 # perdida, aluguel de espaço).
 class OtherReceipt < ApplicationRecord
-  belongs_to :user # quem recebeu
+  self.table_name = "outros_recebimentos"
+
+  alias_attribute :user_id, :usuario_id
+  alias_attribute :description, :descricao
+  alias_attribute :amount, :valor
+  alias_attribute :received_at, :recebido_em
+  alias_attribute :payment_method, :forma_pagamento
+  alias_attribute :receipt_type, :tipo
+  alias_attribute :document_number, :numero_documento
+
+  belongs_to :user, foreign_key: :usuario_id # quem recebeu
 
   enum :payment_method, Payment.payment_methods, validate: true
   enum :receipt_type, { bath_fee: 0, debt_statement: 1, collection_document: 2 }, validate: true

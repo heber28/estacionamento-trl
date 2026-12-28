@@ -1,7 +1,18 @@
 class PriceTable < ApplicationRecord
+  self.table_name = "tabelas_de_preco"
+
+  alias_attribute :name, :nome
+  alias_attribute :tolerance_minutes, :minutos_tolerancia
+  alias_attribute :first_period_minutes, :minutos_primeiro_periodo
+  alias_attribute :first_period_price, :valor_primeiro_periodo
+  alias_attribute :additional_period_minutes, :minutos_periodo_adicional
+  alias_attribute :additional_period_price, :valor_periodo_adicional
+  alias_attribute :daily_price, :valor_diaria
+  alias_attribute :active, :ativo
+
   MINUTES_PER_DAY = 24 * 60
 
-  has_many :tickets, dependent: :restrict_with_error
+  has_many :tickets, foreign_key: :tabela_de_preco_id, dependent: :restrict_with_error
 
   validates :name, presence: true, length: { maximum: 100 }
   validates :tolerance_minutes, numericality: { only_integer: true, greater_than_or_equal_to: 0 }

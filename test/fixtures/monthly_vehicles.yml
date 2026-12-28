@@ -1,13 +1,13 @@
 maria_gol:
-  monthly_customer_id: 7
-  plate: ABC1234
-  description: Gol prata
+  mensalista_id: 7
+  placa: ABC1234
+  descricao: Gol prata
 
 maria_onix:
-  monthly_customer_id: 7
-  plate: BRA2E19
-  description: Onix branco
+  mensalista_id: 7
+  placa: BRA2E19
+  descricao: Onix branco
 
 former_car:
-  monthly_customer_id: 8
-  plate: XYZ9876
+  mensalista_id: 8
+  placa: XYZ9876

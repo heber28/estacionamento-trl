@@ -1,28 +1,28 @@
 parked:
   price_table: current
   entry_user: operator
-  entered_at: <%= 90.minutes.ago.to_fs(:db) %>
+  entrada_em: <%= 90.minutes.ago.to_fs(:db) %>
 
 parked_recent:
   price_table: alternative
   entry_user: operator
-  entered_at: <%= 20.minutes.ago.to_fs(:db) %>
+  entrada_em: <%= 20.minutes.ago.to_fs(:db) %>
 
 finished:
   price_table: current
   entry_user: operator
   exit_user: admin
-  entered_at: <%= 3.hours.ago.to_fs(:db) %>
-  exited_at: <%= 1.hour.ago.to_fs(:db) %>
-  amount_due: 15.00
-  amount: 15.00
+  entrada_em: <%= 3.hours.ago.to_fs(:db) %>
+  saida_em: <%= 1.hour.ago.to_fs(:db) %>
+  valor_devido: 15.00
+  valor: 15.00
 
 discounted:
   price_table: current
   entry_user: operator
   exit_user: operator
-  entered_at: <%= 4.hours.ago.to_fs(:db) %>
-  exited_at: <%= 30.minutes.ago.to_fs(:db) %>
-  amount_due: 25.00
-  amount: 20.00
-  discount_reason: Cliente sem troco
+  entrada_em: <%= 4.hours.ago.to_fs(:db) %>
+  saida_em: <%= 30.minutes.ago.to_fs(:db) %>
+  valor_devido: 25.00
+  valor: 20.00
+  motivo_desconto: Cliente sem troco
