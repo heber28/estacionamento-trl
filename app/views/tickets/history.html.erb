@@ -47,7 +47,10 @@
     <tbody>
       <% @tickets.each do |ticket| %>
         <tr class="<%= "discounted" if ticket.discounted? %>">
-          <td><%= link_to ticket.number, ticket %></td>
+          <td>
+            <%= link_to ticket.number, ticket %>
+            <%= render "tickets/issued_later", ticket: ticket %>
+          </td>
           <td><%= l ticket.entered_at, format: :short %></td>
           <td><%= l ticket.exited_at, format: :short %></td>
           <td>

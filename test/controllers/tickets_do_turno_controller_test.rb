@@ -109,6 +109,31 @@ class TicketsDoTurnoControllerTest < ActionDispatch::IntegrationTest
     assert CorrecaoDeTurno.last.ticket_included?
   end
 
+  test "marks a ticket included later in the shift, the history and the ticket itself" do
+    closing = close_shift
+    post tickets_do_turno_path, params: include_params(closing)
+    ticket = Ticket.last
+    assert ticket.issued_later?
+
+    get fechamento_de_turno_path(closing)
+    assert_select "tr", text: /#{ticket.number}.*Lançado depois/m
+    get history_tickets_path(date: ticket.exited_at.to_date)
+    assert_select "tr", text: /#{ticket.number}.*Lançado depois/m
+    get ticket_path(ticket)
+    assert_select ".badge", text: "Lançado depois"
+    assert_select ".ticket-print dt", text: "Lançado em"
+  end
+
+  test "does not mark a ticket issued at the entry, even when an admin registers its exit" do
+    ticket = travel_to(90.minutes.ago) { Ticket.create!(entry_user: @operator) }
+    closing = close_shift
+    post tickets_do_turno_path, params: include_params(closing).merge(number: ticket.number, entered_at: "", payments: { cash: "15" })
+    assert ticket.reload.checked_out?
+    assert_not ticket.issued_later?
+    get ticket_path(ticket)
+    assert_select ".badge", text: "Lançado depois", count: 0
+  end
+
   test "includes a ticket left in the parking lot" do
     closing = close_shift
     parked = tickets(:parked)

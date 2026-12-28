@@ -13,6 +13,8 @@ class Ticket < ApplicationRecord
   alias_attribute :lost, :perdido
 
   NUMBER_PADDING = 6
+  # Diferença entre a entrada e o cadastro a partir da qual o ticket foi lançado depois
+  ISSUED_LATER_AFTER = 1.minute
 
   belongs_to :price_table, class_name: "TabelaDePreco", foreign_key: :tabela_de_preco_id, optional: true # presença validada em price_table_present
   belongs_to :entry_user, foreign_key: :usuario_entrada_id, class_name: "Usuario", optional: true # nulo: emitido na entrada sem login
@@ -70,6 +72,12 @@ class Ticket < ApplicationRecord
 
   def checked_out?
     !parked?
+  end
+
+  # Lançado depois da entrada, com o horário informado à mão: ticket perdido ou
+  # incluído no turno por um admin. Na emissão normal os dois horários coincidem.
+  def issued_later?
+    persisted? && created_at - entered_at >= ISSUED_LATER_AFTER
   end
 
   # Ticket de mensalista: a permanência não é cobrada.

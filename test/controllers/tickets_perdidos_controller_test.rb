@@ -39,6 +39,7 @@ class TicketsPerdidosControllerTest < ActionDispatch::IntegrationTest
 
     follow_redirect!
     assert_select ".badge", text: "Ticket perdido"
+    assert ticket.issued_later?
     assert_select ".amount", text: money(15)
     assert_select "input[name=exited_at][value=?]", exited_at.to_i.to_s
 

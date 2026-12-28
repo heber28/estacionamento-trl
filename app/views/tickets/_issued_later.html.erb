@@ -1,0 +1,4 @@
+<%# Marca do ticket lançado depois da entrada (perdido ou incluído no turno) %>
+<% if ticket.issued_later? %>
+  <br><span class="badge badge-warning" title="Entrada <%= l ticket.entered_at %>, lançado em <%= l ticket.created_at %>">Lançado depois</span>
+<% end %>

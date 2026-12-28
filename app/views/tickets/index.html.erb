@@ -50,6 +50,7 @@
             <% if ticket.lost? %>
               <br><small class="muted">Ticket perdido</small>
             <% end %>
+            <%= render "tickets/issued_later", ticket: ticket %>
           </td>
           <td><%= l ticket.entered_at, format: :short %></td>
           <td><%= format_minutes ticket.duration_minutes(now) %></td>

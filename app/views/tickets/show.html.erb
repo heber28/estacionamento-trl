@@ -12,6 +12,7 @@
       <%= @ticket.parked? ? "No pátio" : "Finalizado" %>
     </span>
     <% if @ticket.lost? %><span class="badge badge-danger">Ticket perdido</span><% end %>
+    <% if @ticket.issued_later? %><span class="badge badge-warning">Lançado depois</span><% end %>
   </h1>
   <div class="header-actions" data-controller="print">
     <%= link_to "Imprimir", "#", class: "btn", data: { action: "print#print" } %>
@@ -47,6 +48,11 @@
 
     <dt>Entrada</dt>
     <dd><%= l @ticket.entered_at %></dd>
+
+    <% if @ticket.issued_later? %>
+      <dt>Lançado em</dt>
+      <dd><%= l @ticket.created_at %></dd>
+    <% end %>
 
     <% if @ticket.checked_out? %>
       <dt>Saída</dt>

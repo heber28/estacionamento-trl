@@ -45,6 +45,7 @@
           <td>
             <%= link_to ticket.number, ticket %>
             <% if ticket.lost? %><small class="muted">perdido</small><% end %>
+            <%= render "tickets/issued_later", ticket: ticket %>
           </td>
           <td><%= l ticket.exited_at, format: :short %></td>
           <td>
