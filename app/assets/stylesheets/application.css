@@ -225,6 +225,9 @@ td .agreement-note { color: var(--muted); }
   .print-only { display: block; }
   body { background: #fff; }
   main.container { padding: 0; }
+  body.auth-page { display: block; min-height: 0; }
+  .auth-page .auth-box { max-width: none; padding: 0; border: none; }
+  .auth-page .auth-brand { display: none; }
   /* O total sai só no fim, não em cada página */
   .day-report tfoot { display: table-row-group; }
 
@@ -312,6 +315,8 @@ code { font-family: ui-monospace, monospace; font-size: 13px; background: #f1f5f
 .shift-receipt { page: shift-receipt; width: 100%; max-width: 72mm; margin: 0 auto; color: #000;
   font-size: 11pt; line-height: 1.35; }
 .shift-receipt p { margin: 0; }
+.shift-closed .form-actions { margin-top: 20px; }
+.shift-closed .details { grid-template-columns: 90px 1fr; }
 .shift-receipt .receipt-title { font-weight: 700; text-align: center; text-transform: uppercase; letter-spacing: .06em; }
 .shift-receipt .receipt-subtitle { text-align: center; margin-bottom: 2mm; }
 .shift-receipt .receipt-section { margin-top: 3mm; padding-top: 2mm; border-top: 1px dashed #000; font-weight: 700; }

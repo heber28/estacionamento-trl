@@ -13,9 +13,21 @@ class FechamentosDeTurnoTest < ApplicationSystemTestCase
     take_screenshot
 
     accept_confirm { click_on "Fechar turno", class: "btn-primary" }
-    assert_text "Turno fechado."
-    assert_selector ".cash-difference", text: money_text("Sobra de %s", 1)
+    assert_text "Turno fechado. Você saiu do sistema."
+    assert_selector ".cash-difference-text", text: money_text("Sobra de %s", 1)
+    assert_no_link "Pátio"
     take_screenshot
+
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", media: "print")
+    assert_selector ".shift-receipt", visible: true
+    assert_no_selector ".auth-brand", visible: true
+    # A moldura da tela de login não pode apertar o papel de 80 mm
+    assert_equal "0px", page.evaluate_script("getComputedStyle(document.querySelector('.auth-box')).paddingLeft")
+    take_screenshot
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", media: "")
+
+    click_on "Entrar"
+    assert_field "Usuário"
   end
 
   test "admin menu stays on one line" do

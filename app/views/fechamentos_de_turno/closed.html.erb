@@ -1,0 +1,20 @@
+<%# Depois de fechar o próprio turno: já sem login, só o resumo e a impressão %>
+<% closing = @shift_closing %>
+<% content_for :title, "Turno fechado" %>
+<% content_for :head, tag.meta(name: "turbo-cache-control", content: "no-cache") %>
+
+<%= render "receipt", closing: closing %>
+
+<div class="screen-only shift-closed" data-controller="print">
+  <dl class="details">
+    <dt>Operador</dt><dd><%= closing.user.name %></dd>
+    <dt>Período</dt><dd><%= shift_period(closing) %></dd>
+    <dt>Esperado</dt><dd><%= number_to_currency closing.expected_cash %></dd>
+    <dt>Contado</dt><dd><%= number_to_currency closing.counted_cash %></dd>
+    <dt>Diferença</dt><dd class="cash-difference-text <%= cash_difference_class(closing) %>"><%= cash_difference_label(closing) %></dd>
+  </dl>
+  <div class="form-actions">
+    <%= link_to "Imprimir comprovante", "#", class: "btn btn-primary", data: { action: "print#print" } %>
+    <%= link_to "Entrar", new_sessao_path, class: "btn" %>
+  </div>
+</div>

@@ -270,7 +270,7 @@ pt-BR:
     created: "Recebimento de %{amount} registrado."
     destroyed: "Recebimento de %{amount} (%{description}) cancelado."
   fechamentos_de_turno:
-    created: "Turno fechado."
+    created: "Turno fechado. Você saiu do sistema."
     created_for: "Turno de %{name} fechado."
     receipt_closed: "Não é possível: esse recebimento já entrou no fechamento de turno de %{name}. Use Corrigir para alterar ou excluir com registro."
   correcoes_de_turno:

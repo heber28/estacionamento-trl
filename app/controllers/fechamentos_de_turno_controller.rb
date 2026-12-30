@@ -3,6 +3,10 @@
 class FechamentosDeTurnoController < ApplicationController
   include MoneyParams
 
+  # Quem fecha o próprio turno sai do sistema, mas ainda pode ver e imprimir o
+  # comprovante, no mesmo navegador, até o próximo login.
+  allow_unauthenticated_access only: :show
+  before_action :require_authentication_unless_just_closed, only: :show
   before_action :set_shift_closing, only: :show
   before_action :require_admin, only: :report
 
@@ -21,6 +25,7 @@ class FechamentosDeTurnoController < ApplicationController
   end
 
   def show
+    render :closed, layout: "sessoes" unless authenticated?
   end
 
   # Resumo de todos os turnos fechados num dia (admin)
@@ -46,7 +51,10 @@ class FechamentosDeTurnoController < ApplicationController
       @shift_closing.errors.add(:counted_cash, :blank)
     else
       @shift_closing.counted_cash = counted_cash
-      return redirect_to @shift_closing, notice: created_notice if @shift_closing.save
+      if @shift_closing.save
+        sign_out_after_closing unless @shift_closing.closed_by_other?
+        return redirect_to @shift_closing, notice: created_notice
+      end
     end
 
     load_open_shift
@@ -54,6 +62,19 @@ class FechamentosDeTurnoController < ApplicationController
   end
 
   private
+    def sign_out_after_closing
+      terminate_session
+      session[:closed_shift_id] = @shift_closing.id
+    end
+
+    def require_authentication_unless_just_closed
+      return if authenticated?
+
+      closing = FechamentoDeTurno.find_by(id: session[:closed_shift_id])
+      just_closed = closing && closing.id.to_s == params[:id]
+      just_closed ? @shift_closing = closing : request_authentication
+    end
+
     # O próprio usuário; o admin escolhe qualquer um. Operador não escolhe.
     def shift_operator
       return current_user unless current_user.admin? && params[:user_id].present?
@@ -70,6 +91,8 @@ class FechamentosDeTurnoController < ApplicationController
     end
 
     def set_shift_closing
+      return if @shift_closing # recém-fechado, já sem login
+
       @shift_closing = FechamentoDeTurno.find(params.expect(:id))
       unless current_user.admin? || @shift_closing.user == current_user
         redirect_to fechamentos_de_turno_path, alert: t("authorization.admin_only")

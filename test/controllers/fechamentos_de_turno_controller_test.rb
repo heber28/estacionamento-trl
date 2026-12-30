@@ -32,9 +32,7 @@ class FechamentosDeTurnoControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Faltou troco", closing.notes
 
     follow_redirect!
-    assert_select ".cash-difference.error", text: money_text("Falta de %s", 2.5)
-    assert_select ".shift-totals tr.total-row td", text: money(20)
-    assert_select "h2", text: "Saídas de tickets"
+    assert_select ".cash-difference-text.error", text: money_text("Falta de %s", 2.5)
 
     # Comprovante para impressora de 80 mm
     assert_select ".shift-receipt.print-only" do
@@ -47,12 +45,13 @@ class FechamentosDeTurnoControllerTest < ActionDispatch::IntegrationTest
 
   test "next closing starts after the previous one" do
     post fechamentos_de_turno_path, params: { fechamento_de_turno: { counted_cash: "20" } }
+    sign_in_as @operator
     get new_fechamento_de_turno_path
     assert_select ".shift-count-parking", text: "0 recebimentos"
 
     post fechamentos_de_turno_path, params: { fechamento_de_turno: { counted_cash: "0" } }
     follow_redirect!
-    assert_select ".cash-difference.ok", text: /Confere/
+    assert_select ".cash-difference-text.ok", text: /Confere/
   end
 
   test "rejects blank or invalid counted cash" do
@@ -127,7 +126,7 @@ class FechamentosDeTurnoControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Turno de Otávio Operador fechado.", flash[:notice]
 
     follow_redirect!
-    assert_select ".shift-closed-by", text: /Fechado por Ana Admin/
+    assert_select ".shift-closed-by", text: /Fechado por Ana Admin/ # continua no sistema
 
     get fechamentos_de_turno_path
     assert_select "##{dom_id(closing)}", text: /fechado por Ana Admin/
@@ -137,9 +136,47 @@ class FechamentosDeTurnoControllerTest < ActionDispatch::IntegrationTest
     post fechamentos_de_turno_path, params: { fechamento_de_turno: { counted_cash: "20" } }
     closing = FechamentoDeTurno.last
     assert_equal @operator, closing.closed_by
-    assert_equal "Turno fechado.", flash[:notice]
-    follow_redirect!
+    assert_equal "Turno fechado. Você saiu do sistema.", flash[:notice]
+    sign_in_as @operator
+    get fechamento_de_turno_path(closing)
+    assert_select ".shift-totals tr.total-row td", text: money(20)
     assert_select ".shift-closed-by", 0
+  end
+
+  test "closing the own shift signs the user out" do
+    other = FechamentoDeTurno.create!(user: usuarios(:admin), counted_cash: 0)
+    assert_difference("@operator.sessions.count", -1) do
+      post fechamentos_de_turno_path, params: { fechamento_de_turno: { counted_cash: "20" } }
+    end
+    closing = FechamentoDeTurno.last
+
+    get tickets_path
+    assert_redirected_to new_sessao_path
+    get fechamento_de_turno_path(other)
+    assert_redirected_to new_sessao_path
+
+    # O comprovante continua disponível, sem limite de tempo
+    get fechamento_de_turno_path(closing)
+    assert_response :success
+    assert_select "a", text: "Imprimir comprovante"
+    travel 2.hours
+    get fechamento_de_turno_path(closing)
+    assert_response :success
+  end
+
+  test "receipt of the closed shift is gone after another login" do
+    post fechamentos_de_turno_path, params: { fechamento_de_turno: { counted_cash: "20" } }
+    closing = FechamentoDeTurno.last
+    post sessao_path, params: { username: usuarios(:admin).username, password: "password" }
+    delete sessao_path
+    get fechamento_de_turno_path(closing)
+    assert_redirected_to new_sessao_path
+  end
+
+  test "rejected closing keeps the user signed in" do
+    post fechamentos_de_turno_path, params: { fechamento_de_turno: { counted_cash: "" } }
+    get tickets_path
+    assert_response :success
   end
 
   test "operators cannot close someone else's shift" do

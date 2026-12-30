@@ -34,7 +34,7 @@
     <div><span>Dinheiro esperado</span><strong class="shift-expected-cash"><%= number_to_currency @receipts.totals["cash"] %></strong></div>
   </section>
 
-  <% confirm = operator == current_user ? "Fechar o turno agora?" : "Fechar o turno de #{operator.name} agora?" %>
+  <% confirm = operator == current_user ? "Fechar o turno agora? Você sairá do sistema." : "Fechar o turno de #{operator.name} agora?" %>
   <%= form_with model: @shift_closing, url: fechamentos_de_turno_path(user_id: (operator.id unless operator == current_user)),
         class: "card checkout-card",
         data: { turbo_submits_with: "Fechando…", turbo_confirm: "#{confirm} Depois de fechado, não dá para alterar a contagem." } do |form| %>
