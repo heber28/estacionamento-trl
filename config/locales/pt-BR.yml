@@ -227,6 +227,7 @@ pt-BR:
         amount: "Valor recebido"
         agreement: "Convênio"
         agreement_free_minutes: "Tempo abonado"
+        agreement_value: "Valor do abono"
         monthly_customer: "Mensalista"
         payments: "Pagamentos"
         lost: "Ticket perdido"

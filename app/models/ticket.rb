@@ -9,6 +9,7 @@ class Ticket < ApplicationRecord
   alias_attribute :discount_reason, :motivo_desconto
   alias_attribute :agreement_id, :convenio_id
   alias_attribute :agreement_free_minutes, :minutos_abonados
+  alias_attribute :agreement_value, :valor_abono
   alias_attribute :monthly_customer_id, :mensalista_id
   alias_attribute :lost, :perdido
 
@@ -125,11 +126,6 @@ class Ticket < ApplicationRecord
     agreement_unlimited? ? duration_minutes : [ duration_minutes, agreement_free_minutes ].min
   end
 
-  # Valor do tempo abonado: 30% do que a tabela do ticket cobraria por ele.
-  def agreement_value
-    (price_table.price_for(agreement_used_minutes) * AGREEMENT_VALUE_RATE).round(2)
-  end
-
   def amount_at(at = Time.current, agreement: nil)
     return 0.to_d if monthly? || agreement&.unlimited?
 
@@ -142,7 +138,8 @@ class Ticket < ApplicationRecord
   # valor são ignoradas. `cash_tendered` é o valor entregue em dinheiro pelo
   # cliente, para registrar o troco. Receber menos que o devido exige
   # `discount_reason`. Com `agreement`, o tempo abonado pelo convênio é
-  # descontado antes de calcular o valor (sem limite, nada é cobrado). Mensalistas saem sem cobrança:
+  # descontado antes de calcular o valor (sem limite, nada é cobrado), e o valor
+  # do abono fica gravado: mudanças na tabela de preços não o alteram. Mensalistas saem sem cobrança:
   # não aceitam convênio nem pagamentos.
   def check_out(at:, user:, payments: {}, cash_tendered: nil, discount_reason: nil, agreement: nil)
     return false if checked_out?
@@ -150,6 +147,7 @@ class Ticket < ApplicationRecord
     self.exited_at = at
     self.agreement = agreement
     self.agreement_free_minutes = agreement&.free_minutes
+    self.agreement_value = (calculate_agreement_value if agreement)
     self.amount_due = amount_at(at, agreement: agreement)
     assign_payments(payments, cash_tendered: cash_tendered, discount_reason: discount_reason)
     self.exit_user = user
@@ -194,6 +192,11 @@ class Ticket < ApplicationRecord
   end
 
   private
+    # Valor do tempo abonado: 30% do que a tabela do ticket cobraria por ele.
+    def calculate_agreement_value
+      (price_table.price_for(agreement_used_minutes) * AGREEMENT_VALUE_RATE).round(2)
+    end
+
     def assign_payments(values, cash_tendered:, discount_reason:)
       values.each do |method, value|
         payments.build(payment_method: method.to_s, amount: value) unless value.nil? || value.zero?

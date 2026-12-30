@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_150000) do
   create_table "convenios", force: :cascade do |t|
     t.string "empresa", null: false
     t.integer "minutos_abonados"
@@ -149,6 +149,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_160000) do
     t.integer "minutos_abonados"
     t.integer "mensalista_id"
     t.boolean "perdido", default: false, null: false
+    t.decimal "valor_abono", precision: 10, scale: 2
     t.index ["convenio_id"], name: "index_tickets_on_convenio_id"
     t.index ["entrada_em"], name: "index_tickets_on_entrada_em"
     t.index ["mensalista_id"], name: "index_tickets_on_mensalista_id"

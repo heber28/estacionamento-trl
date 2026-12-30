@@ -293,7 +293,20 @@ class TicketTest < ActiveSupport::TestCase
       assert ticket.check_out(at: at, payments: { "cash" => due }, user: usuarios(:operator), agreement: convenios(:acme))
       assert_equal BigDecimal(value), ticket.reload.agreement_value, "#{minutes} min"
     end
-    assert_equal 0, tickets(:finished).agreement_value # sem convênio
+  end
+
+  test "agreement value is stored on exit and survives price changes" do
+    ticket = tickets(:parked)
+    assert_nil ticket.agreement_value
+    assert ticket.check_out(at: Time.current, payments: { "cash" => 10 }, user: usuarios(:operator), agreement: convenios(:acme))
+    ticket.price_table.update!(first_period_price: 50)
+    assert_equal BigDecimal("3"), Ticket.find(ticket.id).agreement_value
+  end
+
+  test "exit without agreement stores no agreement value" do
+    ticket = tickets(:parked)
+    assert ticket.check_out(at: Time.current, payments: { "cash" => 15 }, user: usuarios(:operator))
+    assert_nil ticket.reload.agreement_value
   end
 
   test "inactive agreement is rejected" do

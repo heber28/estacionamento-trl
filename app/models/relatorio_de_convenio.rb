@@ -12,7 +12,7 @@ class RelatorioDeConvenio
   def tickets
     @tickets ||= agreement.tickets.checked_out
       .where(exited_at: from.beginning_of_day..to.end_of_day)
-      .includes(:price_table).order(:exited_at, :id).to_a
+      .order(:exited_at, :id).to_a
   end
 
   # Soma em minutos inteiros, como cada linha é mostrada
