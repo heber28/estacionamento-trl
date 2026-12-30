@@ -1,6 +1,6 @@
 class ConveniosController < ApplicationController
   before_action :require_admin
-  before_action :set_agreement, only: %i[ edit update ]
+  before_action :set_agreement, only: %i[ edit update report ]
 
   def index
     @agreements = Convenio.ordered
@@ -31,6 +31,13 @@ class ConveniosController < ApplicationController
     end
   end
 
+  # Veículos que saíram com o convênio num período (por padrão, o mês atual)
+  def report
+    to = parse_date(params[:to]) || Date.current
+    from = parse_date(params[:from]) || to.beginning_of_month
+    @report = RelatorioDeConvenio.new(@agreement, from: from, to: to)
+  end
+
   private
     def set_agreement
       @agreement = Convenio.find(params.expect(:id))
@@ -38,5 +45,11 @@ class ConveniosController < ApplicationController
 
     def agreement_params
       params.expect(convenio: [ :company_name, :free_minutes, :unlimited, :active ])
+    end
+
+    def parse_date(value)
+      Date.iso8601(value) if value.present?
+    rescue Date::Error
+      nil
     end
 end

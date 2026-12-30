@@ -17,7 +17,9 @@ Rails.application.routes.draw do
   end
   resources :outros_recebimentos_do_turno, only: %i[ edit update destroy ]
   resources :tickets_do_turno, only: %i[ new create edit update destroy ]
-  resources :convenios, only: %i[ index new create edit update ]
+  resources :convenios, only: %i[ index new create edit update ] do
+    get :report, on: :member
+  end
   resources :mensalistas, only: %i[ index new create edit update ] do
     resources :pagamentos, controller: "pagamentos_mensalistas", only: %i[ index create destroy ]
   end

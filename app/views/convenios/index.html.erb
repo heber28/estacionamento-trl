@@ -27,7 +27,10 @@
               <%= agreement.active? ? "Ativo" : "Inativo" %>
             </span>
           </td>
-          <td class="actions"><%= link_to "Editar", edit_convenio_path(agreement) %></td>
+          <td class="actions">
+            <%= link_to "Relatório", report_convenio_path(agreement) %>
+            <%= link_to "Editar", edit_convenio_path(agreement) %>
+          </td>
         </tr>
       <% end %>
     </tbody>

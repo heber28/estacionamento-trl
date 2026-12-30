@@ -80,6 +80,7 @@ main.container { padding-top: 24px; padding-bottom: 48px; }
 .table tr:last-child td { border-bottom: none; }
 .table tr.inactive td { color: var(--muted); }
 .table .actions { text-align: right; }
+.table .actions a + a { margin-left: 12px; }
 .table .num { text-align: right; font-variant-numeric: tabular-nums; }
 .table.compact th, .table.compact td { padding: 6px 12px; }
 
@@ -224,6 +225,8 @@ td .agreement-note { color: var(--muted); }
   .print-only { display: block; }
   body { background: #fff; }
   main.container { padding: 0; }
+  /* O total sai só no fim, não em cada página */
+  .day-report tfoot { display: table-row-group; }
 
   /* Ticket: impressora térmica de 80 mm (72 mm úteis), tudo em preto */
   .ticket-print { page: ticket; width: 100%; max-width: 72mm; margin: 0 auto; padding: 0; border: none; color: #000;

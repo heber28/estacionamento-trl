@@ -15,6 +15,8 @@ class Ticket < ApplicationRecord
   NUMBER_PADDING = 6
   # Diferença entre a entrada e o cadastro a partir da qual o ticket foi lançado depois
   ISSUED_LATER_AFTER = 1.minute
+  # Parte do valor normal que vale o tempo abonado por um convênio
+  AGREEMENT_VALUE_RATE = BigDecimal("0.30")
 
   belongs_to :price_table, class_name: "TabelaDePreco", foreign_key: :tabela_de_preco_id, optional: true # presença validada em price_table_present
   belongs_to :entry_user, foreign_key: :usuario_entrada_id, class_name: "Usuario", optional: true # nulo: emitido na entrada sem login
@@ -113,6 +115,19 @@ class Ticket < ApplicationRecord
     return 0 if agreement_unlimited?
 
     [ duration_minutes(at) - free_minutes.to_i, 0 ].max
+  end
+
+  # Minutos da permanência efetivamente abonados pelo convênio: nunca mais do
+  # que o veículo ficou.
+  def agreement_used_minutes
+    return 0 unless agreement_id
+
+    agreement_unlimited? ? duration_minutes : [ duration_minutes, agreement_free_minutes ].min
+  end
+
+  # Valor do tempo abonado: 30% do que a tabela do ticket cobraria por ele.
+  def agreement_value
+    (price_table.price_for(agreement_used_minutes) * AGREEMENT_VALUE_RATE).round(2)
   end
 
   def amount_at(at = Time.current, agreement: nil)

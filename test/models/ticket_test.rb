@@ -284,6 +284,18 @@ class TicketTest < ActiveSupport::TestCase
     assert_equal BigDecimal("10"), ticket.amount_due
   end
 
+  test "agreement value is 30% of the normal price of the free time" do
+    entered_at = 10.hours.ago
+    { 10 => "0", 30 => "3", 60 => "3", 200 => "3" }.each do |minutes, value| # abona até 1h; 10 min está na tolerância
+      ticket = Ticket.create!(entry_user: usuarios(:operator), entered_at: entered_at)
+      at = entered_at + minutes.minutes
+      due = ticket.amount_at(at, agreement: convenios(:acme))
+      assert ticket.check_out(at: at, payments: { "cash" => due }, user: usuarios(:operator), agreement: convenios(:acme))
+      assert_equal BigDecimal(value), ticket.reload.agreement_value, "#{minutes} min"
+    end
+    assert_equal 0, tickets(:finished).agreement_value # sem convênio
+  end
+
   test "inactive agreement is rejected" do
     ticket = tickets(:parked)
     assert_not ticket.check_out(at: Time.current, payments: { "cash" => 15 }, user: usuarios(:operator),

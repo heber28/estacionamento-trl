@@ -1,0 +1,79 @@
+<% report = @report %>
+<% period = "#{l report.from} a #{l report.to}" %>
+<% content_for :title, "Convênio #{report.agreement.company_name} — #{period}" %>
+
+<div class="page-header">
+  <h1>Convênio <%= report.agreement.company_name %></h1>
+  <div class="header-actions" data-controller="print">
+    <%= form_with url: report_convenio_path(report.agreement), method: :get, class: "search-form" do |form| %>
+      <%= form.date_field :from, value: report.from, max: Date.current, "aria-label": "De" %>
+      <%= form.date_field :to, value: report.to, max: Date.current, "aria-label": "Até" %>
+      <%= form.submit "Ver", class: "btn", name: nil %>
+    <% end %>
+    <%= link_to "Imprimir", "#", class: "btn", data: { action: "print#print" } %>
+    <%= link_to "Convênios", convenios_path, class: "btn" %>
+  </div>
+</div>
+
+<h1 class="print-only">Convênio <%= report.agreement.company_name %></h1>
+<p>Veículos que saíram com o convênio de <%= period %></p>
+
+<% if report.tickets.empty? %>
+  <div class="empty"><p>Nenhum veículo saiu com este convênio no período.</p></div>
+<% else %>
+  <div class="summary">
+    <div class="summary-item total">
+      <span>Veículos</span>
+      <strong class="report-count"><%= report.tickets.size %></strong>
+    </div>
+    <div class="summary-item">
+      <span>Tempo abonado</span>
+      <strong class="report-free-time"><%= format_minutes report.free_minutes %></strong>
+    </div>
+    <div class="summary-item">
+      <span>Valor do abono</span>
+      <strong class="report-free-value"><%= number_to_currency report.free_value %></strong>
+      <small><%= number_to_percentage Ticket::AGREEMENT_VALUE_RATE * 100, precision: 0 %> do valor normal</small>
+    </div>
+    <div class="summary-item">
+      <span>Pago pelos clientes</span>
+      <strong class="report-paid"><%= number_to_currency report.paid %></strong>
+    </div>
+  </div>
+
+  <table class="table compact day-report agreement-report">
+    <thead>
+      <tr>
+        <th>Ticket</th>
+        <th>Entrada</th>
+        <th>Saída</th>
+        <th class="num">Permanência</th>
+        <th class="num">Tempo abonado</th>
+        <th class="num">Valor do abono</th>
+        <th class="num">Pago pelo cliente</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% report.tickets.each do |ticket| %>
+        <tr id="<%= dom_id ticket %>">
+          <td><%= link_to ticket.number, ticket %></td>
+          <td><%= l ticket.entered_at %></td>
+          <td><%= l ticket.exited_at %></td>
+          <td class="num"><%= format_minutes ticket.duration_minutes %></td>
+          <td class="num"><%= format_minutes ticket.agreement_used_minutes %></td>
+          <td class="num"><%= number_to_currency ticket.agreement_value %></td>
+          <td class="num"><%= number_to_currency ticket.amount %></td>
+        </tr>
+      <% end %>
+    </tbody>
+    <tfoot>
+      <tr class="total-row">
+        <td colspan="3"><strong>Total</strong></td>
+        <td class="num"><strong><%= format_minutes report.stay_minutes %></strong></td>
+        <td class="num"><strong><%= format_minutes report.free_minutes %></strong></td>
+        <td class="num"><strong><%= number_to_currency report.free_value %></strong></td>
+        <td class="num"><strong><%= number_to_currency report.paid %></strong></td>
+      </tr>
+    </tfoot>
+  </table>
+<% end %>
