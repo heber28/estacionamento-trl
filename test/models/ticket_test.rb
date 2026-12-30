@@ -96,11 +96,6 @@ class TicketTest < ActiveSupport::TestCase
     assert_equal 1, ticket.payments.count
   end
 
-  test "entry without login has no operator" do
-    ticket = Ticket.create!
-    assert_nil ticket.entry_user
-  end
-
   test "check out records the operator" do
     ticket = tickets(:parked)
     assert ticket.check_out(at: Time.current, payments: { "cash" => 15 }, user: usuarios(:admin))

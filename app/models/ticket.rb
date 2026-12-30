@@ -20,7 +20,7 @@ class Ticket < ApplicationRecord
   AGREEMENT_VALUE_RATE = BigDecimal("0.30")
 
   belongs_to :price_table, class_name: "TabelaDePreco", foreign_key: :tabela_de_preco_id, optional: true # presença validada em price_table_present
-  belongs_to :entry_user, foreign_key: :usuario_entrada_id, class_name: "Usuario", optional: true # nulo: emitido na entrada sem login
+  belongs_to :entry_user, foreign_key: :usuario_entrada_id, class_name: "Usuario", optional: true # nulo: ticket antigo, de quando a entrada não exigia login
   belongs_to :exit_user, foreign_key: :usuario_saida_id, class_name: "Usuario", optional: true
   belongs_to :agreement, class_name: "Convenio", foreign_key: :convenio_id, optional: true
   belongs_to :monthly_customer, class_name: "Mensalista", foreign_key: :mensalista_id, optional: true

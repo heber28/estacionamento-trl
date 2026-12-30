@@ -28,31 +28,25 @@
       <div class="container">
         <nav class="main-nav">
           <%= link_to "Entrada", new_ticket_path, class: ("active" if controller_name == "tickets" && (action_name.in?(%w[new create]) || params[:entrada].present?)) %>
-          <% if current_user %>
-            <%= link_to "Pátio", tickets_path, class: ("active" if (controller_name == "tickets" && action_name.in?(%w[index lookup show]) && params[:entrada].blank?) || controller_name.in?(%w[saidas tickets_perdidos])) %>
-            <%= link_to "Outros", outros_recebimentos_path, title: "Outros recebimentos", class: ("active" if controller_name == "outros_recebimentos") %>
-            <%= link_to "Histórico", history_tickets_path, class: ("active" if action_name == "history") %>
-            <%= link_to TabelaDePreco.model_name.human(count: 2), tabelas_de_preco_path,
-                  class: ("active" if controller_name == "tabelas_de_preco") %>
-            <%= link_to "Mensalistas", mensalistas_path,
-                  class: ("active" if controller_name.in?(%w[mensalistas pagamentos_mensalistas])) %>
-            <% if current_user&.admin? %>
-              <%= link_to "Convênios", convenios_path, class: ("active" if controller_name == "convenios") %>
-              <%= link_to "Usuários", usuarios_path, class: ("active" if controller_name == "usuarios") %>
-            <% end %>
+          <%= link_to "Pátio", tickets_path, class: ("active" if (controller_name == "tickets" && action_name.in?(%w[index lookup show]) && params[:entrada].blank?) || controller_name.in?(%w[saidas tickets_perdidos])) %>
+          <%= link_to "Outros", outros_recebimentos_path, title: "Outros recebimentos", class: ("active" if controller_name == "outros_recebimentos") %>
+          <%= link_to "Histórico", history_tickets_path, class: ("active" if action_name == "history") %>
+          <%= link_to TabelaDePreco.model_name.human(count: 2), tabelas_de_preco_path,
+                class: ("active" if controller_name == "tabelas_de_preco") %>
+          <%= link_to "Mensalistas", mensalistas_path,
+                class: ("active" if controller_name.in?(%w[mensalistas pagamentos_mensalistas])) %>
+          <% if current_user.admin? %>
+            <%= link_to "Convênios", convenios_path, class: ("active" if controller_name == "convenios") %>
+            <%= link_to "Usuários", usuarios_path, class: ("active" if controller_name == "usuarios") %>
           <% end %>
         </nav>
-        <% if current_user %>
-          <div class="user-menu">
-            <span class="user-name"><%= current_user.name %></span>
-            <%= link_to "Fechar turno", new_fechamento_de_turno_path,
-                  class: ("active" if controller_name == "fechamentos_de_turno") %>
-            <%= link_to "Minha senha", edit_senha_path %>
-            <%= button_to "Sair", sessao_path, method: :delete, class: "link-button" %>
-          </div>
-        <% else %>
-          <div class="user-menu"><%= link_to "Entrar", new_sessao_path %></div>
-        <% end %>
+        <div class="user-menu">
+          <span class="user-name"><%= current_user.name %></span>
+          <%= link_to "Fechar turno", new_fechamento_de_turno_path,
+                class: ("active" if controller_name == "fechamentos_de_turno") %>
+          <%= link_to "Minha senha", edit_senha_path %>
+          <%= button_to "Sair", sessao_path, method: :delete, class: "link-button" %>
+        </div>
       </div>
     </header>
 
