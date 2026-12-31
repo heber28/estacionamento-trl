@@ -272,6 +272,16 @@ code { font-family: ui-monospace, monospace; font-size: 13px; background: #f1f5f
 .vehicle-row .field.checkbox { grid-column: 1 / -1; margin-top: -8px; }
 .form .hint { display: block; color: var(--muted); font-size: 13px; margin-bottom: 16px; }
 .plate-input { text-transform: uppercase; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+/* Lista de mensalistas: página mais larga, para a coluna de veículos caber
+   placa e modelo/cor numa linha */
+@media (min-width: 1200px) {
+  main.container:has(.customers-table) { max-width: 1400px; }
+  .customers-table th, .customers-table td { padding-left: 10px; padding-right: 10px; }
+  .customers-table .plates { min-width: 270px; }
+}
+@media (min-width: 1400px) {
+  .customers-table .plates { min-width: 330px; }
+}
 .table .plates div + div { margin-top: 2px; }
 
 /* Entrada de mensalista */
