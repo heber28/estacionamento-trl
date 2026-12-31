@@ -36,7 +36,7 @@ class FechamentosDeTurnoResumoTest < ActionDispatch::IntegrationTest
     assert_select ".day-report-sources tr", text: /Outros.*#{Regexp.escape money(48)}/m
     assert_select ".day-report-sources tr", text: /Mensalidades.*#{Regexp.escape money(1050)}/m
     assert_select ".day-report-open", 0
-    assert_select ".day-summary-signatures.print-only p", 2
+    assert_select ".a4-report-signatures.print-only p", 2
   end
 
   test "shows open shifts with receipts today, outside the totals" do

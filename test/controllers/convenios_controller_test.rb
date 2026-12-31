@@ -107,6 +107,7 @@ class ConveniosControllerTest < ActionDispatch::IntegrationTest
     assert_select "##{dom_id(before)}", 0
     assert_select "##{dom_id(other)}", 0
     assert_select ".report-count", text: "2"
+    assert_select ".a4-report-signatures.print-only p", 2
     assert_select ".report-free-time", text: "1h30" # 30 min + 1h do convênio
     assert_select ".report-free-value", text: "6,00" # 30% de 10 + 10
     assert_select ".report-paid", text: "10,00"

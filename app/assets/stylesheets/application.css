@@ -329,31 +329,31 @@ code { font-family: ui-monospace, monospace; font-size: 13px; background: #f1f5f
 .day-report tfoot td { border-top: 2px solid var(--border); background: #fafbfc; }
 .day-report-note { margin: -8px 0 16px; }
 
-/* Resumo do dia impresso: folha A4 em pé */
-@page day-summary {
+/* Relatórios impressos (resumo do dia e convênio): folha A4 em pé */
+@page a4-report {
   size: A4 portrait; margin: 10mm;
   /* Vazios, para o navegador não imprimir a data, o título e o endereço da página */
   @top-left { content: ""; } @top-center { content: ""; } @top-right { content: ""; }
   @bottom-left { content: ""; } @bottom-center { content: ""; } @bottom-right { content: ""; }
 }
 @media print {
-  .day-summary { page: day-summary; font-size: 9pt; line-height: 1.3; }
-  .day-summary h1 { margin: 0 0 4mm; font-size: 14pt; }
-  .day-summary h2 { margin: 0; font-size: 11pt; }
-  .day-summary .list-header { margin: 4mm 0 2mm; break-after: avoid; }
-  .day-summary .summary { display: grid; grid-template-columns: repeat(6, auto); gap: 2mm; margin-bottom: 4mm; }
-  .day-summary .summary-item { min-width: 0; padding: 1.5mm 2mm; }
-  .day-summary .summary-item span, .day-summary .summary-item small { font-size: 7.5pt; }
-  .day-summary .summary-item strong { font-size: 10pt; }
-  .day-summary .day-report-note { margin: 0 0 2mm; font-size: 8pt; }
-  .day-summary .table th, .day-summary .table td { padding: 1mm 1.5mm; }
-  .day-summary .table th { font-size: 7pt; letter-spacing: 0; }
-  .day-summary .table .num, .day-summary .cash-difference-text { white-space: nowrap; }
-  .day-summary .table th.num { white-space: normal; }
-  .day-summary .table small { font-size: 7.5pt; }
-  .day-summary tr { break-inside: avoid; }
-  .day-summary-signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 15mm; margin-top: 25mm; break-inside: avoid; }
-  .day-summary-signatures p { margin: 0; padding-top: 1mm; border-top: 1px solid #000; text-align: center; }
+  .a4-report { page: a4-report; font-size: 9pt; line-height: 1.3; }
+  .a4-report h1 { margin: 0 0 4mm; font-size: 14pt; }
+  .a4-report h2 { margin: 0; font-size: 11pt; }
+  .a4-report .list-header { margin: 4mm 0 2mm; break-after: avoid; }
+  .a4-report .summary { display: grid; grid-auto-flow: column; gap: 2mm; margin-bottom: 4mm; }
+  .a4-report .summary-item { min-width: 0; padding: 1.5mm 2mm; }
+  .a4-report .summary-item span, .a4-report .summary-item small { font-size: 7.5pt; }
+  .a4-report .summary-item strong { font-size: 10pt; }
+  .a4-report .day-report-note { margin: 0 0 2mm; font-size: 8pt; }
+  .a4-report .table th, .a4-report .table td { padding: 1mm 1.5mm; }
+  .a4-report .table th { font-size: 7pt; letter-spacing: 0; }
+  .a4-report .table .num, .a4-report .cash-difference-text { white-space: nowrap; }
+  .a4-report .table th.num { white-space: normal; }
+  .a4-report .table small { font-size: 7.5pt; }
+  .a4-report tr { break-inside: avoid; }
+  .a4-report-signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 15mm; margin-top: 25mm; break-inside: avoid; }
+  .a4-report-signatures p { margin: 0; padding-top: 1mm; border-top: 1px solid #000; text-align: center; }
 }
 
 /* Comprovante do fechamento: impressora térmica de 80 mm (72 mm úteis) */

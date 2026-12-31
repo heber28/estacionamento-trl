@@ -14,8 +14,8 @@
   </div>
 </div>
 
-<%# Impressão em A4: ver .day-summary em application.css %>
-<div class="day-summary">
+<%# Impressão em A4: ver .a4-report em application.css %>
+<div class="a4-report">
 <h1 class="print-only">Resumo dos turnos de <%= l report.date %></h1>
 
 <% if report.closings.empty? %>
@@ -140,9 +140,6 @@
 <% end %>
 
 <% if report.closings.any? %>
-  <div class="print-only day-summary-signatures">
-    <p>Responsável pela conferência</p>
-    <p>Superintendente Gerente</p>
-  </div>
+  <%= render "shared/report_signatures" %>
 <% end %>
 </div>
