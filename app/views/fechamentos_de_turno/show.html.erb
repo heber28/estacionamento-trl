@@ -29,7 +29,7 @@
   </div>
   <div class="summary-item">
     <span>Dinheiro contado</span>
-    <strong><%= number_to_currency closing.counted_cash %></strong>
+    <strong><%= counted_cash_label closing %></strong>
   </div>
   <div class="summary-item total cash-difference <%= cash_difference_class(closing) %>">
     <span>Diferença</span>
@@ -39,6 +39,10 @@
 
 <% if closing.closed_by_other? %>
   <p class="shift-closed-by">Fechado por <strong><%= closing.closed_by.name %></strong>.</p>
+<% end %>
+
+<% if closing.automatic? %>
+  <p class="shift-closed-by">Fechado automaticamente após <%= FechamentoDeTurno::FORGOTTEN_AFTER.in_hours.to_i %> horas sem recebimentos. O dinheiro não foi contado.</p>
 <% end %>
 
 <% if closing.notes.present? %>

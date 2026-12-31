@@ -3,6 +3,9 @@
 class FechamentoDeTurno < ApplicationRecord
   self.table_name = "fechamentos_de_turno"
 
+  # Sem nenhum recebimento por esse tempo, o turno é considerado esquecido
+  FORGOTTEN_AFTER = 5.hours
+
   alias_attribute :user_id, :usuario_id
   alias_attribute :opened_at, :aberto_em
   alias_attribute :closed_at, :fechado_em
@@ -14,12 +17,13 @@ class FechamentoDeTurno < ApplicationRecord
   alias_attribute :receipts_count, :quantidade_recebimentos
   alias_attribute :notes, :observacoes
   alias_attribute :closed_by_id, :fechado_por_id
+  alias_attribute :automatic, :automatico
 
   belongs_to :user, class_name: "Usuario", foreign_key: :usuario_id # operador dono do turno
   belongs_to :closed_by, foreign_key: :fechado_por_id, class_name: "Usuario" # quem fechou: o operador ou um admin
 
   validates :closed_at, presence: true
-  validates :counted_cash, numericality: { greater_than_or_equal_to: 0 }
+  validates :counted_cash, numericality: { greater_than_or_equal_to: 0 }, unless: :uncounted?
   validates :notes, length: { maximum: 500 }
   validate :closes_after_previous, on: :create
 
@@ -52,6 +56,27 @@ class FechamentoDeTurno < ApplicationRecord
     new(user: user, opened_at: last_for(user)&.closed_at, closed_at: at)
   end
 
+  # Fecha os turnos que os operadores esqueceram abertos
+  def self.close_forgotten
+    Usuario.find_each { |user| close_forgotten_for(user) }
+  end
+
+  # O turno termina no último recebimento: fica no dia em que foi trabalhado e
+  # não alcança uma saída que esteja sendo registrada agora. Como no fechamento
+  # manual, o operador sai do sistema, menos nos logins feitos depois disso.
+  def self.close_forgotten_for(user)
+    last_receipt_at = open_for(user).receipts.last_received_at
+    return if last_receipt_at.nil? || last_receipt_at > FORGOTTEN_AFTER.ago
+
+    transaction do
+      open_for(user, at: last_receipt_at).update!(automatic: true)
+      user.sessions.where(created_at: ..last_receipt_at).destroy_all
+    end
+  rescue ActiveRecord::RecordNotUnique
+    # outra requisição fechou o mesmo turno ao mesmo tempo
+  end
+  private_class_method :close_forgotten_for
+
   def receipts
     RecebimentosDoTurno.new(user, from: opened_at, to: closed_at)
   end
@@ -80,9 +105,14 @@ class FechamentoDeTurno < ApplicationRecord
     closed_by_id != user_id
   end
 
-  # Positiva: sobra no caixa. Negativa: falta.
+  # Fechado pelo sistema, sem ninguém contar o dinheiro
+  def uncounted?
+    automatic? && counted_cash.nil?
+  end
+
+  # Positiva: sobra no caixa. Negativa: falta. Nula: dinheiro não contado.
   def cash_difference
-    counted_cash - expected_cash
+    counted_cash - expected_cash unless uncounted?
   end
 
   private

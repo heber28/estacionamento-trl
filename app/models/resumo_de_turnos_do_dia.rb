@@ -24,12 +24,17 @@ class ResumoDeTurnosDoDia
   end
 
   def counted_cash
-    closings.sum(&:counted_cash)
+    closings.filter_map(&:counted_cash).sum
   end
 
-  # Soma das sobras e faltas dos turnos (positiva: sobra)
+  # Soma das sobras e faltas dos turnos contados (positiva: sobra)
   def cash_difference
-    closings.sum(&:cash_difference)
+    closings.filter_map(&:cash_difference).sum
+  end
+
+  # Turnos fechados pelo sistema, sem contagem do dinheiro
+  def uncounted_count
+    closings.count(&:uncounted?)
   end
 
   def receipts_count

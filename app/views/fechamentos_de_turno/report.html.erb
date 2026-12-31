@@ -39,6 +39,10 @@
     <p class="muted day-report-note"><%= pluralize corrections, "correção", plural: "correções" %> de administrador nos turnos do dia (veja em cada turno).</p>
   <% end %>
 
+  <% if report.uncounted_count.positive? %>
+    <p class="muted day-report-note"><%= pluralize report.uncounted_count, "turno fechado", plural: "turnos fechados" %> automaticamente, sem contagem do dinheiro: fora do total contado e da diferença de caixa.</p>
+  <% end %>
+
   <div class="list-header"><h2>Turnos</h2></div>
   <table class="table compact day-report day-report-shifts">
     <thead>
@@ -58,11 +62,12 @@
           <td>
             <%= closing.user.name %>
             <% if closing.closed_by_other? %><br><small class="muted">fechado por <%= closing.closed_by.name %></small><% end %>
+            <% if closing.automatic? %><br><small class="muted">fechado automaticamente</small><% end %>
           </td>
           <td><%= shift_period(closing) %></td>
           <% methods.each do |method| %><td class="num"><%= number_to_currency closing.expected(method) %></td><% end %>
           <td class="num"><strong><%= number_to_currency closing.expected_total %></strong></td>
-          <td class="num"><%= number_to_currency closing.counted_cash %></td>
+          <td class="num"><%= counted_cash_label closing %></td>
           <td><span class="cash-difference-text <%= cash_difference_class(closing) %>"><%= cash_difference_label(closing) %></span></td>
           <td class="actions screen-only"><%= link_to "Ver", closing %></td>
         </tr>

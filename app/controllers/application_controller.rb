@@ -1,4 +1,5 @@
 class ApplicationController < ActionController::Base
+  before_action :close_forgotten_shifts # antes do login: pode encerrar a sessão
   include Authentication
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   allow_browser versions: :modern
@@ -9,6 +10,15 @@ class ApplicationController < ActionController::Base
   helper_method :current_user
 
   private
+    # Sem depender de um processo em segundo plano: confere no máximo uma vez
+    # por minuto, quando alguém usa o sistema
+    def close_forgotten_shifts
+      Rails.cache.fetch("fechamento_de_turno/close_forgotten", expires_in: 1.minute) do
+        FechamentoDeTurno.close_forgotten
+        true
+      end
+    end
+
     def current_user
       Current.user
     end

@@ -53,6 +53,10 @@ class RecebimentosDoTurno
     tickets.count + monthly_payments.count + other_receipts.count
   end
 
+  def last_received_at
+    [ tickets.maximum(:exited_at), monthly_payments.maximum(:paid_at), other_receipts.maximum(:received_at) ].compact.max
+  end
+
   private
     def within(scope, column)
       scope = scope.where(scope.arel_table[column].gt(from)) if from

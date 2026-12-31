@@ -187,4 +187,26 @@ class FechamentosDeTurnoControllerTest < ActionDispatch::IntegrationTest
     post fechamentos_de_turno_path(user_id: usuarios(:admin).id), params: { fechamento_de_turno: { counted_cash: "0" } }
     assert_equal @operator, FechamentoDeTurno.last.user
   end
+
+  test "forgotten shift is closed on the next request and signs the operator out" do
+    @operator.sessions.update_all(created_at: 2.hours.ago)
+    travel 6.hours
+    get tickets_path
+    assert_redirected_to new_sessao_path
+    closing = FechamentoDeTurno.last_for(@operator)
+    assert closing.automatic?
+
+    sign_in_as usuarios(:admin)
+    get fechamento_de_turno_path(closing)
+    assert_select ".shift-closed-by", text: /Fechado automaticamente após 5 horas/
+    assert_select ".cash-difference", text: /Não contado/
+
+    get fechamentos_de_turno_path(date: closing.closed_at.to_date)
+    assert_select "##{dom_id(closing)}", text: /fechado automaticamente.*Não contado/m
+
+    get report_fechamentos_de_turno_path(date: closing.closed_at.to_date)
+    assert_response :success
+    assert_select "##{dom_id(closing)}", text: /Não contado/
+    assert_select ".day-report-note", text: /sem contagem do dinheiro/
+  end
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_120000) do
   create_table "convenios", force: :cascade do |t|
     t.string "empresa", null: false
     t.integer "minutos_abonados"
@@ -45,12 +45,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_150000) do
     t.decimal "debito_esperado", precision: 10, scale: 2, null: false
     t.decimal "credito_esperado", precision: 10, scale: 2, null: false
     t.decimal "pix_esperado", precision: 10, scale: 2, null: false
-    t.decimal "dinheiro_contado", precision: 10, scale: 2, null: false
+    t.decimal "dinheiro_contado", precision: 10, scale: 2
     t.integer "quantidade_recebimentos", null: false
     t.text "observacoes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "fechado_por_id", null: false
+    t.boolean "automatico", default: false, null: false
     t.index ["fechado_em"], name: "index_fechamentos_de_turno_on_fechado_em"
     t.index ["fechado_por_id"], name: "index_fechamentos_de_turno_on_fechado_por_id"
     t.index ["usuario_id", "fechado_em"], name: "index_fechamentos_de_turno_on_usuario_id_and_fechado_em", unique: true

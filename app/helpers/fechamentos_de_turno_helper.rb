@@ -11,13 +11,17 @@ module FechamentosDeTurnoHelper
     SOURCE_LABELS.fetch(source)
   end
 
-  # "Confere", "Sobra de R$ 2,00" ou "Falta de R$ 5,00"
+  def counted_cash_label(closing)
+    closing.uncounted? ? "Não contado" : number_to_currency(closing.counted_cash)
+  end
+
+  # "Confere", "Sobra de R$ 2,00", "Falta de R$ 5,00" ou "Não contado"
   def cash_difference_label(closing)
-    money_difference_label(closing.cash_difference)
+    closing.uncounted? ? "Não contado" : money_difference_label(closing.cash_difference)
   end
 
   def cash_difference_class(closing)
-    money_difference_class(closing.cash_difference)
+    closing.uncounted? ? "warning" : money_difference_class(closing.cash_difference)
   end
 
   def money_difference_label(difference)
