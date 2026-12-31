@@ -52,16 +52,8 @@ class Mensalista < ApplicationRecord
     id.to_s.rjust(CODE_PADDING, "0") if id
   end
 
-  # Busca pelo nome sem diferenciar maiúsculas e acentos: cada palavra
-  # digitada precisa aparecer no nome ("jose sil" acha "José da Silva").
   def name_matches?(query)
-    words = self.class.search_key(query).split
-    name_key = self.class.search_key(name)
-    words.all? { |word| name_key.include?(word) }
-  end
-
-  def self.search_key(text)
-    ActiveSupport::Inflector.transliterate(text.to_s).downcase
+    BuscaPorTexto.matches?(name, query)
   end
 
   def parked_ticket

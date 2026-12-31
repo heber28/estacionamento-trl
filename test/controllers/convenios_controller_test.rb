@@ -24,6 +24,24 @@ class ConveniosControllerTest < ActionDispatch::IntegrationTest
     assert_select "##{dom_id(@agreement)} td", text: "1h"
   end
 
+  test "filters by company ignoring case and accents" do
+    bakery = Convenio.create!(company_name: "Padaria Pão Quente", free_minutes: 90)
+    sign_in_as(@admin)
+
+    get convenios_path, params: { empresa: "  PAO  pad " }
+    assert_select "tbody tr", 1
+    assert_select "##{dom_id(bakery)}"
+    assert_select "input[name=empresa][value=?]", "PAO pad"
+    assert_select "a[href=?]", convenios_path, text: "Ver todos"
+
+    get convenios_path, params: { empresa: "Ninguém" }
+    assert_select "tbody", 0
+    assert_select "p", text: /Nenhum convênio com a empresa "Ninguém"/
+
+    get convenios_path, params: { empresa: " " }
+    assert_select "tbody tr", 3
+  end
+
   test "creates an agreement" do
     sign_in_as(@admin)
     assert_difference("Convenio.count") do

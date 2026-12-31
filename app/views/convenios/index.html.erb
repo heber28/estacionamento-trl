@@ -2,11 +2,28 @@
 
 <div class="page-header">
   <h1>Convênios</h1>
-  <%= link_to "Novo convênio", new_convenio_path, class: "btn btn-primary" %>
+  <div class="header-actions">
+    <%= form_with url: convenios_path, method: :get, class: "search-form", role: "search" do |form| %>
+      <%= form.search_field :empresa, value: @company_query, placeholder: "Buscar pela empresa",
+            "aria-label": "Buscar pela empresa", autocomplete: "off" %>
+      <%= form.submit "Buscar", class: "btn", name: nil %>
+    <% end %>
+    <%= link_to "Novo convênio", new_convenio_path, class: "btn btn-primary" %>
+  </div>
 </div>
 
+<% if @company_query.present? && @agreements.any? %>
+  <p class="list-filter">
+    Mostrando empresas com "<%= @company_query %>" · <%= link_to "Ver todos", convenios_path %>
+  </p>
+<% end %>
+
 <% if @agreements.empty? %>
-  <p>Nenhum convênio cadastrado.</p>
+  <% if @company_query.present? %>
+    <p>Nenhum convênio com a empresa "<%= @company_query %>". <%= link_to "Limpar busca", convenios_path %></p>
+  <% else %>
+    <p>Nenhum convênio cadastrado.</p>
+  <% end %>
 <% else %>
   <table class="table">
     <thead>

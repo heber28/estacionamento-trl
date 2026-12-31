@@ -20,4 +20,8 @@ class Convenio < ApplicationRecord
 
   scope :active, -> { where(active: true) }
   scope :ordered, -> { order(active: :desc, company_name: :asc) }
+
+  def company_name_matches?(query)
+    BuscaPorTexto.matches?(company_name, query)
+  end
 end

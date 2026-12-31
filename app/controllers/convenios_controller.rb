@@ -4,6 +4,8 @@ class ConveniosController < ApplicationController
 
   def index
     @agreements = Convenio.ordered
+    @company_query = params[:empresa].to_s.squish
+    @agreements = @agreements.select { |agreement| agreement.company_name_matches?(@company_query) } if @company_query.present?
   end
 
   def new
