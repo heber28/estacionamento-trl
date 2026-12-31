@@ -13,6 +13,7 @@ class Mensalista < ApplicationRecord
   CODE_PADDING = 4
 
   has_many :tickets, foreign_key: :mensalista_id, dependent: :restrict_with_error
+  has_many :release_terms, class_name: "TermoDeRetirada", foreign_key: :mensalista_id, dependent: :restrict_with_error
   has_many :payments, -> { order(:reference_month) }, class_name: "PagamentoMensalista", foreign_key: :mensalista_id,
     dependent: :restrict_with_error, inverse_of: :monthly_customer
   has_many :vehicles, -> { order(:plate) }, class_name: "VeiculoMensalista", foreign_key: :mensalista_id,

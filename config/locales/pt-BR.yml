@@ -137,6 +137,9 @@ pt-BR:
       tabela_de_preco:
         one: "Tabela de preços"
         other: "Tabelas de preços"
+      termo_de_retirada:
+        one: "Termo de retirada sem comprovante"
+        other: "Termos de retirada sem comprovante"
       ticket:
         one: "Ticket"
         other: "Tickets"
@@ -163,6 +166,21 @@ pt-BR:
       mensalista/vehicles:
         plate: "Placa"
         description: "Modelo / cor"
+      termo_de_retirada:
+        monthly_customer_id: "Mensalista"
+        monthly_customer: "Mensalista"
+        plate: "Placa"
+        year: "Ano"
+        renavam_code: "Código Renavam"
+        name: "Nome"
+        address: "Endereço"
+        city: "Cidade"
+        state: "UF"
+        cpf: "CPF"
+        phone: "Telefone"
+        driver: "Condutor"
+        document: "Documento"
+        days_count: "Diárias"
       pagamento_mensalista:
         reference_month: "Mês de referência"
         amount: "Valor"
@@ -308,6 +326,9 @@ pt-BR:
       in_future: "O horário de saída não pode ser no futuro."
       before_entry: "O horário de saída não pode ser anterior à entrada."
       shift_closed: "O horário de saída cai num turno seu que já foi fechado. Use um horário depois do último fechamento."
+  termos_de_retirada:
+    created: "Termo de retirada de %{name} cadastrado."
+    updated: "Termo de retirada de %{name} atualizado."
   saidas:
     created: "Saída do ticket %{number} registrada."
     expired: "O valor foi atualizado porque a confirmação demorou. Confira e confirme novamente."

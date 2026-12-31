@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_130000) do
   create_table "convenios", force: :cascade do |t|
     t.string "empresa", null: false
     t.integer "minutos_abonados"
@@ -135,6 +135,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_120000) do
     t.index ["ativo"], name: "index_tabelas_de_preco_on_unica_ativa", unique: true, where: "ativo = 1"
   end
 
+  create_table "termos_de_retirada", force: :cascade do |t|
+    t.integer "mensalista_id"
+    t.string "placa", null: false
+    t.integer "ano", null: false
+    t.string "codigo_renavam", null: false
+    t.string "nome", null: false
+    t.string "endereco", null: false
+    t.string "cidade", null: false
+    t.string "uf", limit: 2, null: false
+    t.string "cpf", null: false
+    t.string "telefone", null: false
+    t.string "condutor", null: false
+    t.string "documento", null: false
+    t.integer "diarias", null: false
+    t.integer "usuario_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["mensalista_id"], name: "index_termos_de_retirada_on_mensalista_id"
+    t.index ["placa"], name: "index_termos_de_retirada_on_placa"
+    t.index ["usuario_id"], name: "index_termos_de_retirada_on_usuario_id"
+  end
+
   create_table "tickets", force: :cascade do |t|
     t.integer "tabela_de_preco_id", null: false
     t.datetime "entrada_em", null: false
@@ -190,6 +212,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_120000) do
   add_foreign_key "pagamentos_mensalistas", "mensalistas"
   add_foreign_key "pagamentos_mensalistas", "usuarios"
   add_foreign_key "sessoes", "usuarios"
+  add_foreign_key "termos_de_retirada", "mensalistas"
+  add_foreign_key "termos_de_retirada", "usuarios"
   add_foreign_key "tickets", "convenios"
   add_foreign_key "tickets", "mensalistas"
   add_foreign_key "tickets", "tabelas_de_preco"

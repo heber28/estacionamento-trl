@@ -12,4 +12,5 @@ ActiveSupport::Inflector.inflections(:en) do |inflect|
   inflect.irregular "ticket_perdido", "tickets_perdidos"
   inflect.irregular "ticket_do_turno", "tickets_do_turno"
   inflect.irregular "outro_recebimento_do_turno", "outros_recebimentos_do_turno"
+  inflect.irregular "termo_de_retirada", "termos_de_retirada"
 end

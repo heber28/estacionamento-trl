@@ -35,6 +35,8 @@
                 class: ("active" if controller_name == "tabelas_de_preco") %>
           <%= link_to "Mensalistas", mensalistas_path,
                 class: ("active" if controller_name.in?(%w[mensalistas pagamentos_mensalistas])) %>
+          <%= link_to "Termos", termos_de_retirada_path, title: "Termos de retirada sem comprovante",
+                class: ("active" if controller_name == "termos_de_retirada") %>
           <% if current_user.admin? %>
             <%= link_to "Convênios", convenios_path, class: ("active" if controller_name == "convenios") %>
             <%= link_to "Usuários", usuarios_path, class: ("active" if controller_name == "usuarios") %>

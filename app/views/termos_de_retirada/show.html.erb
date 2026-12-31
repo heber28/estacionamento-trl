@@ -1,0 +1,30 @@
+<% term = @release_term %>
+<% content_for :title, "Termo de retirada — #{format_plate term.plate}" %>
+
+<div class="page-header">
+  <h1>Termo de retirada sem comprovante</h1>
+  <div class="header-actions">
+    <% if current_user.admin? %>
+      <%= link_to "Editar", edit_termo_de_retirada_path(term), class: "btn" %>
+    <% end %>
+    <%= link_to "Termos", termos_de_retirada_path, class: "btn" %>
+  </div>
+</div>
+
+<section class="card">
+  <dl class="details">
+    <dt>Mensalista</dt><dd><%= term.monthly_customer&.name || "—" %></dd>
+    <dt>Placa</dt><dd><%= format_plate term.plate %></dd>
+    <dt>Ano</dt><dd><%= term.year %></dd>
+    <dt>Código Renavam</dt><dd><%= term.renavam_code %></dd>
+    <dt>Nome</dt><dd><%= term.name %></dd>
+    <dt>CPF</dt><dd><%= Cpf.format(term.cpf) %></dd>
+    <dt>Telefone</dt><dd><%= term.phone %></dd>
+    <dt>Endereço</dt><dd><%= term.address %></dd>
+    <dt>Cidade / UF</dt><dd><%= term.city %> / <%= term.state %></dd>
+    <dt>Condutor</dt><dd><%= term.driver %></dd>
+    <dt>Documento</dt><dd><%= term.document %></dd>
+    <dt>Diárias</dt><dd><%= term.days_count %></dd>
+    <dt>Cadastrado em</dt><dd><%= l term.created_at %> por <%= term.user.name %></dd>
+  </dl>
+</section>

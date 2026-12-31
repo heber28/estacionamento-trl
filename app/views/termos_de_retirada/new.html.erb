@@ -1,0 +1,7 @@
+<% content_for :title, "Novo termo de retirada" %>
+
+<div class="page-header">
+  <h1>Novo termo de retirada sem comprovante</h1>
+</div>
+
+<%= render "form", release_term: @release_term, cancel_path: termos_de_retirada_path %>

@@ -1,0 +1,85 @@
+<%= form_with model: release_term, class: "form", data: { turbo_submits_with: "Salvando…" } do |form| %>
+  <%= render "shared/errors", record: release_term %>
+
+  <fieldset>
+    <legend>Veículo</legend>
+    <div class="field searchable-select" data-controller="searchable-select">
+      <%= form.label :monthly_customer_id %>
+      <%= form.collection_select :monthly_customer_id, @monthly_customers, :id, :name,
+            { include_blank: "Não é mensalista" }, data: { searchable_select_target: "select" } %>
+      <small>Opcional. Digite parte do nome para buscar.</small>
+    </div>
+    <div class="grid">
+      <div class="field">
+        <%= form.label :plate %>
+        <%= form.text_field :plate, value: format_plate(release_term.plate), required: true, maxlength: 8,
+              placeholder: "ABC1D23", class: "plate-input", autocapitalize: "characters", autocomplete: "off" %>
+      </div>
+      <div class="field">
+        <%= form.label :year %>
+        <%= form.number_field :year, required: true, min: 1900, max: Date.current.year + 1, step: 1 %>
+      </div>
+      <div class="field">
+        <%= form.label :renavam_code %>
+        <%= form.text_field :renavam_code, required: true, inputmode: "numeric", maxlength: 14, autocomplete: "off" %>
+      </div>
+      <div class="field">
+        <%= form.label :days_count %>
+        <%= form.number_field :days_count, required: true, min: 0, max: 9999, step: 1 %>
+        <small>Quantidade de diárias.</small>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Responsável</legend>
+    <div class="grid grid-wide-narrow">
+      <div class="field">
+        <%= form.label :name %>
+        <%= form.text_field :name, required: true, maxlength: 100, autocomplete: "off" %>
+      </div>
+      <div class="field">
+        <%= form.label :cpf %>
+        <%= form.text_field :cpf, value: Cpf.format(release_term.cpf), required: true, inputmode: "numeric",
+              maxlength: 14, placeholder: "000.000.000-00", autocomplete: "off" %>
+      </div>
+      <div class="field">
+        <%= form.label :address %>
+        <%= form.text_field :address, required: true, maxlength: 200, autocomplete: "off" %>
+      </div>
+      <div class="field">
+        <%= form.label :phone %>
+        <%= form.telephone_field :phone, required: true, maxlength: 30, placeholder: "(43) 98765-4321", autocomplete: "off" %>
+      </div>
+      <div class="field">
+        <%= form.label :city %>
+        <%= form.text_field :city, required: true, maxlength: 100, autocomplete: "off" %>
+      </div>
+      <div class="field">
+        <%= form.label :state %>
+        <%= form.select :state, TermoDeRetirada::STATES, { prompt: true }, required: true %>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Condutor</legend>
+    <div class="grid grid-wide-narrow">
+      <div class="field">
+        <%= form.label :driver %>
+        <%= form.text_field :driver, required: true, maxlength: 100, autocomplete: "off" %>
+        <small>Quem está retirando o veículo.</small>
+      </div>
+      <div class="field">
+        <%= form.label :document %>
+        <%= form.text_field :document, required: true, maxlength: 50, autocomplete: "off" %>
+        <small>Do condutor (RG, CNH…).</small>
+      </div>
+    </div>
+  </fieldset>
+
+  <div class="form-actions">
+    <%= form.submit class: "btn btn-primary" %>
+    <%= link_to "Cancelar", cancel_path, class: "btn" %>
+  </div>
+<% end %>

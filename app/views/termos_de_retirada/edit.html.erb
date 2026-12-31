@@ -1,0 +1,7 @@
+<% content_for :title, "Editar termo de retirada" %>
+
+<div class="page-header">
+  <h1>Editar termo de retirada sem comprovante</h1>
+</div>
+
+<%= render "form", release_term: @release_term, cancel_path: termo_de_retirada_path(@release_term) %>

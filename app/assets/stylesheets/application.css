@@ -40,7 +40,7 @@ main.container { padding-top: 24px; padding-bottom: 48px; }
 
 /* Barra superior */
 .topbar { background: #111827; color: #fff; }
-.topbar .container { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 24px; min-height: 56px; padding-top: 8px; padding-bottom: 8px; }
+.topbar .container { max-width: 1400px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 24px; min-height: 56px; padding-top: 8px; padding-bottom: 8px; }
 .topbar nav a { color: #cbd5e1; padding: 6px 0; }
 .topbar nav a.active, .topbar nav a:hover { color: #fff; text-decoration: none; border-bottom: 2px solid #60a5fa; }
 
@@ -115,6 +115,15 @@ main.container { padding-top: 24px; padding-bottom: 48px; }
 .field_with_errors input, .field_with_errors select { border-color: var(--danger); }
 .field_with_errors label { color: var(--danger); }
 .form-actions { display: flex; gap: 8px; }
+
+/* Select com busca (searchable_select_controller.js) */
+.searchable-select select[hidden] { display: none; }
+.searchable-options { max-height: 240px; overflow-y: auto; margin: 0; padding: 4px; list-style: none; background: #fff;
+  border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 4px 12px rgb(0 0 0 / .1); }
+.searchable-options li { padding: 6px 8px; border-radius: 4px; }
+.searchable-options [role=option] { cursor: pointer; }
+.searchable-options [role=option]:hover { background: #f1f5f9; }
+.searchable-options [aria-selected=true] { background: #dbeafe; }
 
 @media (max-width: 720px) {
   .columns, .grid, .grid.grid-wide-narrow { grid-template-columns: minmax(0, 1fr); }

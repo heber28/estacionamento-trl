@@ -1,0 +1,58 @@
+<% content_for :title, "Termos de retirada" %>
+
+<div class="page-header">
+  <h1>Termos de retirada sem comprovante</h1>
+  <div class="header-actions">
+    <%= form_with url: termos_de_retirada_path, method: :get, class: "search-form", role: "search" do |form| %>
+      <%= form.search_field :busca, value: @query, placeholder: "Buscar por nome ou placa",
+            "aria-label": "Buscar por nome ou placa", autocomplete: "off" %>
+      <%= form.submit "Buscar", class: "btn", name: nil %>
+    <% end %>
+    <%= link_to "Novo termo", new_termo_de_retirada_path, class: "btn btn-primary" %>
+  </div>
+</div>
+
+<% if @release_terms.empty? %>
+  <% if @query.present? %>
+    <p>Nenhum termo com "<%= @query %>". <%= link_to "Limpar busca", termos_de_retirada_path %></p>
+  <% else %>
+    <p>Nenhum termo cadastrado.</p>
+  <% end %>
+<% else %>
+  <% if @query.present? %>
+    <p class="list-filter">Mostrando termos com "<%= @query %>" · <%= link_to "Ver todos", termos_de_retirada_path %></p>
+  <% end %>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Data</th>
+        <th>Placa</th>
+        <th>Nome</th>
+        <th>Condutor</th>
+        <th>Mensalista</th>
+        <th class="num">Diárias</th>
+        <th>Cadastrado por</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @release_terms.each do |term| %>
+        <tr id="<%= dom_id term %>">
+          <td class="nowrap"><%= l term.created_at %></td>
+          <td class="nowrap"><strong><%= format_plate term.plate %></strong></td>
+          <td><%= term.name %></td>
+          <td><%= term.driver %></td>
+          <td><%= term.monthly_customer&.name || "—" %></td>
+          <td class="num"><%= term.days_count %></td>
+          <td><%= term.user.name %></td>
+          <td class="actions nowrap">
+            <%= link_to "Ver", term %>
+            <% if current_user.admin? %>
+              <%= link_to "Editar", edit_termo_de_retirada_path(term) %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
