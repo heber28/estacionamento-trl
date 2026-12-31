@@ -4,7 +4,7 @@ class FechamentoDeTurno < ApplicationRecord
   self.table_name = "fechamentos_de_turno"
 
   # Sem nenhum recebimento por esse tempo, o turno é considerado esquecido
-  FORGOTTEN_AFTER = 5.hours
+  FORGOTTEN_AFTER = 4.hours
 
   alias_attribute :user_id, :usuario_id
   alias_attribute :opened_at, :aberto_em

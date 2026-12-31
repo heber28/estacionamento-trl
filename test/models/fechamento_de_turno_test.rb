@@ -69,15 +69,15 @@ class FechamentoDeTurnoTest < ActiveSupport::TestCase
     assert closing.errors.added?(:closed_at, :before_previous)
   end
 
-  test "forgotten shift is closed at its last receipt after 5 hours" do
+  test "forgotten shift is closed at its last receipt after 4 hours" do
     last_exit = tickets(:discounted).exited_at
     old_session = @operator.sessions.create!(created_at: last_exit - 1.hour)
-    new_session = @operator.sessions.create!(created_at: last_exit + 4.hours)
+    new_session = @operator.sessions.create!(created_at: last_exit + 3.hours)
 
-    travel_to last_exit + 5.hours - 1.minute
+    travel_to last_exit + 4.hours - 1.minute
     assert_no_difference("@operator.shift_closings.count") { FechamentoDeTurno.close_forgotten }
 
-    travel_to last_exit + 5.hours + 1.minute
+    travel_to last_exit + 4.hours + 1.minute
     assert_difference("@operator.shift_closings.count", 1) { 2.times { FechamentoDeTurno.close_forgotten } }
 
     closing = FechamentoDeTurno.last_for(@operator)

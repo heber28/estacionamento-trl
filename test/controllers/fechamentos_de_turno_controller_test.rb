@@ -198,7 +198,7 @@ class FechamentosDeTurnoControllerTest < ActionDispatch::IntegrationTest
 
     sign_in_as usuarios(:admin)
     get fechamento_de_turno_path(closing)
-    assert_select ".shift-closed-by", text: /Fechado automaticamente após 5 horas/
+    assert_select ".shift-closed-by", text: /Fechado automaticamente após 4 horas/
     assert_select ".cash-difference", text: /Não contado/
 
     get fechamentos_de_turno_path(date: closing.closed_at.to_date)
