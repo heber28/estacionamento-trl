@@ -14,7 +14,10 @@ class OutroRecebimento < ApplicationRecord
   belongs_to :user, class_name: "Usuario", foreign_key: :usuario_id # quem recebeu
 
   enum :payment_method, Pagamento.payment_methods, validate: true
-  enum :receipt_type, { bath_fee: 0, debt_statement: 1, collection_document: 2 }, validate: true
+  enum :receipt_type, {
+    bath_fee: 0, debt_statement: 1, collection_document: 2,
+    compensation_receipt: 3, bus_fee: 4, terminal_usage_fee: 5
+  }, validate: true
 
   normalizes :description, with: ->(description) { description.squish }
   normalizes :document_number, with: ->(number) { number.squish.presence }

@@ -9,6 +9,12 @@ class OutroRecebimentoTest < ActiveSupport::TestCase
     assert_in_delta Time.current, receipt.received_at, 1
   end
 
+  test "receipt types are offered with their names" do
+    assert_equal [ "Taxa de banho", "Demonstrativo de débito", "Documento de arrecadação",
+      "Recibo de compensação", "Tarifa de ônibus", "Tarifa de utilização do Terminal" ],
+      OutroRecebimento.receipt_type_options.map(&:first)
+  end
+
   test "description is optional" do
     receipt = OutroRecebimento.create!(user: usuarios(:operator), amount: 30, payment_method: "pix", receipt_type: "bath_fee")
     assert_equal "", receipt.description
