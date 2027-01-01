@@ -1,0 +1,7 @@
+<%# Folha dos relatórios em A4 (.a4-report em application.css). Sem margem, o
+    navegador não tem onde imprimir a data, o título e o endereço da página; a
+    borda é o padding do relatório. Fica aqui, e não numa @page com nome no CSS,
+    porque o Firefox usa a folha geral na última página. %>
+<% content_for :head do %>
+  <style>@page { size: A4 portrait; margin: 0; }</style>
+<% end %>

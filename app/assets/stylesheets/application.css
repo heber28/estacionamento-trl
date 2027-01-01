@@ -333,15 +333,11 @@ code { font-family: ui-monospace, monospace; font-size: 13px; background: #f1f5f
 .deposit-form { max-width: 560px; margin-top: 16px; }
 .deposits-header { margin-top: 32px; }
 
-/* Relatórios impressos (resumo do dia e convênio): folha A4 em pé */
-@page a4-report {
-  size: A4 portrait; margin: 10mm;
-  /* Vazios, para o navegador não imprimir a data, o título e o endereço da página */
-  @top-left { content: ""; } @top-center { content: ""; } @top-right { content: ""; }
-  @bottom-left { content: ""; } @bottom-center { content: ""; } @bottom-right { content: ""; }
-}
+/* Relatórios impressos (resumo do dia e convênio): folha A4 em pé, definida em
+   shared/_a4_page */
 @media print {
-  .a4-report { page: a4-report; font-size: 9pt; line-height: 1.3; }
+  /* clone: repete a borda em cada folha */
+  .a4-report { padding: 10mm; -webkit-box-decoration-break: clone; box-decoration-break: clone; font-size: 9pt; line-height: 1.3; }
   .a4-report h1 { margin: 0 0 4mm; font-size: 14pt; }
   .a4-report h2 { margin: 0; font-size: 11pt; }
   .a4-report .list-header { margin: 4mm 0 2mm; break-after: avoid; }
