@@ -123,6 +123,15 @@
   <% end %>
 </p>
 
+<% if current_user.admin? %>
+  <% @ticket.payments.select(&:net_amount).each do |payment| %>
+    <p class="screen-only muted card-settlement">
+      <%= payment.human_payment_method %>: taxa <%= number_to_currency payment.card_fee %>,
+      líquido <%= number_to_currency payment.net_amount %>, crédito em <%= l payment.credited_on %>
+    </p>
+  <% end %>
+<% end %>
+
 <% if @ticket.parked? && !@ticket.monthly? %>
   <p class="screen-only muted">Até agora: <%= format_minutes @ticket.duration_minutes %> — <%= number_to_currency @ticket.amount_at %></p>
 <% end %>

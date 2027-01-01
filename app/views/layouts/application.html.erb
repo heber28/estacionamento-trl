@@ -32,7 +32,7 @@
           <%= link_to "Outros", outros_recebimentos_path, title: "Outros recebimentos", class: ("active" if controller_name == "outros_recebimentos") %>
           <%= link_to "Histórico", history_tickets_path, class: ("active" if action_name == "history") %>
           <%= link_to TabelaDePreco.model_name.human(count: 2), tabelas_de_preco_path,
-                class: ("active" if controller_name == "tabelas_de_preco") %>
+                class: ("active" if controller_name.in?(%w[tabelas_de_preco taxas_de_cartao])) %>
           <%= link_to "Mensalistas", mensalistas_path,
                 class: ("active" if controller_name.in?(%w[mensalistas pagamentos_mensalistas])) %>
           <%= link_to "Termos", termos_de_retirada_path, title: "Termos de retirada sem comprovante",

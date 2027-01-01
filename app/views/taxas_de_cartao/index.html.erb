@@ -1,0 +1,37 @@
+<% content_for :title, "Taxas de cartão" %>
+
+<div class="page-header">
+  <h1>Taxas de cartão</h1>
+  <%= link_to TabelaDePreco.model_name.human(count: 2), tabelas_de_preco_path, class: "btn" %>
+</div>
+
+<p class="muted">Usadas na saída dos tickets para calcular a taxa, o valor líquido e a data do crédito.
+  Uma mudança vale para as próximas saídas; os pagamentos já registrados não mudam.</p>
+
+<div class="columns">
+  <% @card_fees.each do |card_fee| %>
+    <% method = card_fee.payment_method %>
+    <section class="card" id="taxa_<%= method %>">
+      <h2><%= card_fee.human_payment_method %></h2>
+      <%= form_with model: card_fee, url: taxa_de_cartao_path(method), method: :patch, namespace: method,
+            data: { turbo_submits_with: "Salvando…" } do |form| %>
+        <%= render "shared/errors", record: card_fee %>
+        <% unless card_fee.persisted? %><p class="muted">Ainda não cadastrada: nada é calculado nesta forma.</p><% end %>
+        <div class="field">
+          <%= form.label :percentage %>
+          <%= form.text_field :percentage, value: (card_fee.percentage && number_with_precision(card_fee.percentage, precision: 4)),
+                required: true, inputmode: "decimal", autocomplete: "off", placeholder: "0,0000" %>
+          <small>Até 4 casas decimais.</small>
+        </div>
+        <div class="field">
+          <%= form.label :days_to_credit %>
+          <%= form.number_field :days_to_credit, required: true, min: 0, max: 365, step: 1 %>
+          <small>Dias corridos depois da venda. Se não cair em dia útil bancário, passa para o primeiro seguinte.</small>
+        </div>
+        <div class="form-actions">
+          <%= form.submit "Salvar", class: "btn btn-primary" %>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
+</div>

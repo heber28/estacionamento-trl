@@ -12,6 +12,7 @@ Rails.application.routes.draw do
   resources :tickets_perdidos, only: %i[ new create ]
   resources :termos_de_retirada, only: %i[ index show new create edit update ]
   resources :tabelas_de_preco
+  resources :taxas_de_cartao, only: %i[ index update ]
   resources :outros_recebimentos, only: %i[ index create destroy ]
   resources :fechamentos_de_turno, only: %i[ index show new create ] do
     get :report, on: :collection

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2027_01_01_130000) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_140000) do
   create_table "convenios", force: :cascade do |t|
     t.string "empresa", null: false
     t.integer "minutos_abonados"
@@ -107,6 +107,9 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_130000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.decimal "valor_entregue", precision: 10, scale: 2
+    t.date "data_credito"
+    t.decimal "valor_taxa_cartao", precision: 10, scale: 2
+    t.decimal "valor_liquido", precision: 10, scale: 2
     t.index ["ticket_id", "forma_pagamento"], name: "index_pagamentos_on_ticket_id_and_forma_pagamento", unique: true
   end
 
@@ -146,6 +149,15 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_130000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["ativo"], name: "index_tabelas_de_preco_on_unica_ativa", unique: true, where: "ativo = 1"
+  end
+
+  create_table "taxas_de_cartao", force: :cascade do |t|
+    t.integer "forma_pagamento", null: false
+    t.decimal "percentual", precision: 6, scale: 4, null: false
+    t.integer "dias_para_credito", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["forma_pagamento"], name: "index_taxas_de_cartao_on_forma_pagamento", unique: true
   end
 
   create_table "termos_de_retirada", force: :cascade do |t|

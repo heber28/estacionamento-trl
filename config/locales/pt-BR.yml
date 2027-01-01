@@ -152,6 +152,9 @@ pt-BR:
       valor_inicial:
         one: "Valor inicial"
         other: "Valores iniciais"
+      taxa_de_cartao:
+        one: "Taxa de cartão"
+        other: "Taxas de cartão"
       tabela_de_preco:
         one: "Tabela de preços"
         other: "Tabelas de preços"
@@ -245,6 +248,9 @@ pt-BR:
         deposited_on: "Data do depósito"
         notes: "Observações"
         user: "Registrado por"
+      taxa_de_cartao:
+        percentage: "Taxa (%)"
+        days_to_credit: "Prazo para o crédito (dias)"
       tabela_de_preco:
         name: "Nome"
         tolerance_minutes: "Tolerância (min)"
@@ -282,6 +288,9 @@ pt-BR:
       pagamento:
         amount: "Valor"
         tendered: "Valor entregue"
+        credited_on: "Data do crédito"
+        card_fee: "Taxa do cartão"
+        net_amount: "Valor líquido"
         payment_method: "Forma de pagamento"
         payment_methods:
           cash: "Dinheiro"
@@ -293,6 +302,8 @@ pt-BR:
     updated: "Tabela de preços atualizada com sucesso."
     destroyed: "Tabela de preços excluída."
     in_use: "Esta tabela já foi usada em tickets e não pode ser excluída. Desative-a em vez disso."
+  taxas_de_cartao:
+    updated: "Taxa de %{method} salva."
   authorization:
     admin_only: "Apenas administradores podem fazer isso."
   sessoes:

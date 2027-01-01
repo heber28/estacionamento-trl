@@ -14,5 +14,6 @@ ActiveSupport::Inflector.inflections(:en) do |inflect|
   inflect.irregular "outro_recebimento_do_turno", "outros_recebimentos_do_turno"
   inflect.irregular "deposito_bancario", "depositos_bancarios"
   inflect.irregular "valor_inicial", "valores_iniciais"
+  inflect.irregular "taxa_de_cartao", "taxas_de_cartao"
   inflect.irregular "termo_de_retirada", "termos_de_retirada"
 end
