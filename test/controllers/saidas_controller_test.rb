@@ -161,6 +161,7 @@ class SaidasControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "shows the amount due with the agreement applied" do
+    travel_to @ticket.entered_at + 90.minutes # não depende da demora da suíte
     get new_ticket_saida_url(@ticket, agreement_id: convenios(:acme).id)
     assert_select ".amount", text: money(10)
     assert_select ".agreement-note", text: /30 min cobrado/
