@@ -45,6 +45,16 @@
   <p class="shift-closed-by">Fechado automaticamente após <%= FechamentoDeTurno::FORGOTTEN_AFTER.in_hours.to_i %> horas sem recebimentos. O dinheiro não foi contado.</p>
 <% end %>
 
+<% if current_user.admin? && closing.cash_to_deposit.positive? %>
+  <p class="shift-closed-by shift-deposit">
+    <% if closing.bank_deposit %>
+      Dinheiro depositado em <%= link_to l(closing.bank_deposit.deposited_on), closing.bank_deposit %>.
+    <% else %>
+      Dinheiro ainda <%= link_to "a depositar", depositos_bancarios_path %>.
+    <% end %>
+  </p>
+<% end %>
+
 <% if closing.notes.present? %>
   <p class="shift-notes"><strong>Observações:</strong> <%= closing.notes %></p>
 <% end %>

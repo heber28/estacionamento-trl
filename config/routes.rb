@@ -16,6 +16,7 @@ Rails.application.routes.draw do
   resources :fechamentos_de_turno, only: %i[ index show new create ] do
     get :report, on: :collection
   end
+  resources :depositos_bancarios, only: %i[ index show create destroy ]
   resources :outros_recebimentos_do_turno, only: %i[ edit update destroy ]
   resources :tickets_do_turno, only: %i[ new create edit update destroy ]
   resources :convenios, only: %i[ index new create edit update ] do

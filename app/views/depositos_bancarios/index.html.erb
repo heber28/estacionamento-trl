@@ -1,0 +1,124 @@
+<% content_for :title, "Depósitos bancários" %>
+
+<div class="page-header">
+  <h1>Depósitos bancários</h1>
+</div>
+
+<div class="summary">
+  <div class="summary-item total deposit-pending">
+    <span>A depositar</span>
+    <strong><%= number_to_currency @pending.sum(&:cash_to_deposit) %></strong>
+    <small><%= pluralize @pending.size, "turno", plural: "turnos" %><%= " desde #{l @pending.first.closed_at.to_date}" if @pending.any? %></small>
+  </div>
+  <div class="summary-item deposit-month-total">
+    <span>Depositado em <%= l @month, format: :month_year %></span>
+    <strong><%= number_to_currency @deposits.sum(&:amount) %></strong>
+    <small><%= pluralize @deposits.size, "depósito", plural: "depósitos" %></small>
+  </div>
+</div>
+
+<div class="list-header">
+  <h2>A depositar</h2>
+</div>
+
+<%= render "shared/errors", record: @deposit %>
+
+<% if @pending.empty? %>
+  <div class="empty"><p>Nenhum dinheiro a depositar.</p></div>
+<% else %>
+  <%= form_with model: @deposit, data: { controller: "deposit", turbo_submits_with: "Registrando…" } do |form| %>
+    <table class="table pending-shifts">
+      <thead>
+        <tr>
+          <th><input type="checkbox" aria-label="Marcar todos os turnos" data-deposit-target="all" data-action="deposit#toggleAll"></th>
+          <th>Operador</th>
+          <th>Período</th>
+          <th class="num">Dinheiro</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @pending.each do |closing| %>
+          <tr id="<%= dom_id closing %>">
+            <td>
+              <%= check_box_tag "deposito_bancario[shift_closing_ids][]", closing.id, @selected_ids.include?(closing.id.to_s),
+                    id: "shift_closing_#{closing.id}", "aria-label": "Turno de #{closing.user.name}, #{shift_period(closing)}",
+                    data: { deposit_target: "shift", action: "deposit#update", cents: (closing.cash_to_deposit * 100).to_i } %>
+            </td>
+            <td><label for="shift_closing_<%= closing.id %>"><%= closing.user.name %></label></td>
+            <td><%= shift_period(closing) %></td>
+            <td class="num">
+              <%= number_to_currency closing.cash_to_deposit %>
+              <% if closing.uncounted? %><br><small class="cash-difference-text warning">não contado (esperado)</small><% end %>
+            </td>
+            <td class="actions"><%= link_to "Ver", closing %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+
+    <section class="card checkout-card deposit-form">
+      <h2>Registrar depósito</h2>
+      <p>Turnos marcados: <strong data-deposit-target="total"><%= number_to_currency 0 %></strong></p>
+      <div class="field">
+        <%= form.label :amount %>
+        <%= form.text_field :amount, value: params.dig(:deposito_bancario, :amount), required: true, inputmode: "decimal",
+              autocomplete: "off", placeholder: "0,00", class: "money-input",
+              data: { deposit_target: "amount", action: "deposit#update" } %>
+        <small>O valor do comprovante do banco.</small>
+        <small class="cash-difference-text warning" role="status" data-deposit-target="status"></small>
+      </div>
+      <div class="field">
+        <%= form.label :deposited_on %>
+        <%= form.date_field :deposited_on, required: true, max: Date.current %>
+      </div>
+      <div class="field">
+        <%= form.label :notes %>
+        <%= form.text_area :notes, rows: 2, maxlength: 500 %>
+        <small>Opcional. Número do comprovante, motivo da diferença…</small>
+      </div>
+      <div class="form-actions">
+        <%= form.submit "Registrar depósito", class: "btn btn-primary" %>
+      </div>
+    </section>
+  <% end %>
+<% end %>
+
+<div class="list-header deposits-header">
+  <h2>Depósitos de <%= l @month, format: :month_year %></h2>
+  <%= form_with url: depositos_bancarios_path, method: :get, class: "search-form" do |form| %>
+    <%= form.month_field :mes, value: @month.strftime("%Y-%m"), max: Date.current.strftime("%Y-%m"), "aria-label": "Mês dos depósitos" %>
+    <%= form.submit "Ver", class: "btn", name: nil %>
+  <% end %>
+</div>
+
+<% if @deposits.empty? %>
+  <div class="empty"><p>Nenhum depósito nesse mês.</p></div>
+<% else %>
+  <table class="table deposits">
+    <thead>
+      <tr>
+        <th>Data do depósito</th>
+        <th class="num">Turnos</th>
+        <th class="num">Dinheiro dos turnos</th>
+        <th class="num">Depositado</th>
+        <th>Diferença</th>
+        <th>Registrado por</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @deposits.each do |deposit| %>
+        <tr id="<%= dom_id deposit %>">
+          <td><%= l deposit.deposited_on %></td>
+          <td class="num"><%= deposit.shift_closings.size %></td>
+          <td class="num"><%= number_to_currency deposit.shifts_cash %></td>
+          <td class="num"><strong><%= number_to_currency deposit.amount %></strong></td>
+          <td><span class="cash-difference-text <%= money_difference_class(deposit.difference) %>"><%= deposit_difference_label(deposit.difference) %></span></td>
+          <td><%= deposit.user.name %></td>
+          <td class="actions"><%= link_to "Ver", deposit %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

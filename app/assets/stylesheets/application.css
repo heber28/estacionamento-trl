@@ -329,6 +329,10 @@ code { font-family: ui-monospace, monospace; font-size: 13px; background: #f1f5f
 .day-report tfoot td { border-top: 2px solid var(--border); background: #fafbfc; }
 .day-report-note { margin: -8px 0 16px; }
 
+/* ---------- Depósitos bancários ---------- */
+.deposit-form { max-width: 560px; margin-top: 16px; }
+.deposits-header { margin-top: 32px; }
+
 /* Relatórios impressos (resumo do dia e convênio): folha A4 em pé */
 @page a4-report {
   size: A4 portrait; margin: 10mm;

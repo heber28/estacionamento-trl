@@ -1,0 +1,58 @@
+<% content_for :title, "Depósito bancário" %>
+<% closings = @deposit.shift_closings.includes(:user).order(:closed_at) %>
+
+<div class="page-header">
+  <h1>Depósito de <%= l @deposit.deposited_on %></h1>
+  <div class="header-actions">
+    <%= button_to "Excluir", @deposit, method: :delete, class: "btn btn-danger",
+          form: { data: { turbo_confirm: "Excluir o depósito de #{number_to_currency @deposit.amount}? Os turnos voltam para \"a depositar\"." } } %>
+    <%= link_to "Depósitos", depositos_bancarios_path(mes: @deposit.deposited_on.strftime("%Y-%m")), class: "btn" %>
+  </div>
+</div>
+
+<div class="summary">
+  <div class="summary-item total">
+    <span>Depositado</span>
+    <strong><%= number_to_currency @deposit.amount %></strong>
+  </div>
+  <div class="summary-item">
+    <span>Dinheiro dos turnos</span>
+    <strong><%= number_to_currency @deposit.shifts_cash %></strong>
+  </div>
+  <div class="summary-item cash-difference <%= money_difference_class(@deposit.difference) %>">
+    <span>Diferença</span>
+    <strong><%= deposit_difference_label(@deposit.difference) %></strong>
+  </div>
+</div>
+
+<p class="shift-closed-by">Registrado por <strong><%= @deposit.user.name %></strong> em <%= l @deposit.created_at %>.</p>
+<% if @deposit.notes.present? %>
+  <p class="shift-notes"><strong>Observações:</strong> <%= @deposit.notes %></p>
+<% end %>
+
+<div class="list-header">
+  <h2>Turnos incluídos</h2>
+</div>
+<table class="table">
+  <thead>
+    <tr>
+      <th>Operador</th>
+      <th>Período</th>
+      <th class="num">Dinheiro</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% closings.each do |closing| %>
+      <tr id="<%= dom_id closing %>">
+        <td><%= closing.user.name %></td>
+        <td><%= shift_period(closing) %></td>
+        <td class="num">
+          <%= number_to_currency closing.cash_to_deposit %>
+          <% if closing.uncounted? %><br><small class="cash-difference-text warning">não contado (esperado)</small><% end %>
+        </td>
+        <td class="actions"><%= link_to "Ver", closing %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

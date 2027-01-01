@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_130000) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_120000) do
   create_table "convenios", force: :cascade do |t|
     t.string "empresa", null: false
     t.integer "minutos_abonados"
@@ -37,6 +37,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_130000) do
     t.index ["operador_id", "recebido_em"], name: "index_correcoes_de_turno_on_operador_id_and_recebido_em"
   end
 
+  create_table "depositos_bancarios", force: :cascade do |t|
+    t.decimal "valor", precision: 10, scale: 2, null: false
+    t.date "depositado_em", null: false
+    t.text "observacoes"
+    t.integer "usuario_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["depositado_em"], name: "index_depositos_bancarios_on_depositado_em"
+    t.index ["usuario_id"], name: "index_depositos_bancarios_on_usuario_id"
+  end
+
   create_table "fechamentos_de_turno", force: :cascade do |t|
     t.integer "usuario_id", null: false
     t.datetime "aberto_em"
@@ -52,6 +63,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_130000) do
     t.datetime "updated_at", null: false
     t.integer "fechado_por_id", null: false
     t.boolean "automatico", default: false, null: false
+    t.integer "deposito_bancario_id"
+    t.index ["deposito_bancario_id"], name: "index_fechamentos_de_turno_on_deposito_bancario_id"
     t.index ["fechado_em"], name: "index_fechamentos_de_turno_on_fechado_em"
     t.index ["fechado_por_id"], name: "index_fechamentos_de_turno_on_fechado_por_id"
     t.index ["usuario_id", "fechado_em"], name: "index_fechamentos_de_turno_on_usuario_id_and_fechado_em", unique: true
@@ -205,6 +218,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_130000) do
 
   add_foreign_key "correcoes_de_turno", "usuarios", column: "administrador_id"
   add_foreign_key "correcoes_de_turno", "usuarios", column: "operador_id"
+  add_foreign_key "depositos_bancarios", "usuarios"
+  add_foreign_key "fechamentos_de_turno", "depositos_bancarios"
   add_foreign_key "fechamentos_de_turno", "usuarios"
   add_foreign_key "fechamentos_de_turno", "usuarios", column: "fechado_por_id"
   add_foreign_key "outros_recebimentos", "usuarios"

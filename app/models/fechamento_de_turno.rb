@@ -21,6 +21,8 @@ class FechamentoDeTurno < ApplicationRecord
 
   belongs_to :user, class_name: "Usuario", foreign_key: :usuario_id # operador dono do turno
   belongs_to :closed_by, foreign_key: :fechado_por_id, class_name: "Usuario" # quem fechou: o operador ou um admin
+  belongs_to :bank_deposit, class_name: "DepositoBancario", foreign_key: :deposito_bancario_id,
+             inverse_of: :shift_closings, optional: true # nulo: dinheiro ainda a depositar
 
   validates :closed_at, presence: true
   validates :counted_cash, numericality: { greater_than_or_equal_to: 0 }, unless: :uncounted?
@@ -30,6 +32,10 @@ class FechamentoDeTurno < ApplicationRecord
   before_validation :snapshot_receipts, on: :create
 
   scope :closed_on, ->(date) { where(closed_at: date.in_time_zone.all_day) }
+  # Turnos com dinheiro que ainda não foi para o banco (mesma regra de cash_to_deposit)
+  scope :to_deposit, -> {
+    where(deposito_bancario_id: nil).where("COALESCE(dinheiro_contado, dinheiro_esperado) > 0")
+  }
 
   # Último fechamento do operador
   def self.last_for(user)
@@ -113,6 +119,11 @@ class FechamentoDeTurno < ApplicationRecord
   # Positiva: sobra no caixa. Negativa: falta. Nula: dinheiro não contado.
   def cash_difference
     counted_cash - expected_cash unless uncounted?
+  end
+
+  # O dinheiro contado ou, se ninguém contou, o esperado
+  def cash_to_deposit
+    counted_cash || expected_cash
   end
 
   private
