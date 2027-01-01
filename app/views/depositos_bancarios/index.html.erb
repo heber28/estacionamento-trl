@@ -1,14 +1,18 @@
 <% content_for :title, "Depósitos bancários" %>
+<% pending_since = (@pending.map { |closing| closing.closed_at.to_date } + @pending_initial.map(&:dated_on)).min %>
 
 <div class="page-header">
   <h1>Depósitos bancários</h1>
+  <div class="header-actions">
+    <%= link_to "Cadastrar valor inicial", new_valor_inicial_path, class: "btn" %>
+  </div>
 </div>
 
 <div class="summary">
   <div class="summary-item total deposit-pending">
     <span>A depositar</span>
-    <strong><%= number_to_currency @pending.sum(&:cash_to_deposit) %></strong>
-    <small><%= pluralize @pending.size, "turno", plural: "turnos" %><%= " desde #{l @pending.first.closed_at.to_date}" if @pending.any? %></small>
+    <strong><%= number_to_currency (@pending + @pending_initial).sum(&:cash_to_deposit) %></strong>
+    <small><%= pluralize @pending.size, "turno", plural: "turnos" %><%= " + valor inicial" if @pending_initial.any? %><%= " desde #{l pending_since}" if pending_since %></small>
   </div>
   <div class="summary-item deposit-month-total">
     <span>Depositado em <%= l @month, format: :month_year %></span>
@@ -23,27 +27,43 @@
 
 <%= render "shared/errors", record: @deposit %>
 
-<% if @pending.empty? %>
+<% if @pending.empty? && @pending_initial.empty? %>
   <div class="empty"><p>Nenhum dinheiro a depositar.</p></div>
 <% else %>
   <%= form_with model: @deposit, data: { controller: "deposit", turbo_submits_with: "Registrando…" } do |form| %>
     <table class="table pending-shifts">
       <thead>
         <tr>
-          <th><input type="checkbox" aria-label="Marcar todos os turnos" data-deposit-target="all" data-action="deposit#toggleAll"></th>
-          <th>Operador</th>
-          <th>Período</th>
+          <th><input type="checkbox" aria-label="Marcar tudo" data-deposit-target="all" data-action="deposit#toggleAll"></th>
+          <th>Origem</th>
+          <th>Período ou data</th>
           <th class="num">Dinheiro</th>
           <th></th>
         </tr>
       </thead>
       <tbody>
+        <% @pending_initial.each do |initial| %>
+          <tr id="<%= dom_id initial %>">
+            <td>
+              <%= check_box_tag "deposito_bancario[initial_amount_ids][]", initial.id, @selected_initial_ids.include?(initial.id.to_s),
+                    id: "initial_amount_#{initial.id}", "aria-label": "Valor inicial de #{l initial.dated_on}",
+                    data: { deposit_target: "item", action: "deposit#update", cents: (initial.amount * 100).to_i } %>
+            </td>
+            <td><label for="initial_amount_<%= initial.id %>">Valor inicial</label></td>
+            <td><%= l initial.dated_on %><% if initial.description %><br><small class="muted"><%= initial.description %></small><% end %></td>
+            <td class="num"><%= number_to_currency initial.amount %></td>
+            <td class="actions">
+              <%= link_to "Excluir", valor_inicial_path(initial), data: { turbo_method: :delete,
+                    turbo_confirm: "Excluir o valor inicial de #{number_to_currency initial.amount}?" } %>
+            </td>
+          </tr>
+        <% end %>
         <% @pending.each do |closing| %>
           <tr id="<%= dom_id closing %>">
             <td>
               <%= check_box_tag "deposito_bancario[shift_closing_ids][]", closing.id, @selected_ids.include?(closing.id.to_s),
                     id: "shift_closing_#{closing.id}", "aria-label": "Turno de #{closing.user.name}, #{shift_period(closing)}",
-                    data: { deposit_target: "shift", action: "deposit#update", cents: (closing.cash_to_deposit * 100).to_i } %>
+                    data: { deposit_target: "item", action: "deposit#update", cents: (closing.cash_to_deposit * 100).to_i } %>
             </td>
             <td><label for="shift_closing_<%= closing.id %>"><%= closing.user.name %></label></td>
             <td><%= shift_period(closing) %></td>
@@ -59,7 +79,7 @@
 
     <section class="card checkout-card deposit-form">
       <h2>Registrar depósito</h2>
-      <p>Turnos marcados: <strong data-deposit-target="total"><%= number_to_currency 0 %></strong></p>
+      <p>Total marcado: <strong data-deposit-target="total"><%= number_to_currency 0 %></strong></p>
       <div class="field">
         <%= form.label :amount %>
         <%= form.text_field :amount, value: params.dig(:deposito_bancario, :amount), required: true, inputmode: "decimal",
@@ -100,7 +120,7 @@
       <tr>
         <th>Data do depósito</th>
         <th class="num">Turnos</th>
-        <th class="num">Dinheiro dos turnos</th>
+        <th class="num">Dinheiro incluído</th>
         <th class="num">Depositado</th>
         <th>Diferença</th>
         <th>Registrado por</th>
@@ -111,8 +131,8 @@
       <% @deposits.each do |deposit| %>
         <tr id="<%= dom_id deposit %>">
           <td><%= l deposit.deposited_on %></td>
-          <td class="num"><%= deposit.shift_closings.size %></td>
-          <td class="num"><%= number_to_currency deposit.shifts_cash %></td>
+          <td class="num"><%= deposit.shift_closings.size %><% if deposit.initial_amounts.any? %><br><small class="muted">+ valor inicial</small><% end %></td>
+          <td class="num"><%= number_to_currency deposit.included_cash %></td>
           <td class="num"><strong><%= number_to_currency deposit.amount %></strong></td>
           <td><span class="cash-difference-text <%= money_difference_class(deposit.difference) %>"><%= deposit_difference_label(deposit.difference) %></span></td>
           <td><%= deposit.user.name %></td>

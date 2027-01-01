@@ -40,7 +40,7 @@
           <% if current_user.admin? %>
             <%= link_to "Convênios", convenios_path, class: ("active" if controller_name == "convenios") %>
             <%= link_to "Depósitos", depositos_bancarios_path, title: "Depósitos bancários",
-                  class: ("active" if controller_name == "depositos_bancarios") %>
+                  class: ("active" if controller_name.in?(%w[depositos_bancarios valores_iniciais])) %>
             <%= link_to "Usuários", usuarios_path, class: ("active" if controller_name == "usuarios") %>
           <% end %>
         </nav>

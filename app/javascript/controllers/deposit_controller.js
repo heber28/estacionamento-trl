@@ -1,23 +1,23 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Depósito: soma o dinheiro dos turnos marcados e compara com o valor depositado.
+// Depósito: soma o dinheiro marcado (turnos e valores iniciais) e compara com o valor depositado.
 export default class extends Controller {
-  static targets = ["shift", "all", "total", "amount", "status"]
+  static targets = ["item", "all", "total", "amount", "status"]
 
   connect() {
     this.update()
   }
 
   toggleAll() {
-    this.shiftTargets.forEach((shift) => { shift.checked = this.allTarget.checked })
+    this.itemTargets.forEach((item) => { item.checked = this.allTarget.checked })
     this.update()
   }
 
   update() {
-    const checked = this.shiftTargets.filter((shift) => shift.checked)
-    const total = checked.reduce((sum, shift) => sum + Number(shift.dataset.cents), 0)
+    const checked = this.itemTargets.filter((item) => item.checked)
+    const total = checked.reduce((sum, item) => sum + Number(item.dataset.cents), 0)
 
-    this.allTarget.checked = checked.length === this.shiftTargets.length
+    this.allTarget.checked = checked.length === this.itemTargets.length
     this.allTarget.indeterminate = checked.length > 0 && !this.allTarget.checked
     this.totalTarget.textContent = this.format(total)
     this.showDifference(checked.length, total)
@@ -29,7 +29,7 @@ export default class extends Controller {
     let text = ""
 
     if (count > 0 && amount !== null && difference !== 0) {
-      text = `${this.format(Math.abs(difference))} ${difference > 0 ? "a mais" : "a menos"} que o dinheiro dos turnos marcados.`
+      text = `${this.format(Math.abs(difference))} ${difference > 0 ? "a mais" : "a menos"} que o dinheiro marcado.`
     }
     this.statusTarget.textContent = text
   }

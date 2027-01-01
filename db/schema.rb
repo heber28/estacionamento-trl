@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2027_01_01_120000) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_130000) do
   create_table "convenios", force: :cascade do |t|
     t.string "empresa", null: false
     t.integer "minutos_abonados"
@@ -206,6 +206,18 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_120000) do
     t.index ["login"], name: "index_usuarios_on_login", unique: true
   end
 
+  create_table "valores_iniciais", force: :cascade do |t|
+    t.decimal "valor", precision: 10, scale: 2, null: false
+    t.date "data", null: false
+    t.string "descricao"
+    t.integer "usuario_id", null: false
+    t.integer "deposito_bancario_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["deposito_bancario_id"], name: "index_valores_iniciais_on_deposito_bancario_id"
+    t.index ["usuario_id"], name: "index_valores_iniciais_on_usuario_id"
+  end
+
   create_table "veiculos_mensalistas", force: :cascade do |t|
     t.integer "mensalista_id", null: false
     t.string "placa", null: false
@@ -234,5 +246,7 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_120000) do
   add_foreign_key "tickets", "tabelas_de_preco"
   add_foreign_key "tickets", "usuarios", column: "usuario_entrada_id"
   add_foreign_key "tickets", "usuarios", column: "usuario_saida_id"
+  add_foreign_key "valores_iniciais", "depositos_bancarios"
+  add_foreign_key "valores_iniciais", "usuarios"
   add_foreign_key "veiculos_mensalistas", "mensalistas"
 end

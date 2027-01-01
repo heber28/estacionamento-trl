@@ -1,0 +1,32 @@
+<% content_for :title, "Valor inicial" %>
+
+<div class="checkout">
+  <div class="page-header">
+    <h1>Valor inicial a depositar</h1>
+  </div>
+
+  <%= form_with model: @initial_amount, class: "card checkout-card", data: { turbo_submits_with: "Salvando…" } do |form| %>
+    <%= render "shared/errors", record: @initial_amount %>
+    <p class="muted">Dinheiro recebido no sistema anterior que ainda não foi para o banco. Se ele for depositado em partes,
+      cadastre um valor para cada parte.</p>
+    <div class="field">
+      <%= form.label :amount %>
+      <%= form.text_field :amount, value: params.dig(:valor_inicial, :amount), required: true, inputmode: "decimal",
+            autocomplete: "off", placeholder: "0,00", class: "money-input", autofocus: true %>
+    </div>
+    <div class="field">
+      <%= form.label :dated_on %>
+      <%= form.date_field :dated_on, required: true, max: Date.current %>
+      <small>O depósito não poderá ter data anterior a esta.</small>
+    </div>
+    <div class="field">
+      <%= form.label :description %>
+      <%= form.text_field :description, maxlength: 200, autocomplete: "off" %>
+      <small>Opcional.</small>
+    </div>
+    <div class="form-actions">
+      <%= form.submit "Salvar", class: "btn btn-primary" %>
+      <%= link_to "Cancelar", depositos_bancarios_path, class: "btn" %>
+    </div>
+  <% end %>
+</div>

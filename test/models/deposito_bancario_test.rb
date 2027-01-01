@@ -15,7 +15,7 @@ class DepositoBancarioTest < ActiveSupport::TestCase
     assert deposit.register([ @counted.id ])
     assert_empty FechamentoDeTurno.to_deposit
     assert_equal deposit, @counted.reload.bank_deposit
-    assert_equal 18, deposit.shifts_cash
+    assert_equal 18, deposit.included_cash
     assert_equal(-3, deposit.difference)
   end
 
@@ -38,7 +38,7 @@ class DepositoBancarioTest < ActiveSupport::TestCase
   test "needs at least one shift and a positive amount" do
     deposit = build_deposit
     assert_not deposit.register([ "" ])
-    assert deposit.errors.added?(:base, :no_shift_closings)
+    assert deposit.errors.added?(:base, :no_items)
 
     deposit = build_deposit(amount: 0)
     assert_not deposit.register([ @counted.id ])
@@ -61,6 +61,29 @@ class DepositoBancarioTest < ActiveSupport::TestCase
     deposit.register([ @counted.id ])
     deposit.destroy!
     assert_equal [ @counted ], FechamentoDeTurno.to_deposit.to_a
+  end
+
+  test "initial amount is deposited together with the shifts" do
+    initial = ValorInicial.create!(user: @admin, amount: 500, dated_on: Date.yesterday)
+    deposit = build_deposit(amount: 518)
+    assert deposit.register([ @counted.id ], [ initial.id ])
+    assert_equal 0, deposit.difference
+    assert_empty ValorInicial.to_deposit
+
+    again = build_deposit
+    assert_not again.register([], [ initial.id ])
+    assert again.errors.added?(:base, :already_deposited)
+
+    deposit.destroy!
+    assert_equal [ initial ], ValorInicial.to_deposit.to_a
+  end
+
+  test "initial amount can be deposited alone but not before its date" do
+    initial = ValorInicial.create!(user: @admin, amount: 500, dated_on: Date.current)
+    early = build_deposit(deposited_on: Date.yesterday)
+    assert_not early.register([], [ initial.id ])
+    assert early.errors.added?(:deposited_on, :before_initial_amount)
+    assert build_deposit(amount: 500).register([], [ initial.id ])
   end
 
   private

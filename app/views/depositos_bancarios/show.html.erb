@@ -5,7 +5,7 @@
   <h1>Depósito de <%= l @deposit.deposited_on %></h1>
   <div class="header-actions">
     <%= button_to "Excluir", @deposit, method: :delete, class: "btn btn-danger",
-          form: { data: { turbo_confirm: "Excluir o depósito de #{number_to_currency @deposit.amount}? Os turnos voltam para \"a depositar\"." } } %>
+          form: { data: { turbo_confirm: "Excluir o depósito de #{number_to_currency @deposit.amount}? O dinheiro volta para \"a depositar\"." } } %>
     <%= link_to "Depósitos", depositos_bancarios_path(mes: @deposit.deposited_on.strftime("%Y-%m")), class: "btn" %>
   </div>
 </div>
@@ -16,8 +16,8 @@
     <strong><%= number_to_currency @deposit.amount %></strong>
   </div>
   <div class="summary-item">
-    <span>Dinheiro dos turnos</span>
-    <strong><%= number_to_currency @deposit.shifts_cash %></strong>
+    <span>Dinheiro incluído</span>
+    <strong><%= number_to_currency @deposit.included_cash %></strong>
   </div>
   <div class="summary-item cash-difference <%= money_difference_class(@deposit.difference) %>">
     <span>Diferença</span>
@@ -31,18 +31,26 @@
 <% end %>
 
 <div class="list-header">
-  <h2>Turnos incluídos</h2>
+  <h2>Dinheiro incluído</h2>
 </div>
 <table class="table">
   <thead>
     <tr>
-      <th>Operador</th>
-      <th>Período</th>
+      <th>Origem</th>
+      <th>Período ou data</th>
       <th class="num">Dinheiro</th>
       <th></th>
     </tr>
   </thead>
   <tbody>
+    <% @deposit.initial_amounts.sort_by(&:dated_on).each do |initial| %>
+      <tr id="<%= dom_id initial %>">
+        <td>Valor inicial</td>
+        <td><%= l initial.dated_on %><% if initial.description %><br><small class="muted"><%= initial.description %></small><% end %></td>
+        <td class="num"><%= number_to_currency initial.amount %></td>
+        <td></td>
+      </tr>
+    <% end %>
     <% closings.each do |closing| %>
       <tr id="<%= dom_id closing %>">
         <td><%= closing.user.name %></td>
