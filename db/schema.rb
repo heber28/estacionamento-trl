@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2027_01_01_140000) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_150000) do
   create_table "convenios", force: :cascade do |t|
     t.string "empresa", null: false
     t.integer "minutos_abonados"

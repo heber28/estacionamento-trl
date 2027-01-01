@@ -1,5 +1,5 @@
-# Taxa e prazo de crédito do débito e do crédito, usados na saída. O :id da
-# rota é a forma de pagamento (debit ou credit).
+# Taxa e prazo de crédito do cartão e do Pix, usados na saída. O :id da rota é
+# a forma de pagamento (debit, credit ou pix).
 class TaxasDeCartaoController < ApplicationController
   include MoneyParams
 

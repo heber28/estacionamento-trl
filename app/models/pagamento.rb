@@ -18,7 +18,7 @@ class Pagamento < ApplicationRecord
   validates :tendered, absence: true, unless: :cash?
   validate :tendered_covers_amount, if: -> { cash? && tendered && amount }
 
-  before_create :calculate_card_settlement
+  before_create :calculate_settlement
 
   def self.method_options
     payment_methods.keys.map { |key| [ human_payment_method(key), key ] }
@@ -37,15 +37,14 @@ class Pagamento < ApplicationRecord
     self.class.human_payment_method(payment_method)
   end
 
-  def card?
-    debit? || credit?
-  end
-
   private
     # Taxa, valor líquido e data do crédito, com a taxa cadastrada agora. Ficam
-    # nulos se não for cartão ou se a forma não tiver taxa cadastrada.
-    def calculate_card_settlement
-      return unless card? && (rate = TaxaDeCartao.find_by(payment_method: payment_method))
+    # nulos em dinheiro ou se a forma não tiver taxa cadastrada.
+    def calculate_settlement
+      return if cash?
+
+      rate = TaxaDeCartao.find_by(payment_method: payment_method)
+      return unless rate
 
       self.card_fee = rate.fee_for(amount)
       self.net_amount = amount - card_fee

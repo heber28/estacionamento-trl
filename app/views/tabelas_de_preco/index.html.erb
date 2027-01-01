@@ -4,7 +4,7 @@
   <h1><%= TabelaDePreco.model_name.human(count: 2) %></h1>
   <% if current_user.admin? %>
     <div class="header-actions">
-      <%= link_to "Taxas de cartão", taxas_de_cartao_path, class: "btn" %>
+      <%= link_to "Taxas de cartão e Pix", taxas_de_cartao_path, class: "btn" %>
       <%= link_to "Nova tabela", new_tabela_de_preco_path, class: "btn btn-primary" %>
     </div>
   <% end %>

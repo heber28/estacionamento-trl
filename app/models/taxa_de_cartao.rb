@@ -1,9 +1,9 @@
-# Taxa e prazo da operadora para uma forma de pagamento em cartão. Vale para as
+# Taxa e prazo para o dinheiro cair na conta, no cartão e no Pix. Vale para as
 # próximas saídas: nos pagamentos já feitos fica gravado o que foi calculado.
 class TaxaDeCartao < ApplicationRecord
   self.table_name = "taxas_de_cartao"
 
-  METHODS = %w[ debit credit ].freeze
+  METHODS = %w[ debit credit pix ].freeze
 
   alias_attribute :payment_method, :forma_pagamento
   alias_attribute :percentage, :percentual

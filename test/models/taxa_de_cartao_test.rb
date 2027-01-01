@@ -27,6 +27,18 @@ class TaxaDeCartaoTest < ActiveSupport::TestCase
     assert_equal BigDecimal("16.05"), TaxaDeCartao.new(percentage: "1.6054").fee_for(1000)
   end
 
+  test "pix is credited on the next business day without a fee" do
+    TaxaDeCartao.create!(payment_method: "pix", percentage: 0, days_to_credit: 1)
+    assert check_out("pix" => @due)
+    pix = payment("pix")
+    assert_equal [ 0, @due ], [ pix.card_fee, pix.net_amount ]
+    assert_equal Date.new(2027, 1, 11), pix.credited_on # sexta → segunda
+
+    rate = TaxaDeCartao.pix.sole
+    assert_equal Date.new(2027, 1, 6), rate.credit_date_for(Date.new(2027, 1, 5)) # terça → quarta
+    assert_equal Date.new(2027, 2, 10), rate.credit_date_for(Date.new(2027, 2, 5)) # véspera do Carnaval
+  end
+
   test "later rate changes do not alter payments already made" do
     check_out("debit" => @due)
     fee = payment("debit").card_fee
@@ -48,8 +60,8 @@ class TaxaDeCartaoTest < ActiveSupport::TestCase
     assert_nil payment("credit").net_amount
   end
 
-  test "only cards have rates, once each" do
-    assert_not TaxaDeCartao.new(payment_method: "pix", percentage: 1, days_to_credit: 1).valid?
+  test "cash has no rate and the others have one each" do
+    assert_not TaxaDeCartao.new(payment_method: "cash", percentage: 1, days_to_credit: 1).valid?
     assert_not TaxaDeCartao.new(payment_method: "debit", percentage: 1, days_to_credit: 1).valid?
   end
 
