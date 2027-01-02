@@ -9,8 +9,8 @@
 </div>
 
 <section class="card checkout-facts monthly-facts">
-  <div><span>Mensalidade</span><strong><%= number_to_currency customer.monthly_fee %></strong></div>
-  <div><span>Vencimento</span><strong>Dia <%= customer.due_day %></strong></div>
+  <div><span>Mensalidade</span><strong><%= customer.exempt? ? "Isento" : number_to_currency(customer.monthly_fee) %></strong></div>
+  <div><span>Vencimento</span><strong><%= customer.exempt? ? "—" : "Dia #{customer.due_day}" %></strong></div>
   <div>
     <span>Pago até</span>
     <strong><%= customer.last_paid_month ? l(customer.last_paid_month, format: :month_year) : "Nenhuma paga" %></strong>
@@ -18,6 +18,7 @@
   <div><span>Situação</span><strong><%= render "mensalistas/status", customer: customer %></strong></div>
 </section>
 
+<% unless customer.exempt? %>
 <section class="card checkout-card monthly-payment-card">
   <h2>Receber mensalidade de <%= l customer.next_month_to_pay, format: :month_year %></h2>
   <p class="muted">Vencimento em <%= l customer.next_due_date %>.</p>
@@ -42,6 +43,7 @@
     </div>
   <% end %>
 </section>
+<% end %>
 
 <div class="list-header">
   <h2>Histórico</h2>

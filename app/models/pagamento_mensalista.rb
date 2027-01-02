@@ -18,6 +18,7 @@ class PagamentoMensalista < ApplicationRecord
   validate :reference_month_is_first_day
   validates :amount, numericality: { greater_than: 0 }
   validates :paid_at, presence: true
+  validate :customer_must_not_be_exempt, on: :create
 
   scope :paid_on, ->(date) { where(paid_at: date.in_time_zone.all_day) }
 
@@ -31,6 +32,10 @@ class PagamentoMensalista < ApplicationRecord
   end
 
   private
+    def customer_must_not_be_exempt
+      errors.add(:base, :exempt_customer) if monthly_customer&.exempt?
+    end
+
     def reference_month_is_first_day
       errors.add(:reference_month, :invalid) if reference_month && reference_month.day != 1
     end

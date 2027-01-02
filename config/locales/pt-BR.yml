@@ -77,6 +77,8 @@ pt-BR:
               repeated_plate: "A mesma placa foi informada mais de uma vez."
             started_on:
               locked: "não pode ser alterado depois que há mensalidades pagas"
+        pagamento_mensalista:
+          exempt_customer: "Este mensalista é isento de mensalidade."
         correcao_de_turno:
           one_record: "A correção deve ser de um ticket ou de um recebimento."
         fechamento_de_turno:
@@ -182,6 +184,7 @@ pt-BR:
         cpf: "CPF"
         phone: "Telefone"
         monthly_fee: "Mensalidade"
+        exempt: "Isento de mensalidade"
         due_day: "Dia do vencimento"
         started_on: "Início"
         notes: "Observações"

@@ -36,6 +36,15 @@ class MensalistaTest < ActiveSupport::TestCase
     assert build_customer(due_day: 31).valid?
   end
 
+  test "exempt customer has no fee and is never overdue" do
+    customer = build_customer(monthly_fee: nil, exempt: true, started_on: 3.months.ago.to_date)
+    assert customer.save
+    assert_equal 0, customer.monthly_fee
+    assert_not customer.overdue?
+    payment = customer.receive_payment(amount: 10, payment_method: "pix", user: usuarios(:operator))
+    assert payment.errors.of_kind?(:base, :exempt_customer)
+  end
+
   test "requires at least one vehicle" do
     customer = build_customer(plates: [])
     assert_not customer.valid?

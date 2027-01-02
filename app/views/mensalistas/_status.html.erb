@@ -1,5 +1,7 @@
 <% if !customer.active? %>
   <span class="badge badge-muted">Inativo</span>
+<% elsif customer.exempt? %>
+  <span class="badge badge-muted">Isento</span>
 <% elsif customer.overdue? %>
   <% months = customer.overdue_months %>
   <span class="badge badge-danger" title="Venceu em <%= l customer.next_due_date %>">

@@ -9,6 +9,8 @@ class Mensalista < ApplicationRecord
   alias_attribute :notes, :observacoes
   alias_attribute :active, :ativo
   alias_attribute :started_on, :data_inicio
+  alias_attribute :exempt, :isento # não paga mensalidade (funcionário, autorizado)
+  alias_attribute :legacy_id, :id_sistema_antigo
 
   CODE_PADDING = 4
 
@@ -28,11 +30,13 @@ class Mensalista < ApplicationRecord
   normalizes :phone, with: ->(phone) { phone.squish.presence }
   normalizes :notes, with: ->(notes) { notes.strip.presence }
 
+  before_validation { self.monthly_fee = 0 if exempt? }
+
   validates :name, presence: true, length: { maximum: 100 }
   validates :cpf, uniqueness: true, allow_nil: true
   validate :cpf_must_be_valid
   validates :phone, length: { maximum: 30 }
-  validates :monthly_fee, numericality: { greater_than: 0 }
+  validates :monthly_fee, numericality: { greater_than: 0 }, unless: :exempt?
   validates :due_day, numericality: { only_integer: true, in: 1..31 }
   validates :started_on, presence: true
   validate :started_on_locked_after_payments
@@ -82,7 +86,7 @@ class Mensalista < ApplicationRecord
   end
 
   def overdue?(today = Date.current)
-    active? && today > next_due_date
+    active? && !exempt? && today > next_due_date
   end
 
   # Mensalidades vencidas e não pagas até `today`.

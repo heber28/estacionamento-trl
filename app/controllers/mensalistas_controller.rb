@@ -47,7 +47,7 @@ class MensalistasController < ApplicationController
 
     def monthly_customer_params
       params.expect(mensalista: [
-        :name, :cpf, :phone, :monthly_fee, :due_day, :started_on, :notes, :active,
+        :name, :cpf, :phone, :monthly_fee, :exempt, :due_day, :started_on, :notes, :active,
         vehicles_attributes: [ [ :id, :plate, :description, :_destroy ] ]
       ])
     end

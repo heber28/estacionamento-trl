@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2027_01_02_130000) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_02_150000) do
   create_table "convenios", force: :cascade do |t|
     t.string "empresa", null: false
     t.integer "minutos_abonados"
@@ -96,7 +96,10 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_02_130000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.date "data_inicio", null: false
+    t.boolean "isento", default: false, null: false
+    t.integer "id_sistema_antigo"
     t.index ["cpf"], name: "index_mensalistas_on_cpf", unique: true
+    t.index ["id_sistema_antigo"], name: "index_mensalistas_on_id_sistema_antigo", unique: true
     t.index ["nome"], name: "index_mensalistas_on_nome"
   end
 

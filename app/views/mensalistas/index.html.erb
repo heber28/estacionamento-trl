@@ -59,8 +59,8 @@
             <% end %>
           </td>
           <td class="nowrap"><%= customer.phone %></td>
-          <td class="num"><%= number_to_currency customer.monthly_fee %></td>
-          <td>Dia <%= customer.due_day %></td>
+          <td class="num"><%= customer.exempt? ? "Isento" : number_to_currency(customer.monthly_fee) %></td>
+          <td><%= customer.exempt? ? "—" : "Dia #{customer.due_day}" %></td>
           <td><%= customer.last_paid_month ? l(customer.last_paid_month, format: :month_year) : "—" %></td>
           <td><%= render "status", customer: customer %></td>
           <td class="actions nowrap">

@@ -121,6 +121,18 @@ class MensalistasControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Onix preto", @customer.vehicles.first.description
   end
 
+  test "creates an exempt customer and shows no payment form" do
+    sign_in_as usuarios(:admin)
+    post mensalistas_path, params: valid_params(monthly_fee: "", exempt: "1")
+    customer = Mensalista.last
+    assert customer.exempt?
+    get mensalistas_path
+    assert_select "#mensalista_#{customer.id} .badge", text: "Isento"
+    get mensalista_pagamentos_path(customer)
+    assert_response :success
+    assert_select ".monthly-payment-card", count: 0
+  end
+
   test "lists payment status and filters overdue customers" do
     late = Mensalista.create!(name: "Pedro Atrasado", monthly_fee: 200, due_day: 1,
       started_on: 2.months.ago.to_date, vehicles_attributes: [ { plate: "LAT1234" } ])
