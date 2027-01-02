@@ -95,11 +95,6 @@ pt-BR:
           attributes:
             dated_on:
               in_future: "não pode ser no futuro"
-        lancamento_de_cartao:
-          amounts_mismatch: "O valor líquido não confere: deve ser o valor bruto menos a taxa de administração."
-          attributes:
-            credited_on:
-              in_future: "não pode ser no futuro"
         pagamento:
           attributes:
             tendered:
@@ -157,9 +152,6 @@ pt-BR:
       valor_inicial:
         one: "Valor inicial"
         other: "Valores iniciais"
-      lancamento_de_cartao:
-        one: "Lançamento de cartão"
-        other: "Lançamentos de cartão"
       taxa_de_cartao:
         one: "Taxa de cartão"
         other: "Taxas de cartão"
@@ -256,13 +248,6 @@ pt-BR:
         deposited_on: "Data do depósito"
         notes: "Observações"
         user: "Registrado por"
-      lancamento_de_cartao:
-        payment_method: "Cartão"
-        credited_on: "Data do crédito"
-        gross_amount: "Valor bruto"
-        admin_fee: "Taxa de administração"
-        net_amount: "Valor líquido"
-        user: "Cadastrado por"
       taxa_de_cartao:
         percentage: "Taxa (%)"
         days_to_credit: "Prazo para o crédito (dias)"
@@ -354,9 +339,6 @@ pt-BR:
     created: "Valor inicial de %{amount} cadastrado."
     destroyed: "Valor inicial de %{amount} excluído."
     not_pending: "Esse valor inicial já foi depositado ou excluído."
-  lancamentos_de_cartao:
-    created: "Lançamento de %{amount} (líquido) cadastrado."
-    destroyed: "Lançamento de %{amount} (líquido) excluído."
   correcoes_de_turno:
     invalid_reason: "Informe o motivo da correção (até 255 caracteres)."
     receipt_updated: "Recebimento de %{amount} corrigido."
