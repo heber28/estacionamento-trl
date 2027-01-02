@@ -1,0 +1,42 @@
+<%# entries: lançamentos; saved: se já estão gravados (mostra quem importou e Excluir) %>
+<table class="table card-entries">
+  <thead>
+    <tr>
+      <th>Data do crédito</th>
+      <th>Cartão</th>
+      <th>Bandeira</th>
+      <th class="num">Bruto (calculado)</th>
+      <th class="num">Taxa adm. (calculada)</th>
+      <th class="num">Líquido (extrato)</th>
+      <% if saved %><th>Importado por</th><th></th><% end %>
+    </tr>
+  </thead>
+  <tbody>
+    <% entries.each do |entry| %>
+      <tr<% if saved %> id="<%= dom_id entry %>"<% end %>>
+        <td><%= l entry.credited_on %></td>
+        <td><%= entry.human_payment_method %></td>
+        <td><%= entry.human_brand %></td>
+        <td class="num"><%= number_to_currency entry.gross_amount %></td>
+        <td class="num"><%= number_to_currency entry.admin_fee %></td>
+        <td class="num"><strong><%= number_to_currency entry.net_amount %></strong></td>
+        <% if saved %>
+          <td><%= entry.user.name %></td>
+          <td class="actions">
+            <%= link_to "Excluir", lancamento_de_cartao_path(entry), data: { turbo_method: :delete,
+                  turbo_confirm: "Excluir o lançamento de #{number_to_currency entry.net_amount} de #{l entry.credited_on}?" } %>
+          </td>
+        <% end %>
+      </tr>
+    <% end %>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td colspan="3"><strong>Total</strong></td>
+      <% %i[ gross_amount admin_fee net_amount ].each do |name| %>
+        <td class="num"><strong><%= number_to_currency entries.sum(&name) %></strong></td>
+      <% end %>
+      <% if saved %><td colspan="2"></td><% end %>
+    </tr>
+  </tfoot>
+</table>

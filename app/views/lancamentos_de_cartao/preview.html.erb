@@ -1,0 +1,36 @@
+<% content_for :title, "Conferir extrato" %>
+<% entries = @statement.new_entries %>
+<% skipped = @statement.entries.size - entries.size %>
+
+<div class="page-header">
+  <h1>Conferir extrato</h1>
+</div>
+
+<% if skipped.positive? %>
+  <p class="muted skipped-entries"><%= pluralize skipped, "lançamento já importado", plural: "lançamentos já importados" %>: não entra de novo.</p>
+<% end %>
+
+<% if @statement.unrecognized.any? %>
+  <div class="alert alert-error unrecognized-entries">
+    <p>Estas linhas da maquininha não serão importadas. Confira no extrato:</p>
+    <ul>
+      <% @statement.unrecognized.each do |row| %>
+        <li><%= l row[:credited_on] %>: <%= row[:history] %>, <%= number_to_currency row[:amount] %> (<%= row[:direction] == "D" ? "saída" : "entrada" %>)</li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
+<% if entries.empty? %>
+  <div class="empty"><p>Não há lançamentos novos nesse extrato.</p></div>
+  <%= link_to "Voltar", lancamentos_de_cartao_path, class: "btn" %>
+<% else %>
+  <%= render "table", entries: entries, saved: false %>
+  <%= form_with url: lancamentos_de_cartao_path, class: "deposit-form", data: { turbo_submits_with: "Importando…" } do |form| %>
+    <%= form.hidden_field :content, value: @statement.card_content %>
+    <div class="form-actions">
+      <%= form.submit "Importar #{pluralize entries.size, "lançamento", plural: "lançamentos"}", class: "btn btn-primary" %>
+      <%= link_to "Cancelar", lancamentos_de_cartao_path, class: "btn" %>
+    </div>
+  <% end %>
+<% end %>

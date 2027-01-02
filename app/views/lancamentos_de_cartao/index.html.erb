@@ -1,0 +1,39 @@
+<% content_for :title, "Lançamentos de cartão" %>
+
+<div class="page-header">
+  <h1>Lançamentos de cartão</h1>
+  <div class="header-actions">
+    <%= link_to "Taxas de cartão", taxas_de_cartao_path, class: "btn" %>
+    <%= link_to "Depósitos", depositos_bancarios_path, class: "btn" %>
+  </div>
+</div>
+
+<section class="card checkout-card">
+  <h2>Importar extrato</h2>
+  <% if @error %><div class="alert alert-error"><%= @error %></div><% end %>
+  <%# Sem Turbo: a conferência é a própria resposta do envio %>
+  <%= form_with url: preview_lancamentos_de_cartao_path, multipart: true, data: { turbo: false } do |form| %>
+    <div class="field">
+      <%= form.label :file, "Extrato da Caixa (txt)" %>
+      <%= form.file_field :file, accept: ".txt,text/plain", required: true %>
+      <small>Só os lançamentos de cartão são importados. O bruto e a taxa são calculados com a taxa cadastrada hoje.</small>
+    </div>
+    <div class="form-actions">
+      <%= form.submit "Conferir", class: "btn btn-primary" %>
+    </div>
+  <% end %>
+</section>
+
+<div class="list-header deposits-header">
+  <h2>Créditos de <%= l @month, format: :month_year %></h2>
+  <%= form_with url: lancamentos_de_cartao_path, method: :get, class: "search-form" do |form| %>
+    <%= form.month_field :mes, value: @month.strftime("%Y-%m"), "aria-label": "Mês do crédito" %>
+    <%= form.submit "Ver", class: "btn", name: nil %>
+  <% end %>
+</div>
+
+<% if @card_entries.empty? %>
+  <div class="empty"><p>Nenhum lançamento nesse mês.</p></div>
+<% else %>
+  <%= render "table", entries: @card_entries, saved: true %>
+<% end %>

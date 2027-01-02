@@ -23,6 +23,11 @@ class TaxaDeCartao < ApplicationRecord
     (amount * percentage / 100).round(2)
   end
 
+  # Caminho inverso: o valor bruto aproximado de um valor já sem a taxa
+  def gross_for(net_amount)
+    (net_amount / (1 - percentage / 100)).round(2)
+  end
+
   # Dias corridos depois da venda; se não cair em dia útil, o primeiro seguinte
   def credit_date_for(date)
     DiaUtil.on_or_after(date + days_to_credit)
