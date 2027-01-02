@@ -1,0 +1,87 @@
+<% content_for :title, "Lançamentos de cartão" %>
+
+<div class="page-header">
+  <h1>Lançamentos de cartão</h1>
+  <div class="header-actions">
+    <%= link_to "Depósitos", depositos_bancarios_path, class: "btn" %>
+  </div>
+</div>
+
+<section class="card checkout-card">
+  <h2>Novo lançamento</h2>
+
+  <%= form_with model: @card_entry, data: { turbo_submits_with: "Salvando…" } do |form| %>
+    <%= render "shared/errors", record: @card_entry %>
+    <p class="muted">Preencha com os dados do extrato bancário.</p>
+    <div class="field">
+      <%= form.label :payment_method %>
+      <%= form.select :payment_method, LancamentoDeCartao.method_options, { prompt: true }, required: true %>
+    </div>
+    <div class="field">
+      <%= form.label :credited_on %>
+      <%= form.date_field :credited_on, required: true, max: Date.current %>
+    </div>
+    <% { gross_amount: nil, admin_fee: "Em reais. Se não houve taxa, informe 0.", net_amount: "Valor bruto menos a taxa." }.each do |name, hint| %>
+      <div class="field">
+        <%= form.label name %>
+        <%= form.text_field name, value: params.dig(:lancamento_de_cartao, name), required: true, inputmode: "decimal",
+              autocomplete: "off", placeholder: "0,00", class: "money-input" %>
+        <% if hint %><small><%= hint %></small><% end %>
+      </div>
+    <% end %>
+    <div class="form-actions">
+      <%= form.submit "Salvar", class: "btn btn-primary" %>
+    </div>
+  <% end %>
+</section>
+
+<div class="list-header deposits-header">
+  <h2>Créditos de <%= l @month, format: :month_year %></h2>
+  <%= form_with url: lancamentos_de_cartao_path, method: :get, class: "search-form" do |form| %>
+    <%= form.month_field :mes, value: @month.strftime("%Y-%m"), max: Date.current.strftime("%Y-%m"), "aria-label": "Mês do crédito" %>
+    <%= form.submit "Ver", class: "btn", name: nil %>
+  <% end %>
+</div>
+
+<% if @card_entries.empty? %>
+  <div class="empty"><p>Nenhum lançamento nesse mês.</p></div>
+<% else %>
+  <table class="table card-entries">
+    <thead>
+      <tr>
+        <th>Data do crédito</th>
+        <th>Cartão</th>
+        <th class="num">Valor bruto</th>
+        <th class="num">Taxa adm.</th>
+        <th class="num">Valor líquido</th>
+        <th>Cadastrado por</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @card_entries.each do |entry| %>
+        <tr id="<%= dom_id entry %>">
+          <td><%= l entry.credited_on %></td>
+          <td><%= entry.human_payment_method %></td>
+          <td class="num"><%= number_to_currency entry.gross_amount %></td>
+          <td class="num"><%= number_to_currency entry.admin_fee %></td>
+          <td class="num"><strong><%= number_to_currency entry.net_amount %></strong></td>
+          <td><%= entry.user.name %></td>
+          <td class="actions">
+            <%= link_to "Excluir", lancamento_de_cartao_path(entry), data: { turbo_method: :delete,
+                  turbo_confirm: "Excluir o lançamento de #{number_to_currency entry.net_amount} de #{l entry.credited_on}?" } %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="2"><strong>Total do mês</strong></td>
+        <% %i[ gross_amount admin_fee net_amount ].each do |name| %>
+          <td class="num"><strong><%= number_to_currency @card_entries.sum(&name) %></strong></td>
+        <% end %>
+        <td colspan="2"></td>
+      </tr>
+    </tfoot>
+  </table>
+<% end %>

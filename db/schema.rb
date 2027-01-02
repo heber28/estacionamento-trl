@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2027_01_01_150000) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_02_120000) do
   create_table "convenios", force: :cascade do |t|
     t.string "empresa", null: false
     t.integer "minutos_abonados"
@@ -69,6 +69,19 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_150000) do
     t.index ["fechado_por_id"], name: "index_fechamentos_de_turno_on_fechado_por_id"
     t.index ["usuario_id", "fechado_em"], name: "index_fechamentos_de_turno_on_usuario_id_and_fechado_em", unique: true
     t.index ["usuario_id"], name: "index_fechamentos_de_turno_on_usuario_id"
+  end
+
+  create_table "lancamentos_de_cartao", force: :cascade do |t|
+    t.integer "forma_pagamento", null: false
+    t.date "data_credito", null: false
+    t.decimal "valor_bruto", precision: 10, scale: 2, null: false
+    t.decimal "taxa_admin", precision: 10, scale: 2, null: false
+    t.decimal "valor_liquido", precision: 10, scale: 2, null: false
+    t.integer "usuario_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["data_credito"], name: "index_lancamentos_de_cartao_on_data_credito"
+    t.index ["usuario_id"], name: "index_lancamentos_de_cartao_on_usuario_id"
   end
 
   create_table "mensalistas", force: :cascade do |t|
@@ -246,6 +259,7 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_150000) do
   add_foreign_key "fechamentos_de_turno", "depositos_bancarios"
   add_foreign_key "fechamentos_de_turno", "usuarios"
   add_foreign_key "fechamentos_de_turno", "usuarios", column: "fechado_por_id"
+  add_foreign_key "lancamentos_de_cartao", "usuarios"
   add_foreign_key "outros_recebimentos", "usuarios"
   add_foreign_key "pagamentos", "tickets"
   add_foreign_key "pagamentos_mensalistas", "mensalistas"
